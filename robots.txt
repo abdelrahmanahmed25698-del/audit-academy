@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://abdelrahman-audit-academy.netlify.app/sitemap.xml
+Sitemap: https://abdelrahman-audit-academy.pages.dev/sitemap.xml
