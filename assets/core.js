@@ -1,0 +1,609 @@
+const Academy = (() => {
+  "use strict";
+  const modules = new Map();
+  const mounted = new Map();
+  const byId = id => document.getElementById(id);
+  const storeKey = "audit-accounting-academy-ultimate-v1";
+  const legacyData = typeof referenceIndex !== "undefined" && referenceIndex ? referenceIndex : { records: [], quiz: [], synthetic: [] };
+  let state = {};
+  let durable = true;
+  let current = "";
+  let libraryFrame, legacyTarget = "", legacyReady = false;
+  let searchRecords, searchTimer;
+  try {
+    const raw = localStorage.getItem(storeKey);
+    const saved = JSON.parse(raw || "{}");
+    if (saved && typeof saved === "object" && !Array.isArray(saved)) state = saved;
+  } catch {
+    durable = false;
+    try {
+      const rawBad = localStorage.getItem(storeKey);
+      if (rawBad) localStorage.setItem(storeKey + "-corrupt-" + Date.now(), rawBad);
+    } catch {}
+  }
+  { // load-time sanitisation: drop corrupt per-key types before any consumer reads them
+    const plain = v => v !== null && typeof v === "object" && !Array.isArray(v);
+    if (state.theme !== undefined && !["light","dark"].includes(state.theme)) delete state.theme;
+    if (state.mode !== undefined && !["quick","deep","practice"].includes(state.mode)) delete state.mode;
+    if (state.role !== undefined && !["junior","experienced","senior","assistant","manager","partner"].includes(state.role)) delete state.role;
+    if (state.personalNote !== undefined && typeof state.personalNote !== "string") delete state.personalNote;
+    if (state.lesson !== undefined && typeof state.lesson !== "string") delete state.lesson;
+    if (state.bookmarks !== undefined && !(Array.isArray(state.bookmarks) && state.bookmarks.every(v => typeof v === "string"))) delete state.bookmarks;
+    for (const k of ["practice","ea-answers","ea-inputs","ifrs18-lab","studioRoadmap"]) if (state[k] !== undefined && !plain(state[k])) delete state[k];
+  }
+
+  const escape = value => String(value ?? "").replace(/[&<>"']/g, character =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
+  const format = (value, digits = 2) => Number.isFinite(value) ?
+    new Intl.NumberFormat("en-US", { maximumFractionDigits: digits }).format(value) : "—";
+  const get = (key, fallback) => Object.hasOwn(state, key) ? state[key] : fallback;
+  function warnDurable() {
+    if (document.getElementById("durable-warning")) return;
+    const banner = document.createElement("p");
+    banner.id = "durable-warning";
+    banner.className = "notice warning";
+    banner.setAttribute("role", "alert");
+    banner.textContent = "الحفظ بين الجلسات متعذّر في هذا المتصفح — صدّر ملف التقدم من صفحة التقدم حتى لا يضيع عملك.";
+    document.body?.prepend(banner);
+  }
+  function persist() {
+    try {
+      localStorage.setItem(storeKey, JSON.stringify(state));
+      durable = true;
+    } catch { durable = false; warnDurable(); }
+  }
+  function set(key, value) {
+    state[key] = value;
+    persist();
+    document.dispatchEvent(new CustomEvent("academy:update", { detail: { key } }));
+  }
+  const href = (id, anchor = "") => "#" + encodeURIComponent(id) + (anchor ? "/" + encodeURIComponent(anchor) : "");
+  const source = (label, url) => '<a href="' + escape(url) + '" target="_blank" rel="noopener noreferrer">' + escape(label) + '</a>';
+  const term = (id, label) => '<button type="button" class="term-link" data-term="' + escape(id) + '">' + escape(label) + '</button>';
+  const link = (id, label, anchor) => '<a class="button" href="' + href(id, anchor) + '">' + escape(label) + '</a>';
+  const moduleTopics = {
+    "ISA 530":"evidence", "IFRS 15":"recognition", "IFRS 16":"recognition",
+    "IAS 1 / IFRS 18":"reporting", "IFRS 18":"reporting"
+  };
+  const caseTopics = { 1:"acceptance", 5:"risk", 8:"accounts", 13:"materiality", 14:"report", 17:"report", 18:"report" };
+  const questionBank = () => [
+    ...(Academy.content?.questions ?? []),
+    ...[...modules.values()].flatMap(item => (item.questions || []).map(question => ({
+      ...question,
+      topic:moduleTopics[question.topic] || caseTopics[Number(String(question.id ?? "").match(/^ea-quiz-(\d+)$/)?.[1])] || question.topic,
+      difficulty:({ 1:"core",2:"applied",3:"advanced","أساسي":"core","متوسط":"applied","متقدم":"advanced",intermediate:"applied",basic:"core" })[question.difficulty] || question.difficulty
+    }))),
+    ...legacyData.quiz
+  ];
+  const api = { format, escape, get, set, source, term, link, href, questionBank, navigate, backup, restore, isDurable: () => durable };
+const activityPages = ["learn","engagement","statements","ifrs18","calculators","practicehub","quality","sampling","reviewroom","revenuedesk"];
+  const groups = [
+    ["التعلم", ["home","catalog","roadmap","learn","progress"]],
+    ["المعامل والحالات", ["engagement", "statements", "ifrs18", "reportdoc", "calculators", "map"]],
+    ["التطبيق المهني", ["practicehub", "quality", "sampling", "revenuedesk", "reviewroom", "policyregister", "itemexam"]],
+    ["المراجع", ["documents", "standards", "prolibrary", "library", "glossary", "sources"]]
+  ];
+  const iconPaths = {
+    home:"M3 10 12 3l9 7v10H3z M9 20v-6h6v6", learn:"M4 5h7l1 2 1-2h7v14h-7l-1 2-1-2H4z M12 7v14",
+    progress:"M4 20h16 M7 16v-5 M12 16V7 M17 16V4", engagement:"M3 7h7l2 2h9v11H3z M6 13h9 M6 16h6",
+    statements:"M5 3h11l3 3v15H5z M8 9h8 M8 13h8 M8 17h5", ifrs18:"M3 5h7v14H3z M14 5h7v14h-7z M5 9h3 M16 9h3 M5 13h3 M16 13h3",
+    calculators:"M5 3h14v18H5z M8 6h8v3H8z M8 13h1 M12 13h1 M16 13h1 M8 17h1 M12 17h1 M16 17h1",
+    map:"M3 4h6v5H3z M15 15h6v5h-6z M6 9v8h9 M15 4h6v5h-6z M9 6h6",
+    library:"M4 4h4v16H4z M10 4h4v16h-4z M16 5l3-1 3 15-3 1z", glossary:"M4 5h16 M4 12h16 M4 19h10", sources:"M10 13l4-4 M8 15l-2 2a3 3 0 0 1-4-4l5-5a3 3 0 0 1 4 0 M16 9l2-2a3 3 0 0 1 4 4l-5 5a3 3 0 0 1-4 0",
+    standards:"M6 3h12v18H6z M9 7h6 M9 11h6 M9 15h4", prolibrary:"M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z M4 19a2 2 0 0 0 2 2h13"
+  };
+  Object.assign(iconPaths, {
+    catalog:"M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z", roadmap:"M5 19V5 M5 5h11l-2 3 2 3H5 M19 19v-6 M19 13H9",
+    documents:"M6 2h9l4 4v16H6z M15 2v4h4 M9 12h6 M9 16h6", practicehub:"M12 3l8 4v5c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V7z M9 12l2 2 4-4",
+    quality:"M12 21s-7-4.6-9-10a5.2 5.2 0 0 1 9-3.6A5.2 5.2 0 0 1 21 11c-2 5.4-9 10-9 10z M12 3v18",
+    sampling:"M4 19V9 M9 19V5 M14 19v-8 M19 19V7 M3 19h18", revenuedesk:"M3 17c3-1 6-4 7-8l4-5 3 3-5 4c-4 1-7 4-8 6z M3 21h18",
+    reviewroom:"M4 5h16v11H4z M8 20h8 M12 16v4 M8 9l3 3 5-5", policyregister:"M5 3h14v18l-7-3-7 3z M9 8h6 M9 12h6", itemexam:"M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13 M15.5 15.5 21 21 M7.5 9h6 M7.5 12.5h4"
+  });
+  const icon = id => '<svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="' + (iconPaths[id] || iconPaths.engagement) + '"/></svg>';
+  api.icon = icon;
+  api.module = id => modules.get(id);
+  api.legacy = legacyData;
+
+  function register(definition) {
+    if (modules.has(definition.id)) throw new Error("Duplicate academy module " + definition.id);
+    modules.set(definition.id, definition);
+  }
+
+  const backupType = "audit-academy-ultimate";
+  function backup() {
+    const blob = new Blob([JSON.stringify({ type:backupType, version:1, progress:state },null,2)],{type:"application/json"});
+    const anchor = document.createElement("a");
+    anchor.href = URL.createObjectURL(blob);
+    anchor.download = "audit-academy-progress.json";
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(anchor.href), 1000);
+  }
+  async function restore(file) {
+    if (!file || file.size > 5_000_000) throw new Error("حجم ملف التقدم غير صالح.");
+    const invalid = () => { throw new Error("اختر ملف تقدم JSON محفوظاً من هذه الأكاديمية."); };
+    let payload;
+    try { payload = JSON.parse(await file.text()); } catch { invalid(); }
+    const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
+    if (payload?.type !== backupType || payload.version !== 1 || !isObject(payload.progress)) invalid();
+    const progress = payload.progress;
+    const finite = (value,min,max) => Number.isFinite(value) && value>=min && value<=max;
+    const allowed = {
+      role:["junior","experienced","senior","assistant","manager","partner"], mode:["quick","deep","practice"],
+      theme:["light","dark"], lastActivity:activityPages
+    };
+    const topics = Academy.content?.topics ?? [];
+    const next = {};
+    for (const [key,choices] of Object.entries(allowed)) {
+      if (choices.includes(progress[key])) next[key] = progress[key];
+    }
+    if (topics.includes(progress.lesson)) next.lesson = progress.lesson;
+    if (typeof progress.personalNote === "string") next.personalNote = progress.personalNote.slice(0,12000);
+    if (Array.isArray(progress.bookmarks)) next.bookmarks = topics.filter(topic => progress.bookmarks.includes(topic));
+    if (Array.isArray(progress.lessonDone)) next.lessonDone = topics.filter(topic => progress.lessonDone.includes(topic));
+    if (isObject(progress.practice)) {
+      next.practice = {};
+      for (const {id} of questionBank()) {
+        const item = progress.practice[id];
+        if (!isObject(item) || typeof item.correct !== "boolean" ||
+            ![item.streak,item.wrong,item.seen].every(value => Number.isInteger(value) && finite(value,0,1_000_000)) || !finite(item.due,0,8.64e15)) continue;
+        next.practice[id] = {correct:item.correct, streak:item.streak, wrong:item.wrong, seen:item.seen, due:item.due};
+      }
+    }
+    if (isObject(progress["ea-answers"])) {
+      next["ea-answers"] = {};
+      for (let phase = 1; phase <= 20; phase++) {
+        const answer = progress["ea-answers"][phase];
+        if (Number.isInteger(answer) && finite(answer,0,2)) next["ea-answers"][phase] = answer;
+      }
+    }
+    const inputs = progress["ea-inputs"];
+    if (isObject(inputs) && finite(inputs.eac,25,80) && finite(inputs.gain,-38,30) && finite(inputs.ecl,0,13))
+      next["ea-inputs"] = {eac:inputs.eac,gain:inputs.gain,ecl:inputs.ecl};
+    const lab = progress["ifrs18-lab"];
+    if (isObject(lab)) {
+      next["ifrs18-lab"] = {
+        scenario:lab.scenario === "main" ? "main" : "incidental",
+        rate:finite(lab.rate,0,100) ? lab.rate : 20, nci:finite(lab.nci,0,100) ? lab.nci : 25,
+        road:Array.isArray(lab.road) ? lab.road.slice(0,30).map(value => value===true) : [],
+        seen:Object.fromEntries(Object.entries(isObject(lab.seen) ? lab.seen : {})
+          .filter(([key,value]) => /^(?:main|incidental):[a-zA-Z]+$/.test(key) && typeof value === "boolean"))
+      };
+    }
+    for (const mod of modules.values()) for (const [key, sanitize] of Object.entries(mod.backupState || {})) {
+      const value = sanitize(progress[key]); if (value !== undefined) next[key] = value;
+    }
+    state = next;
+    persist();
+    theme(get("theme","light"));
+    for (const id of [...mounted.keys()]) {
+      mounted.get(id)?.remove();
+      mounted.delete(id);
+    }
+    libraryFrame = null;
+    legacyTarget = "";
+    legacyReady = false;
+    show(...route());
+    document.dispatchEvent(new CustomEvent("academy:update", { detail:{ key:"restore" } }));
+  }
+
+  let pendingNotice = "";
+  function route() {
+    const parts = location.hash.slice(1).split("/");
+    const decode = part => { try { return decodeURIComponent(part ?? ""); } catch { return part ?? ""; } };
+    const id = decode(parts[0]);
+    const anchor = decode(parts.slice(1).join("/"));
+    if (!id) return ["home", ""];
+    if (modules.has(id)) return [id, anchor || ""];
+    pendingNotice = "القسم «" + id + "» غير موجود — تحقق من الرابط.";
+    return [current || "home", ""];
+  }
+  function navigate(id, anchor = "") {
+    const target = href(id, anchor);
+    if (location.hash === target) show(id, anchor);
+    else location.hash = target;
+  }
+  const scrollPositions = {};
+  function show(id, anchor) {
+    const definition = modules.get(id);
+    const firstView = !current;
+    const changed = id !== current;
+    if (changed && current) scrollPositions[current] = lockedScrollY ?? window.scrollY;
+    current = id;
+    if (!mounted.has(id)) {
+      const view = document.createElement("section");
+      view.id = "view-" + id;
+      view.className = "view";
+      const head = id === "home" ? "" :
+        '<header class="view-head"><div><h1 id="title-' + id + '" tabindex="-1">' + escape(definition.title) +
+        '</h1><p>' + escape(definition.description) + '</p></div></header>';
+      view.innerHTML = head + '<div class="view-body"></div>';
+      view.setAttribute("aria-labelledby", "title-" + id);
+      byId("main").append(view);
+      mounted.set(id, view);
+      try {
+        definition.render(view.querySelector(".view-body"), api);
+      } catch (error) {
+        console.error("Module render failed:", id, error);
+        view.querySelector(".view-body").innerHTML = '<div class="panel"><h2>تعذّر تحميل هذا القسم</h2><p>حدث خطأ أثناء تجهيز القسم. أعد المحاولة؛ تقدّمك المحفوظ لم يتأثر.</p><button type="button" class="button" data-retry-view>إعادة المحاولة</button></div>';
+        view.querySelector("[data-retry-view]").addEventListener("click", () => {
+          view.remove();
+          mounted.delete(id);
+          show(id, anchor);
+          if (!anchor) (byId("title-" + id) || byId("main")).focus({ preventScroll: true });
+        });
+      }
+    }
+    if (pendingNotice) {
+      let notice = byId("route-notice");
+      if (!notice) { notice = document.createElement("p"); notice.id = "route-notice"; notice.className = "notice warning"; notice.setAttribute("role", "alert"); byId("main").prepend(notice); }
+      notice.textContent = pendingNotice;
+      pendingNotice = "";
+    }
+    else { byId("route-notice")?.remove(); }
+    mounted.forEach((view, viewId) => view.hidden = viewId !== id);
+    document.querySelectorAll(".nav-link").forEach(item => {
+      if (item.dataset.page === id) item.setAttribute("aria-current", "page");
+      else item.removeAttribute("aria-current");
+    });
+    document.body.dataset.page=id;
+    const topFor={home:"home",catalog:"catalog",roadmap:"roadmap",documents:"documents",standards:"standards",progress:"progress",sources:"documents"}[id]||null;document.querySelectorAll("[data-top]").forEach(a=>{if(topFor&&a.dataset.top===topFor)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+    const crumb=document.getElementById("page-crumb"); if(crumb){const linkTitle=(definition.links||[]).find(l=>l.anchor===anchor)?.title;crumb.textContent=(definition.label||definition.title)+(anchor&&linkTitle?" — "+linkTitle:"");crumb.setAttribute("aria-current","page");}
+    document.title=(id==="home"?"أكاديمية المراجعة والمحاسبة":definition.title+" | أكاديمية المراجعة")+" · عبدالرحمن أحمد";
+    closeMenu(!changed && !anchor);
+    if (changed || anchor) window.scrollTo({ top: anchor ? 0 : (scrollPositions[id] ?? 0), behavior: "instant" });
+    if (!firstView && changed) (byId("title-" + id) || byId("main")).focus({ preventScroll: true });
+    if (id === "library") goLegacy(anchor);
+    if (anchor && id !== "library") requestAnimationFrame(() => {
+      if (current !== id) return;
+      definition.onAnchor?.(anchor);
+      const element = byId(anchor);
+      if (!element || !mounted.get(id).contains(element)) return;
+      let details = element.closest("details");
+      while (details) {
+        details.open = true;
+        details = details.parentElement.closest("details");
+      }
+      element.scrollIntoView({ block:"start" });
+      if (!element.matches("a,button,input,summary,select,textarea")) element.tabIndex = -1;
+      element.focus({ preventScroll:true });
+    });
+    if (activityPages.includes(id) && changed)
+      set("lastActivity", id);
+  }
+
+  let lockedScrollY = null;
+  function setDrawerBackgroundInert(inert) {
+    for (const area of document.querySelectorAll(".mast, .site-shell, .site-foot, a.skip")) area.inert = inert;
+  }
+  function unlockScroll() {
+    if (lockedScrollY === null) return;
+    const y = lockedScrollY; lockedScrollY = null;
+    document.body.style.position = ""; document.body.style.top = ""; document.body.style.insetInline = "";
+    window.scrollTo({ top: y, behavior: "instant" });
+  }
+  function closeMenu(restore) {
+    if (!byId("rail").classList.contains("open")) return;
+    byId("rail").classList.remove("open");
+    document.body.classList.remove("drawer-open");
+    setDrawerBackgroundInert(false);
+    unlockScroll();
+    byId("menu").setAttribute("aria-expanded", "false");
+    byId("menu").setAttribute("aria-label", "فتح قائمة الأقسام");
+    if (restore) byId("menu").focus();
+  }
+  function toggleMenu() {
+    if (byId("rail").classList.contains("open")) { closeMenu(true); return; }
+    byId("rail").classList.add("open");
+    document.body.classList.add("drawer-open");
+    lockedScrollY = window.scrollY;
+    document.body.style.position = "fixed";
+    document.body.style.top = "-" + lockedScrollY + "px";
+    document.body.style.insetInline = "0";
+    byId("menu").setAttribute("aria-expanded", "true");
+    byId("menu").setAttribute("aria-label", "إغلاق قائمة الأقسام");
+    (byId("navigation").querySelector("[aria-current=page]") || byId("rail").querySelector(".drawer-head button"))?.focus();
+    setDrawerBackgroundInert(true);
+  }
+
+  function buildLibrary(root) {
+    root.innerHTML = '<div class="panel"><div class="section-head"><div><h2>المرجع التطبيقي 2026–2029</h2><p class="muted">معايير المراجعة والمحاسبة، الجودة والاستقلال، الأسئلة والحاسبات والحالة الشاملة.</p></div>' +
+      '<button type="button" class="button no-print" id="legacy-print">طباعة المرجع</button></div>' +
+      '<p class="notice warning">مرجع تدريبي أُعدّ داخل مكتب مراجعة؛ تحقّق من النسخة المعتمدة لدى مكتبك قبل تطبيق أي سياسة منه على ارتباط فعلي.</p>' + '<p id="legacy-status" role="status">جارٍ تحميل المرجع…</p>' +
+      '<p class="print-only">استخدم طباعة المرجع من صفحته الكاملة لطباعة الفصول.</p></div>' +
+      '<iframe class="legacy-frame" id="legacy-frame" title="المرجع التطبيقي الأصلي 2026–2029"></iframe>';
+    const frameElement = byId("legacy-frame");
+    libraryFrame = frameElement;
+    frameElement.classList.add("frame-loading");
+    byId("legacy-print").disabled = true;
+    frameElement.setAttribute("aria-busy", "true");
+    frameElement.addEventListener("error", () => {
+      if (libraryFrame !== frameElement) return;
+      frameElement.classList.remove("frame-loading");
+      frameElement.removeAttribute("aria-busy");
+      const status = byId("legacy-status");
+      if (status) status.innerHTML = 'تعذّر تحميل المرجع. <a href="reference.html" target="_blank" rel="noopener">افتح المرجع مباشرة</a> أو أعد تحميل الصفحة.';
+    });
+    frameElement.addEventListener("load", () => {
+      if (libraryFrame !== frameElement) return;
+      frameElement.classList.remove("frame-loading");
+      frameElement.removeAttribute("aria-busy");
+      const frame = frameElement.contentDocument;
+      if (frame) frame.documentElement.dataset.theme = document.documentElement.dataset.theme;
+      if (!frame?.querySelector("#intro")) {
+        const status = byId("legacy-status");
+        if (status) status.innerHTML = 'تعذّر تحميل المرجع كاملًا. <a href="reference.html" target="_blank" rel="noopener">افتح المرجع مباشرة</a> أو أعد تحميل الصفحة.';
+        return;
+      }
+      byId("legacy-status")?.remove();
+      byId("legacy-print").disabled = false;
+      for (const [anchor, top, index, selector = "details"] of legacyData.synthetic) {
+        const element = frame.getElementById(top)?.querySelectorAll(selector)[index];
+        if (element && !element.id) element.id = anchor;
+      }
+      for (const external of frame.querySelectorAll('a[href^="https://"],a[href^="http://"]')) {
+        external.target = "_blank";
+        external.rel = "noopener noreferrer";
+      }
+      frame.addEventListener("keydown", event => {
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+          event.preventDefault();
+          openSearch();
+        }
+      });
+      legacyReady = true;
+      if (current === "library") goLegacy(legacyTarget);
+    });
+    byId("legacy-print").addEventListener("click", print);
+    frameElement.loading = "lazy";
+    frameElement.src = "reference.html";
+  }
+  function goLegacy(anchor) {
+    legacyTarget = anchor;
+    if (!legacyReady || !anchor) return;
+    const el = libraryFrame.contentDocument.getElementById(anchor);
+    if (!el) return;
+    const doc = libraryFrame.contentDocument;
+    const search = doc.getElementById("search");
+    if (search && el.closest(".lesson.hidden")) {
+      search.value = "";
+      search.dispatchEvent(new libraryFrame.contentWindow.Event("input"));
+    }
+    let details = el.closest("details");
+    while (details) {
+      details.open = true;
+      details = details.parentElement.closest("details");
+    }
+    libraryFrame.scrollIntoView({ block: "start" });
+    el.scrollIntoView({ block: "start" });
+    (el.matches("details") ? el.firstElementChild : el).setAttribute("tabindex", "-1");
+    (el.matches("details") ? el.firstElementChild : el).focus({ preventScroll: true });
+  }
+  function print() {
+    if (current === "library") {
+      if (!legacyReady) { byId("legacy-status")?.scrollIntoView({ block: "center" }); return; }
+      const frameWindow = libraryFrame.contentWindow;
+      const frame = libraryFrame.contentDocument;
+      const target = legacyTarget ? frame.getElementById(legacyTarget) : null;
+      const lesson = target?.closest(".lesson") || target;
+      let style = null;
+      if (lesson) {
+        lesson.classList.add("print-target");
+        style = frame.createElement("style");
+        style.textContent = "@media print{.lesson{display:none!important}.lesson.print-target{display:block!important}}";
+        frame.head.append(style);
+      }
+      const cleanup = () => { style?.remove(); lesson?.classList.remove("print-target"); };
+      frameWindow.addEventListener("afterprint", cleanup, { once: true });
+      setTimeout(cleanup, 60000);
+      frameWindow.print();
+      return;
+    }
+    const view = mounted.get(current);
+    const details = view ? [...view.querySelectorAll("details")] : [];
+    const wasOpen = details.map(d => d.open);
+    details.forEach(d => { d.open = true; });
+    window.addEventListener("afterprint", () => details.forEach((d, i) => { d.open = wasOpen[i]; }), { once: true });
+    window.print();
+  }
+
+  const normalize = value => String(value ?? "").toLowerCase().normalize("NFKC")
+    .replace(/[\u064b-\u065f\u0670\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي")
+    .replace(/ة/g, "ه").replace(/[٠-٩۰-۹]/g, digit => String("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹".indexOf(digit) % 10))
+    .replace(/\b(ifrs|ias|isa|isqm|isre)\s*[-–]?\s*(?=\d)/g, "$1 ")
+    .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const categories = {
+    all:"الكل", standard:"المعايير", account:"الحسابات", risk:"المخاطر والتأكيدات",
+    procedure:"الإجراءات والأدلة", policy:"الجودة والاستقلال", entry:"القيود والمعالجات",
+    scenario:"الحالات والمعامل", term:"المصطلحات", question:"الأسئلة", reference:"المرجع"
+  };
+  const synonyms = [
+    ["ecl", "expected credit losses", "الخسائر الائتمانية المتوقعة", "خسائر الائتمان", "مخصص الائتمان", "ifrs 9"],
+    ["mpm", "mpms", "management defined performance measures", "مقاييس الأداء المحددة من الإدارة", "مقياس أداء الإدارة", "ifrs 18"],
+    ["nrv", "net realisable value", "net realizable value", "صافي القيمة القابلة للتحقق", "ias 2"],
+    ["ipe", "information produced by the entity", "معلومات تنتجها المنشأة", "تقارير الإدارة"],
+    ["tod", "tests of details", "اختبارات التفاصيل", "اختبار التفاصيل"],
+    ["toc", "tests of controls", "اختبارات الرقابة", "اختبار الرقابة"],
+    ["sampling", "mus", "المعاينة", "العينات", "عينة", "isa 530"],
+    ["revenue", "sales", "الايراد", "الإيرادات", "المبيعات", "ifrs 15"],
+    ["inventory", "المخزون", "وحدات تحت التطوير", "ias 2"],
+    ["cutoff", "cut off", "القطع", "الفصل الزمني"],
+    ["going concern", "gc", "الاستمرارية", "استمرارية المنشأة", "isa 570"],
+    ["impairment", "الهبوط", "الانخفاض في القيمة", "ias 36"],
+    ["assertions", "تأكيدات", "إقرارات الإدارة"],
+    ["materiality", "pm", "الأهمية النسبية", "الأهمية للتنفيذ", "isa 320"],
+    ["investment property", "العقار الاستثماري", "العقارات الاستثمارية", "ias 40"],
+    ["contract asset", "contract liability", "أصل عقد", "أصول العقود", "التزام عقد"],
+    ["audit opinion", "الرأي", "تقرير المراجع", "isa 705"],
+    ["kam", "key audit matters", "أمور المراجعة الرئيسية", "isa 701"],
+    ["fair value", "القيمة العادلة", "ifrs 13"], ["cash flow", "cash flows", "التدفقات النقدية", "ias 7"],
+    ["leases", "lease", "الإيجار", "الإيجارات", "ifrs 16"], ["journal", "debit", "credit", "قيد", "مدين", "دائن"]
+  ].map(group => group.map(normalize));
+  const phrase = (haystack, needle) => (" " + haystack + " ").includes(" " + needle + " ");
+  function buildSearch() {
+    const records = legacyData.records.map(item => ({ ...item, page:"library" }));
+    for (const module of modules.values()) {
+      records.push({ title:module.title, text:module.description, keywords:module.keywords, tag:module.id === "ifrs18" ? "standard" : "scenario", page:module.id });
+      for (const item of module.links || []) {
+        const anchor = item.anchor || "";
+        const tag = item.tag === "المعايير" ? "standard" : Object.hasOwn(categories,item.tag) ? item.tag :
+          /^(calc-materiality|calc-(?:tod|toc|ipe))$/.test(anchor) ? "policy" :
+          /^ea-evidence-/.test(anchor) ? "procedure" :
+          /^(ea-fs-journals|calc-(?:nrv|lease|ecl|borrowing|impairment|provision|tax|cost-to-cost|revenue-gate|control))$/.test(anchor) ? "entry" :
+          module.id === "ifrs18" ? "standard" : "scenario";
+        records.push({ ...item, page:module.id, tag });
+      }
+    }
+    records.push(...(Academy.content?.search ?? []));
+    const authored = new Set((Academy.content?.questions ?? []).map(item => item.id));
+    records.push(...questionBank().filter(item => !item.legacyAnchor && !authored.has(item.id)).map(item =>
+      ({ title:item.prompt, text:item.ref + " · " + item.feedback, tag:"question", page:"learn", anchor:"q-anchor-" + item.id })));
+    searchRecords = records.map(item => ({ ...item, titleKey:normalize(item.title), textKey:normalize(item.text + " " + (item.keywords || "")) }));
+  }
+  function highlights(value, terms) {
+    const original = String(value);
+    const parts = original.match(/[\p{L}\p{N}\p{M}ـ]+|[^\p{L}\p{N}\p{M}ـ]+/gu) || [];
+    return parts.map(part => {
+      const key = normalize(part);
+      return key && terms.some(term => term === key || term.split(" ").includes(key) || (key.length > 2 && term.includes(key))) ?
+        "<mark>" + escape(part) + "</mark>" : escape(part);
+    }).join("");
+  }
+  function renderSearch() {
+    const target = byId("academy-results");
+    const status = byId("academy-search-status");
+    const search = normalize(byId("academy-query").value).split(" ").filter(token => !["عربي","arabic","نص","النص","text"].includes(token)).join(" ");
+    const selected = document.querySelector('input[name="academy-category"]:checked')?.value || "all";
+    if (!search) {
+      status.textContent = "ابدأ برقم معيار، أو اسم حساب، أو مصطلح — بالعربية أو بالإنجليزية.";
+      target.innerHTML = '<div class="tokens">' + ["IFRS 18", "المخزون", "ECL", "الأهمية النسبية", "ISA 530"].map(key => '<button type="button" class="button" data-query="' + escape(key) + '">' + escape(key) + "</button>").join("") + "</div>";
+      return;
+    }
+    if (search.length < 2) { status.textContent = "اكتب حرفين على الأقل."; target.replaceChildren(); return; }
+    if (!searchRecords) buildSearch();
+    const tokens = search.split(" ");
+    const related = [...new Set(synonyms.filter(group => group.some(key => phrase(search, key) || key === search)).flat())];
+    const terms = [search, ...tokens, ...related];
+    const results = [];
+    for (const item of searchRecords) {
+      if (selected !== "all" && item.tag !== selected) continue;
+      if (item.page === "library" && selected === "all" && item.tag === "question" && !item.titleKey.includes(search)) continue;
+      const joint = item.titleKey + " " + item.textKey;
+      const allTokens = tokens.every(value => joint.includes(value));
+      const exact = joint.includes(search);
+      const equivalent = related.some(value => phrase(joint, value));
+      if (!exact && !allTokens && !equivalent) continue;
+      const score = (item.titleKey === search ? 100 : 0) + (item.titleKey.includes(search) ? 34 : 0) +
+        (item.textKey.includes(search) ? 14 : 0) + (allTokens ? 9 : 0) + (equivalent ? 5 : 0) + (item.page !== "library" ? 2 : 0);
+      results.push({ item, score });
+    }
+    results.sort((a,b) => b.score - a.score);
+    const seen = new Set();
+    const unique = results.filter(({item}) => {
+      const key = [item.page,item.anchor,item.title,item.tag].join("|");
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    const plural = n => n === 1 ? "نتيجة واحدة" : n === 2 ? "نتيجتان" : n >= 3 && n <= 10 ? n + " نتائج" : n + " نتيجة";
+    status.textContent = unique.length ? (plural(unique.length) + (unique.length > 45 ? " · أفضل 45 نتيجة" : "")) : "لا توجد نتائج بهذه الصيغة أو ضمن الفئة المحددة.";
+    target.innerHTML = unique.slice(0,45).map(({item}) => '<a class="search-result" href="' + href(item.page, item.anchor) + '"><span class="pill">' + escape(categories[item.tag] || "الأكاديمية") +
+      '</span> <strong dir="auto">' + highlights(item.title, terms) + '</strong><p dir="auto">' + highlights(item.text, terms) + "</p></a>").join("");
+  }
+  function openSearch() {
+    closeMenu(true);
+    const dialog = byId("search-dialog");
+    if (!dialog.open) dialog.showModal();
+    byId("academy-query").focus();
+    byId("academy-query").select();
+    renderSearch();
+  }
+  function showTerm(id) {
+    const record = Academy.content?.glossary.find(item => item.id === id);
+    if (!record) return;
+    byId("term-heading").textContent = record.title;
+    byId("term-definition").innerHTML = '<p dir="ltr" lang="en" class="ltr"><strong>' + escape(record.en) + '</strong></p><p>' +
+      escape(record.text) + '</p><p class="muted">' + escape(record.ref) + '</p>' + link(record.page, "افتح التطبيق المرتبط", record.anchor);
+    byId("term-dialog").showModal();
+  }
+  function theme(value) {
+    const dark = value === "dark";
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    if (libraryFrame?.contentDocument) libraryFrame.contentDocument.documentElement.dataset.theme = dark ? "dark" : "light";
+    byId("theme").setAttribute("aria-pressed", String(dark));
+  }
+  function start() {
+    // The hash router restores each view's position after it makes that view visible.
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    register({ id:"library", title:"المرجع التطبيقي", label:"المرجع التطبيقي", description:"تصفح الفصول الأصلية والتحديثات داخل الأكاديمية.",
+      keywords:"standards updates methodology original مرجع تحديث المنهجية", render:buildLibrary });
+    const navigation = byId("navigation");
+    navigation.innerHTML = groups.map(([heading, ids]) => '<div class="nav-group"><div class="nav-heading">' + escape(heading) + '</div>' +
+      ids.filter(id => modules.has(id)).map(id => '<a class="nav-link" data-page="' + id + '" href="' + href(id) + '">' + icon(id) + escape(modules.get(id).label || modules.get(id).title) + '</a>').join("") + "</div>").join("");
+    const queryInput = byId("academy-query");
+    document.querySelector("a.skip").addEventListener("click", event => {
+      event.preventDefault();
+      const main = byId("main");
+      main.scrollIntoView({ block:"start" });
+      main.focus({ preventScroll:true });
+    });
+    byId("open-search").addEventListener("click", openSearch);
+    byId("menu").addEventListener("click", toggleMenu);
+    for(const el of document.querySelectorAll("[data-dismiss-menu]")) el.addEventListener("click",()=>closeMenu(true));
+    byId("theme").addEventListener("click", () => {
+      const value = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      theme(value);
+      set("theme", value);
+    });
+    byId("print-view").addEventListener("click", print);
+    theme(get("theme", matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+    byId("search-categories").innerHTML += Object.entries(categories).map(([key, label]) => '<label><input type="radio" name="academy-category" value="' +
+      key + '"' + (key === "all" ? " checked" : "") + "> " + label + "</label>").join("");
+    byId("search-categories").addEventListener("change", renderSearch);
+    queryInput.addEventListener("input", () => { clearTimeout(searchTimer); searchTimer = setTimeout(renderSearch, 80); });
+    queryInput.addEventListener("keydown", event => {
+      if (event.isComposing || !["ArrowDown", "Enter"].includes(event.key)) return;
+      event.preventDefault();
+      clearTimeout(searchTimer);
+      renderSearch();
+      const firstResult = byId("academy-results").querySelector(event.key === "Enter" ? "a" : "a,button");
+      if (event.key === "Enter") firstResult?.click();
+      else firstResult?.focus();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Tab" && byId("rail").classList.contains("open")) {
+        const focusables = [...byId("rail").querySelectorAll('a[href],button:not([disabled])')].filter(el => el.offsetParent !== null);
+        if (focusables.length) {
+          const first = focusables[0], last = focusables[focusables.length - 1];
+          if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+          else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+          else if (!byId("rail").contains(document.activeElement)) { event.preventDefault(); first.focus(); }
+        }
+      }
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        if (!byId("term-dialog").open) openSearch();
+      }
+      if (event.key === "Escape" && !document.querySelector("dialog[open]")) closeMenu(true);
+    });
+    document.addEventListener("click", event => {
+      const close = event.target.closest("[data-close]");
+      if (close) close.closest("dialog")?.close();
+      const termButton = event.target.closest("[data-term]");
+      if (termButton) showTerm(termButton.dataset.term);
+      const query = event.target.closest("[data-query]");
+      if (query) { byId("academy-query").value = query.dataset.query; renderSearch(); }
+      const address = event.target.closest('a[href^="#"]');
+      if (event.defaultPrevented || !address || address.hash === "#main" || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const dialog = address.closest("dialog");
+      if (dialog) dialog.close();
+      if (address.hash === location.hash) {
+        event.preventDefault();
+        show(...route());
+      }
+    });
+    window.addEventListener("hashchange", () => show(...route()));
+    show(...route());
+    document.querySelector("[data-home-placeholder]")?.remove();
+  }
+  return { register, start };
+})();
