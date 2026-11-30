@@ -1,0 +1,31 @@
+# Audit Academy — أكاديمية المراجعة والمحاسبة
+
+A free, non-commercial, Arabic-first training reference for external audit
+and accounting standards (SOCPA-adopted ISA / IFRS, with Saudi regulatory
+context: CMA, SAMA, ZATCA, REGA). Built and maintained by Abdelrahman
+Ahmed Mahmoud, Senior External Auditor, Riyadh.
+
+Live site: https://abdelrahman-audit-academy.netlify.app/
+
+## What is inside
+- 131 standards entries with per-standard status badges
+- 201 quiz questions, 34 calculators, 123 reference topics
+- «فحص البنود» — audit procedures for 51 financial-statement line items
+- A professional library of freely available official sources only
+
+## Non-commercial statement
+This is a personal educational project. It is not a commercial product:
+nothing is sold, no services are offered through it, and it carries no
+advertising. Content is shared so other auditors and students can learn
+from it and reuse it under the license below.
+
+## License
+Content and code are shared under the Creative Commons Attribution 4.0
+International License (CC BY 4.0) — see LICENSE. Standards themselves are
+summarised and linked, never reproduced; they remain the property of
+their issuing bodies (IAASB, IFRS Foundation, SOCPA).
+
+## Conduct
+Participation is governed by the Code of Conduct in CODE_OF_CONDUCT.md.
+
+This site is powered by Netlify: https://www.netlify.com
