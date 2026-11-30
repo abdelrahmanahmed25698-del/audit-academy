@@ -492,11 +492,11 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
       const exact = joint.includes(search);
       const equivalent = related.some(value => phrase(joint, value));
       if (!exact && !allTokens && !equivalent) continue;
-      const score = (item.titleKey === search ? 100 : 0) + (item.titleKey.includes(search) ? 34 : 0) +
+      const score = (item.titleKey === search ? 100 : 0) + (item.titleKey.startsWith(search) ? 40 : 0) + (item.titleKey.includes(search) ? 34 : 0) +
         (item.textKey.includes(search) ? 14 : 0) + (allTokens ? 9 : 0) + (equivalent ? 5 : 0) + (item.page !== "library" ? 2 : 0);
       results.push({ item, score });
     }
-    results.sort((a,b) => b.score - a.score);
+    results.sort((a,b) => b.score - a.score || a.item.titleKey.length - b.item.titleKey.length);
     const seen = new Set();
     const unique = results.filter(({item}) => {
       const key = [item.page,item.anchor,item.title,item.tag].join("|");

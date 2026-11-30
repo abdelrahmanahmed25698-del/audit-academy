@@ -34,6 +34,7 @@
     calculators: 'M5 3h14v18H5z M8 6h8v3H8z M8 13h1 M12 13h1 M16 13h1 M8 17h1 M12 17h1 M16 17h1',
     map: 'M3 4h6v5H3z M15 15h6v5h-6z M6 9v8h9 M15 4h6v5h-6z M9 6h6',
     itemexam: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13 M15.5 15.5 21 21 M7.5 9h6 M7.5 12.5h4',
+    assertions: 'M4 5h16v14H4z M8 11l2.5 2.5L16 8 M8 16h8',
     revenuedesk: 'M3 17c3-1 6-4 7-8l4-5 3 3-5 4c-4 1-7 4-8 6z M3 21h18',
     sampling: 'M4 19V9 M9 19V5 M14 19v-8 M19 19V7 M3 19h18',
     practicehub: 'M12 3l8 4v5c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V7z M9 12l2 2 4-4',
@@ -69,6 +70,7 @@
       ['map', 'خريطة المخاطر']
     ]],
     ['التطبيق المهني', [
+      ['assertions', 'الإقرارات (Assertions)'],
       ['itemexam', 'فحص البنود'],
       ['estimates', 'التقديرات والأحكام المحاسبية'],
       ['revenuedesk', 'معمل الإيرادات'],
