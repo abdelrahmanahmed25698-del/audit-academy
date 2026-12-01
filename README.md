@@ -9,13 +9,12 @@ and accounting standards (SOCPA-adopted ISA / IFRS, with Saudi regulatory
 context: CMA, SAMA, ZATCA, REGA). Built and maintained by Abdelrahman
 Ahmed Mahmoud, Senior External Auditor, Riyadh.
 
-Live site: https://abdelrahman-audit-academy.netlify.app/
 
 ## What is inside
 - 131 standards entries with per-standard status badges
-- 201 quiz questions, 34 calculators, 123 reference topics
+- 201 quiz questions, 34 calculators, 20 engagement decisions
 - «فحص البنود» — audit procedures for 51 financial-statement line items
-- A professional library of freely available official sources only
+- An open professional library of 59 freely available official sources
 
 ## Non-commercial statement
 This is a personal educational project. It is not a commercial product:
@@ -31,5 +30,3 @@ their issuing bodies (IAASB, IFRS Foundation, SOCPA).
 
 ## Conduct
 Participation is governed by the Code of Conduct in CODE_OF_CONDUCT.md.
-
-This site is powered by Netlify: https://www.netlify.com

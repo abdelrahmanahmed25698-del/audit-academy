@@ -120,7 +120,7 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
   }
   async function restore(file) {
     if (!file || file.size > 5_000_000) throw new Error("حجم ملف التقدم غير صالح.");
-    const invalid = () => { throw new Error("اختر ملف تقدم JSON محفوظاً من هذه الأكاديمية."); };
+    const invalid = () => { throw new Error("اختر ملف تقدم JSON محفوظًا من هذه الأكاديمية."); };
     let payload;
     try { payload = JSON.parse(await file.text()); } catch { invalid(); }
     const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);

@@ -348,7 +348,7 @@
             </fieldset><div class="feedback-box" data-co-feedback="${c.id}" aria-live="polite" hidden></div></article>`).join('')}
         </section>
 
-        <section class="panel"><h2>أين تتابع من هنا؟</h2><div class="actions">${api.link('revenuedesk', 'معمل أدلة الإيرادات')} ${api.link('calculators', 'مكتبة الحاسبات والمحاكيات')} ${api.link('map', 'خريطة المخاطر')} ${api.link('library', 'المرجع التطبيقي')}</div>
+        <section class="panel"><h2>أين تتابع من هنا؟</h2><div class="actions">${api.link('revenuedesk', 'مختبر أدلة الإيرادات')} ${api.link('calculators', 'مكتبة الحاسبات والمحاكيات')} ${api.link('map', 'خريطة المخاطر')} ${api.link('library', 'المرجع التطبيقي')}</div>
         <p class="muted">أساس المحتوى: نصوص IFRS 15 وIAS 37 وIAS 8 وISA 240 وISA 330 وISA 540 كما اعتمدتها SOCPA، مكتوبة بأسلوب الموقع — لا منقولة من دليل منهجية أي مكتب.</p></section>
       </div></section>
 

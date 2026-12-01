@@ -76,7 +76,7 @@ const revenueFiles = [
     ],
     decision:'adjust', delta:-15000, proof:'HST-07',
     reason:'المقابل المتغير يخضع لقيد التقدير (IFRS 15): يُعترف فقط بالمبلغ الذي يُرجّح بقوة ألا ينعكس جوهريًا. الإيراد المستحق 85,000 ريال، ويُثبت التزام استرداد قدره 15,000 ريال مقابل المرتجعات المتوقعة. يُخفّض إيراد ديسمبر بمبلغ 15,000 ريال.',
-    trap:'حق الإرجاع لا يمنع انتقال السيطرة، لكنه يجعل جزءاً من المقابل متغيرًا لا يُعترف به حتى يزول عدم التأكد.',
+    trap:'حق الإرجاع لا يمنع انتقال السيطرة، لكنه يجعل جزءًا من المقابل متغيرًا لا يُعترف به حتى يزول عدم التأكد.',
   }
 ];
 const stateKey = 'revenueEvidenceDesk';
@@ -110,7 +110,7 @@ function sanitize(value) {
 }
 let jump;
 Academy.register({
-  id:'revenuedesk', label:'معمل أدلة الإيرادات', title:'معمل أدلة الإيرادات',
+  id:'revenuedesk', label:'مختبر أدلة الإيرادات', title:'مختبر أدلة الإيرادات',
   description:'اختبر قطع الإيرادات (Cut-off) والاعتراف على مدى الزمن والمقابل المتغير في سبع عمليات عند إقفال 31 ديسمبر 2026.',
   keywords:'revenue cut-off working papers contract liability إيراد دفعة مقدمة إشعار دائن مستندات',
   links:revenueFiles.map(f=>({title:f.title,text:f.docs.map(d=>d.slice(0,2).join(' ')).join(' '),tag:'procedure',anchor:'rev-'+f.id})),
@@ -173,7 +173,7 @@ Academy.register({
       form.onsubmit=ev=>{
         ev.preventDefault();
         if(!fields.amount.disabled && parseAmount(fields.amount.value)===null) {
-          fields.amount.setCustomValidity('اكتب عددًا صحيحًا بالريال، مثل ‎-120000 أو ٠.');fields.amount.reportValidity();return;
+          fields.amount.setCustomValidity('اكتب عددًا صحيحًا بالريال، مثل ‎-120000 أو 0.');fields.amount.reportValidity();return;
         }
         const row=record(true); feedback(f,row);
         pane.querySelector('[data-feedback]').scrollIntoView({block:'nearest'});
