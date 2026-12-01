@@ -1,5 +1,9 @@
 # Audit Academy — أكاديمية المراجعة والمحاسبة
 
+Live site: https://abdelrahman-audit-academy.pages.dev/ (English version: https://audit-academy-en.pages.dev/)
+
+Repository layout: `ar/` holds the exact deployed Arabic site and `en/` the exact deployed English site (synced with production on 2026-12-01).
+
 A free, non-commercial, Arabic-first training reference for external audit
 and accounting standards (SOCPA-adopted ISA / IFRS, with Saudi regulatory
 context: CMA, SAMA, ZATCA, REGA). Built and maintained by Abdelrahman

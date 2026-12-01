@@ -1,0 +1,396 @@
+<!doctype html><html lang="ar" dir="rtl" data-theme="light"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#103e36"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#0b2420"><meta property="og:title" content="الإقرارات (Assertions) — من الخطر إلى الإجراء | أكاديمية المراجعة"><meta property="og:description" content="اربط كل خطر تحريف بالإقرار الذي يمسّه، ثم اختر الإجراء الذي يعطي دليلًا عليه فعلًا. وفق فئات ISA 315 (المعدّل 2019)، مع مصفوفة للبنود وتدريبات تفاعلية."><meta property="og:type" content="website"><meta property="og:url" content="https://abdelrahman-audit-academy.pages.dev/assertions/"><meta property="og:image" content="https://abdelrahman-audit-academy.pages.dev/media/og-1200x630.webp"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="أكاديمية المراجعة والمحاسبة — منصة عربية لتعليم المراجعة والمحاسبة"><meta property="og:site_name" content="أكاديمية المراجعة والمحاسبة"><meta property="og:locale" content="ar_SA"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="الإقرارات (Assertions) — من الخطر إلى الإجراء | أكاديمية المراجعة"><meta name="twitter:description" content="اربط كل خطر تحريف بالإقرار الذي يمسّه، ثم اختر الإجراء الذي يعطي دليلًا عليه فعلًا. وفق فئات ISA 315 (المعدّل 2019)، مع مصفوفة للبنود وتدريبات تفاعلية."><meta name="twitter:image" content="https://abdelrahman-audit-academy.pages.dev/media/og-1200x630.webp">
+<title>الإقرارات (Assertions) — من الخطر إلى الإجراء | أكاديمية المراجعة</title><meta name="description" content="اربط كل خطر تحريف بالإقرار الذي يمسّه، ثم اختر الإجراء الذي يعطي دليلًا عليه فعلًا. وفق فئات ISA 315 (المعدّل 2019)، مع مصفوفة للبنود وتدريبات تفاعلية.">
+<link rel="canonical" href="https://abdelrahman-audit-academy.pages.dev/assertions/"><link rel="alternate" hreflang="ar" href="https://abdelrahman-audit-academy.pages.dev/assertions/"><link rel="alternate" hreflang="en" href="https://audit-academy-en.pages.dev/assertions/"><link rel="alternate" hreflang="x-default" href="https://abdelrahman-audit-academy.pages.dev/assertions/"><link rel="icon" href="/media/mark.svg"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="preload" href="/media/sans-ar.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/media/kufi-bold.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/academy.css?v=20261130-2"><link rel="stylesheet" href="/assets/studio.css?v=20261130-2"><link rel="stylesheet" href="/assets/enhance.css?v=20261130-6"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"أكاديمية المراجعة والمحاسبة","url":"https://abdelrahman-audit-academy.pages.dev/","inLanguage":"ar"},{"@type":"Person","name":"عبدالرحمن أحمد محمود","alternateName":"Abdelrahman Ahmed Mahmoud","jobTitle":"Senior External Auditor","url":"https://abdelrahman-audit-academy.pages.dev/","image":"https://abdelrahman-audit-academy.pages.dev/media/founder.jpg","sameAs":["https://www.linkedin.com/in/abdelrahmanahmedseniorexternalauditor"]}]}</script><link rel="stylesheet" href="/assets/estimates.css?v=20261130-2">
+  <link rel="stylesheet" href="/assets/assertions.css?v=20261130-1">
+</head><body><a class="skip" href="#main">انتقل إلى المحتوى</a><header class="mast"><div class="mast-inner"><a class="wordmark" href="/" aria-label="أكاديمية المراجعة والمحاسبة — الرئيسية"><img src="/media/mark.svg" width="43" height="43" alt=""><span>أكاديمية المراجعة والمحاسبة<small lang="en" dir="ltr">AUDIT ACADEMY</small></span></a><nav class="mast-nav" aria-label="التنقل الرئيسي"><a data-top="home" href="/">الرئيسية</a><a data-top="catalog" href="/catalog/">دليل الأكاديمية</a><a data-top="roadmap" href="/roadmap/">خطة التعلّم</a><a data-top="documents" href="/documents/">المكتبة المهنية المفتوحة</a><a data-top="standards" href="/standards/">المعايير الكاملة</a></nav><div class="mast-tools"><a class="mast-search" id="lang-switch" hreflang="en" lang="en" href="https://audit-academy-en.pages.dev/assertions/" aria-label="Switch to English"><span>EN</span></a><button type="button" id="open-search" class="mast-search" aria-label="بحث في الأكاديمية"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span>بحث</span></button><button type="button" id="theme" class="mast-icon theme-toggle" aria-label="تغيير المظهر" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19.8 15.4A8.8 8.8 0 0 1 8.6 4.2 8.9 8.9 0 1 0 19.8 15.4Z"/></svg></button><a class="profile-link" aria-label="التقدم والملاحظات" href="/progress/" data-top="progress"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 15v-4m5 4V5m5 10V8"/></svg><span>التقدم والملاحظات</span></a><button type="button" id="menu" class="mast-icon menu-button" aria-controls="rail" aria-haspopup="dialog" aria-expanded="false" aria-label="فتح قائمة الأقسام"><span>الأقسام</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div></div></header>
+<button class="veil" type="button" data-dismiss-menu aria-label="إغلاق قائمة الأقسام" tabindex="-1"></button><div id="rail" class="rail" role="dialog" aria-modal="true" aria-label="كل أقسام الأكاديمية"><div class="drawer-head"><a class="wordmark" href="/" aria-label="أكاديمية المراجعة والمحاسبة، الرئيسية"><img src="/media/mark.svg" width="43" height="43" alt=""><span>أكاديمية المراجعة والمحاسبة<small lang="en" dir="ltr">AUDIT ACADEMY</small></span></a><button class="icon-button" type="button" data-dismiss-menu aria-label="إغلاق القائمة">×</button></div><nav id="navigation" aria-label="فهرس الأقسام"></nav></div>
+<div class="site-shell"><div class="breadcrumbs" role="navigation" aria-label="مسار التنقل"><a href="/">الرئيسية</a><span aria-hidden="true">‹</span><span id="page-crumb"></span><button type="button" id="print-view" aria-label="طباعة القسم"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V3h10v5M6 17H3v-7h18v7h-3M7 14h10v7H7z"/></svg> طباعة</button></div><main id="main" tabindex="-1">
+  <section data-prerender="1" id="view-assertions" class="view" aria-labelledby="title-assertions"><header class="view-head"><div><h1 id="title-assertions" tabindex="-1">الإقرارات (Assertions) — من الخطر إلى الإجراء</h1><p>اربط كل خطر تحريف بالإقرار الذي يمسّه، ثم اختر الإجراء الذي يعطي دليلًا عليه فعلًا. وفق فئات ISA 315 (المعدّل 2019)، مع مصفوفة للبنود وتدريبات تفاعلية.</p></div></header><div class="view-body">
+        <div class="assertions-module">
+          <nav class="as-page-nav" aria-label="أجزاء درس الإقرارات">
+            <a href="/assertions/#as-what">ما الإقرارات؟</a> <a href="/assertions/#as-list">الإقرارات الاثنا عشر</a> <a href="/assertions/#as-direction">اتجاه الاختبار</a> <a href="/assertions/#as-matrix">مصفوفة البنود</a> <a href="/assertions/#as-procedures">الإجراء والإقرار</a> <a href="/assertions/#as-quiz">تدريب</a> <a href="/assertions/#as-mistakes">أخطاء شائعة</a>
+          </nav>
+
+          <section class="as-section" id="as-what">
+            <h2>ما الإقرارات؟</h2>
+            <p>الإقرارات هي ما تقرره الإدارة ضمنيًا أو صراحة عن الاعتراف والقياس والعرض والإفصاح عندما تقول إن القوائم مُعدّة وفق الإطار المطبق. المراجع يستخدمها ليحدد نوع التحريف الممكن، ثم يصمم الإجراء الذي يعطي دليلًا على الإقرار المعرّض للخطر.</p>
+            <div class="as-concepts">
+              <article><h3>إقرارات فئات المعاملات والأحداث</h3><p>عن الفترة: الحدوث، الاكتمال، الدقة، القطع، التصنيف، العرض.</p><p class="as-muted">أمثلة: الإيرادات، المشتريات، الرواتب.</p></article>
+              <article><h3>إقرارات الأرصدة في نهاية الفترة</h3><p>الوجود، الحقوق والالتزامات، الاكتمال، الدقة والتقييم والتخصيص، التصنيف، العرض.</p><p class="as-muted">أمثلة: الذمم، المخزون، القروض.</p></article>
+              <article><h3>الإقرارات ذات الصلة</h3><p>الإقرار يكون ذا صلة عندما يوجد خطر تحريف جوهري محدد بشأنه. لا تختبر كل الإقرارات بالدرجة نفسها؛ اربط الإجراء بالخطر.</p></article>
+            </div>
+            <p class="as-note"><b>ملاحظة للطلاب:</b> النسخة السابقة من ISA 315 كانت تفصل «العرض والإفصاح» في فئة ثالثة. في ISA 315 (المعدّل 2019) صار العرض والإفصاح جزءًا من الفئتين. بعض المراجع العربية تسمي الإقرارات «التأكيدات»، والقطع «الإيقاف الزمني».</p>
+          </section>
+
+          <section class="as-section" id="as-list">
+            <h2>الإقرارات الاثنا عشر</h2>
+            <div class="as-grid">
+              <div><h3>فئات المعاملات والأحداث</h3>
+        <details class="as-card" id="as-occ">
+          <summary><span><strong>الحدوث</strong><small lang="en" dir="ltr">Occurrence</small></span></summary>
+          <div class="as-card-body">
+            <p>المعاملات والأحداث المسجلة أو المفصح عنها حدثت فعلًا وتخص المنشأة.</p>
+            <p><b>سؤال المراجع:</b> هل هذا الإيراد أو المصروف المسجل حدث فعلًا ويخص الشركة؟</p>
+            <p><b>الاتجاه:</b> خطر مبالغة (تضخيم): ابدأ من الدفتر واتجه إلى المستند.</p>
+            <h4>إجراءات نموذجية</h4>
+            <ul><li>مطابقة عينة من قيود المبيعات بالدفتر مع أمر العميل ومذكرة التسليم الموقعة.</li><li>فحص قيود المصروفات مع الفاتورة وإثبات الاستلام والاعتماد.</li></ul>
+            <p class="as-trap"><b>انتبه:</b> عينة مسحوبة من مستندات التسليم لا تختبر الحدوث؛ هي تختبر الاكتمال.</p>
+          </div>
+        </details>
+        <details class="as-card" id="as-ctx">
+          <summary><span><strong>الاكتمال</strong><small lang="en" dir="ltr">Completeness</small></span></summary>
+          <div class="as-card-body">
+            <p>كل المعاملات والأحداث التي كان يجب تسجيلها سُجّلت، وكل الإفصاحات الواجبة أُدرجت.</p>
+            <p><b>سؤال المراجع:</b> هل فيه معاملات حصلت ولم تُسجَّل؟</p>
+            <p><b>الاتجاه:</b> خطر نقص (إغفال): ابدأ من المستند أو المصدر المستقل واتجه إلى الدفتر.</p>
+            <h4>إجراءات نموذجية</h4>
+            <ul><li>تتبّع عينة من مذكرات التسليم إلى فواتير المبيعات والقيد في الدفتر.</li><li>إجراءات تحليلية لاكتشاف انخفاض غير مبرر في المصروفات.</li></ul>
+            <p class="as-trap"><b>انتبه:</b> لا يمكن اختبار الاكتمال بعينة من الدفتر نفسه؛ ما لم يُسجَّل لن يظهر في العينة.</p>
+          </div>
+        </details>
+        <details class="as-card" id="as-acc">
+          <summary><span><strong>الدقة</strong><small lang="en" dir="ltr">Accuracy</small></span></summary>
+          <div class="as-card-body">
+            <p>المبالغ والبيانات الأخرى للمعاملات سُجّلت بشكل مناسب، والإفصاحات المتعلقة بها قيست ووُصفت بشكل مناسب.</p>
+            <p><b>سؤال المراجع:</b> هل المبلغ المسجل صحيح حسابيًا ومطابق للأسعار والكميات المتفق عليها؟</p>
+            <p><b>الاتجاه:</b> الاتجاهان: إعادة احتساب ومطابقة مع المستند.</p>
+            <h4>إجراءات نموذجية</h4>
+            <ul><li>إعادة احتساب الفواتير (الكمية × السعر − الخصم + الضريبة).</li><li>مطابقة رواتب عينة من الموظفين مع العقود وسجلات الحضور.</li></ul>
+            <p class="as-trap"><b>انتبه:</b> وجود مستند مؤيد لا يعني أن المبلغ صحيح؛ أعد الاحتساب.</p>
+          </div>
+        </details>
+        <details class="as-card" id="as-cut">
+          <summary><span><strong>القطع</strong><small lang="en" dir="ltr">Cut-off</small></span></summary>
+          <div class="as-card-body">
+            <p>المعاملات والأحداث سُجّلت في الفترة المحاسبية الصحيحة. (يُسمّى أيضًا «الإيقاف الزمني».)</p>
+            <p><b>سؤال المراجع:</b> هل المعاملة التي حدثت قرب نهاية السنة مسجلة في السنة الصحيحة؟</p>
+            <p><b>الاتجاه:</b> الاتجاهان حول تاريخ نهاية الفترة: قبلها وبعدها.</p>
+            <h4>إجراءات نموذجية</h4>
+            <ul><li>فحص مذكرات التسليم والاستلام لأيام قبل نهاية السنة وبعدها ومطابقتها مع فترة القيد.</li><li>فحص إشعارات الدائن الصادرة بعد نهاية السنة لاكتشاف مبيعات مرتجعة تخص السنة.</li></ul>
+            <p class="as-trap"><b>انتبه:</b> معاملة حدثت فعلًا لكنها في السنة الخطأ مشكلة قطع، لا مشكلة حدوث.</p>
+          </div>
+        </details>
+        <details class="as-card" id="as-clt">
+          <summary><span><strong>التصنيف</strong><small lang="en" dir="ltr">Classification</small></span></summary>
+          <div class="as-card-body">
+            <p>المعاملات والأحداث سُجّلت في الحسابات الصحيحة.</p>
+            <p><b>سؤال المراجع:</b> هل المصروف أو الإيراد مسجل في الحساب الصحيح؟</p>
+            <p><b>الاتجاه:</b> مراجعة ترحيل القيود إلى الحسابات.</p>
+            <h4>إجراءات نموذجية</h4>
+            <ul><li>فحص حساب الإصلاح والصيانة بحثًا عن بنود رأسمالية.</li><li>مراجعة تصنيف المصروفات بين تكلفة الإيرادات والمصروفات العمومية والإدارية.</li></ul>
+            <p class="as-trap"><b>انتبه:</b> خطأ التصنيف قد لا يغيّر صافي الربح لكنه يغيّر المؤشرات والعرض.</p>
+          </div>
+        </details>
+        <details class="as-card" id="as-ptx">
+          <summary><span><strong>العرض</strong><small lang="en" dir="ltr">Presentation</small></span></summary>
+          <div class="as-card-body">
+            <p>المعاملات مجمّعة أو مفصّلة بشكل مناسب وموصوفة بوضوح، والإفصاحات المتعلقة بها ذات صلة ومفهومة في ضوء الإطار المطبق.</p>
+            <p><b>سؤال المراجع:</b> هل الإفصاح عن المعاملات واضح وكافٍ وفق الإطار؟</p>
+            <p><b>الاتجاه:</b> مطابقة الإيضاحات مع الدفاتر وقائمة فحص الإفصاح.</p>
+            <h4>إجراءات نموذجية</h4>
+            <ul><li>مطابقة إيضاح تفصيل الإيرادات مع دفتر الأستاذ.</li><li>فحص إفصاح المعاملات مع الأطراف ذات العلاقة مقابل محاضر المجلس وقائمة الأطراف.</li></ul>
+            <p class="as-trap"><b>انتبه:</b> العرض لم يعد فئة مستقلة بعد ISA 315 (المعدّل 2019)؛ صار داخل كل فئة.</p>
+          </div>
+        </details></div>
+              <div><h3>الأرصدة في نهاية الفترة</h3>
+        <details class="as-card" id="as-exi">
+          <summary><span><strong>الوجود</strong><small lang="en" dir="ltr">Existence</small></span></summary>
+          <div class="as-card-body">
+            <p>الأصول والالتزامات وحقوق الملكية موجودة.</p>
+            <p><b>سؤال المراجع:</b> هل الأصل المسجل موجود فعلًا في تاريخ القوائم؟</p>
+            <p><b>الاتجاه:</b> خطر مبالغة: ابدأ من السجل واتجه إلى الأصل أو الدليل الخارجي.</p>
+            <h4>إجراءات نموذجية</h4>
+            <ul><li>المصادقات الخارجية لأرصدة العملاء والبنوك (ISA 505).</li><li>معاينة الأصول الثابتة المختارة من سجل الأصول.</li></ul>
+            <p class="as-trap"><b>انتبه:</b> المعاينة تثبت الوجود فقط؛ لا تثبت الملكية ولا القيمة.</p>
+          </div>
+        </details>
+        <details class="as-card" id="as-rno">
+          <summary><span><strong>الحقوق والالتزامات</strong><small lang="en" dir="ltr">Rights and obligations</small></span></summary>
+          <div class="as-card-body">
+            <p>المنشأة تملك أو تسيطر على حقوق الأصول، والالتزامات التزامات على المنشأة.</p>
+            <p><b>سؤال المراجع:</b> هل الأصل مملوك للشركة؟ وهل الالتزام عليها هي؟</p>
+            <p><b>الاتجاه:</b> فحص مستندات الملكية والعقود.</p>
+            <h4>إجراءات نموذجية</h4>
+            <ul><li>فحص صكوك الملكية للأراضي والعقارات وتسجيلها باسم المنشأة.</li><li>مراجعة عقود البيع والرهن وبضاعة الأمانة لدى المنشأة أو لدى الغير.</li></ul>
+            <p class="as-trap"><b>انتبه:</b> بضاعة موجودة في مستودع المنشأة قد تكون أمانة للغير.</p>
+          </div>
+        </details>
+        <details class="as-card" id="as-cbl">
+          <summary><span><strong>الاكتمال</strong><small lang="en" dir="ltr">Completeness</small></span></summary>
+          <div class="as-card-body">
+            <p>كل الأصول والالتزامات وحقوق الملكية الواجب تسجيلها سُجّلت، والإفصاحات الواجبة أُدرجت.</p>
+            <p><b>سؤال المراجع:</b> هل فيه التزامات أو أصول لم تُسجَّل؟</p>
+            <p><b>الاتجاه:</b> خطر نقص: ابدأ من مصدر مستقل واتجه إلى السجل.</p>
+            <h4>إجراءات نموذجية</h4>
+            <ul><li>البحث عن الالتزامات غير المسجلة بفحص المدفوعات اللاحقة لنهاية السنة.</li><li>مطابقة كشوف حساب الموردين مع أرصدة الدائنين.</li></ul>
+            <p class="as-trap"><b>انتبه:</b> المصادقة على أرصدة الدائنين المسجلة فقط لا تكشف المورد غير المسجل.</p>
+          </div>
+        </details>
+        <details class="as-card" id="as-ava">
+          <summary><span><strong>الدقة والتقييم والتخصيص</strong><small lang="en" dir="ltr">Accuracy, valuation and allocation</small></span></summary>
+          <div class="as-card-body">
+            <p>الأصول والالتزامات وحقوق الملكية مدرجة بمبالغ مناسبة، وأي تعديلات تقييم أو تخصيص سُجّلت بشكل مناسب، والإفصاحات قيست ووُصفت بشكل مناسب.</p>
+            <p><b>سؤال المراجع:</b> هل الرصيد مقاس بالمبلغ الصحيح بعد المخصصات والهبوط والاستهلاك؟</p>
+            <p><b>الاتجاه:</b> إعادة احتساب وتقييم الافتراضات والأدلة اللاحقة.</p>
+            <h4>إجراءات نموذجية</h4>
+            <ul><li>اختبار صافي القيمة القابلة للتحقق للمخزون بأسعار البيع اللاحقة.</li><li>تقييم كفاية مخصص خسائر الائتمان المتوقعة بالأعمار والتحصيلات اللاحقة.</li></ul>
+            <p class="as-trap"><b>انتبه:</b> المصادقة تدعم وجود الرصيد، لكنها لا تثبت أن العميل قادر على السداد.</p>
+          </div>
+        </details>
+        <details class="as-card" id="as-cla">
+          <summary><span><strong>التصنيف</strong><small lang="en" dir="ltr">Classification</small></span></summary>
+          <div class="as-card-body">
+            <p>الأصول والالتزامات وحقوق الملكية مسجلة في الحسابات الصحيحة.</p>
+            <p><b>سؤال المراجع:</b> هل الرصيد مصنف صح (متداول / غير متداول، مخزون / عقار استثماري)؟</p>
+            <p><b>الاتجاه:</b> مراجعة العقود والنية والشروط في تاريخ التقرير.</p>
+            <h4>إجراءات نموذجية</h4>
+            <ul><li>مراجعة شروط القروض وتعهداتها لتحديد الجزء المتداول (IAS 1).</li><li>مراجعة الغرض من العقار: مخزون للبيع أم عقار استثماري.</li></ul>
+            <p class="as-trap"><b>انتبه:</b> إخلال بتعهد في تاريخ التقرير قد يحوّل القرض كله إلى متداول.</p>
+          </div>
+        </details>
+        <details class="as-card" id="as-pbl">
+          <summary><span><strong>العرض</strong><small lang="en" dir="ltr">Presentation</small></span></summary>
+          <div class="as-card-body">
+            <p>الأرصدة مجمّعة أو مفصّلة بشكل مناسب وموصوفة بوضوح، والإفصاحات المتعلقة بها ذات صلة ومفهومة في ضوء الإطار المطبق.</p>
+            <p><b>سؤال المراجع:</b> هل الإفصاح عن الرصيد كافٍ وواضح؟</p>
+            <p><b>الاتجاه:</b> قائمة فحص الإفصاح ومطابقة الإيضاحات.</p>
+            <h4>إجراءات نموذجية</h4>
+            <ul><li>فحص إفصاح القيود على النقد والأرصدة المرهونة.</li><li>فحص إفصاح الالتزامات المحتملة مقابل رد المستشار القانوني (ISA 501).</li></ul>
+            <p class="as-trap"><b>انتبه:</b> إيضاح صحيح رقميًا قد يكون مضللًا إذا أغفل شروطًا جوهرية.</p>
+          </div>
+        </details></div>
+            </div>
+          </section>
+
+          <section class="as-section" id="as-direction">
+            <h2>اتجاه الاختبار: من أين تسحب العينة؟</h2>
+            <div class="as-direction">
+              <div class="as-dir-box"><h3>من السجل إلى المستند <small lang="en" dir="ltr">Vouching</small></h3><p>تسحب العينة من الدفتر أو السجل، وتبحث عن المستند أو الأصل.</p><p><b>يختبر:</b> الحدوث والوجود (خطر المبالغة).</p></div>
+              <div class="as-dir-arrow" aria-hidden="true">⇄</div>
+              <div class="as-dir-box"><h3>من المستند إلى السجل <small lang="en" dir="ltr">Tracing</small></h3><p>تسحب العينة من مصدر مستقل (مذكرات تسليم، مدفوعات لاحقة، أصول في الموقع)، وتبحث عنها في الدفتر.</p><p><b>يختبر:</b> الاكتمال (خطر الإغفال).</p></div>
+            </div>
+            <p class="as-muted">قاعدة سريعة: اسأل «من أين بدأت العينة؟» قبل أن تسأل «ما الإقرار؟».</p>
+          </section>
+
+          <section class="as-section" id="as-matrix">
+            <h2>مصفوفة الإقرارات للبنود الرئيسية</h2>
+            <p class="as-muted">توجيه تعليمي لما يكون غالبًا أعلى خطرًا. في كل ارتباط حدّد الإقرارات ذات الصلة بحسب تقييمك للمخاطر. اضغط اسم البند لفتح بطاقة فحصه.</p>
+            <p class="as-legend"><span class="as-dot as-dot-2" title="خطر أعلى في ارتباطات كثيرة">●</span> خطر أعلى في ارتباطات كثيرة · <span class="as-dot as-dot-1" title="عادة ذو صلة">○</span> عادة ذو صلة · <span class="as-dot as-dot-0" title="أقل شيوعًا">·</span> أقل شيوعًا</p>
+            
+        <div class="table-wrap as-table-wrap">
+          <table class="as-matrix">
+            <caption>أرصدة قائمة المركز المالي</caption>
+            <thead><tr><th scope="col">البند</th><th scope="col">الوجود</th><th scope="col">الحقوق والالتزامات</th><th scope="col">الاكتمال</th><th scope="col">الدقة والتقييم والتخصيص</th><th scope="col">التصنيف</th><th scope="col">العرض</th><th scope="col">التركيز</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><a href="/itemexam/#ix-ca-01">النقد وما في حكمه</a></th><td><span class="as-dot as-dot-2" title="خطر أعلى في ارتباطات كثيرة">●</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-0" title="أقل شيوعًا">·</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td>الوجود والقيود على النقد (مرهون أو محتجز).</td></tr>
+              <tr><th scope="row"><a href="/itemexam/#ix-ca-02">الذمم المدينة التجارية</a></th><td><span class="as-dot as-dot-2" title="خطر أعلى في ارتباطات كثيرة">●</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-2" title="خطر أعلى في ارتباطات كثيرة">●</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td>الوجود، والتقييم عبر خسائر الائتمان المتوقعة.</td></tr>
+              <tr><th scope="row"><a href="/itemexam/#ix-ca-04">المخزون</a></th><td><span class="as-dot as-dot-2" title="خطر أعلى في ارتباطات كثيرة">●</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-2" title="خطر أعلى في ارتباطات كثيرة">●</span></td><td><span class="as-dot as-dot-0" title="أقل شيوعًا">·</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td>الوجود عند الجرد، وصافي القيمة القابلة للتحقق.</td></tr>
+              <tr><th scope="row"><a href="/itemexam/#ix-ca-05">المخزون العقاري والوحدات تحت الإنشاء</a></th><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-2" title="خطر أعلى في ارتباطات كثيرة">●</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-2" title="خطر أعلى في ارتباطات كثيرة">●</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td>الصكوك والوحدات المبيعة، وتكلفة الإكمال وNRV.</td></tr>
+              <tr><th scope="row"><a href="/itemexam/#ix-nca-01">الممتلكات والآلات والمعدات</a></th><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-2" title="خطر أعلى في ارتباطات كثيرة">●</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-0" title="أقل شيوعًا">·</span></td><td>الرسملة والاستهلاك والهبوط.</td></tr>
+              <tr><th scope="row"><a href="/itemexam/#ix-nca-02">الاستثمارات العقارية</a></th><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-2" title="خطر أعلى في ارتباطات كثيرة">●</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-2" title="خطر أعلى في ارتباطات كثيرة">●</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td>الملكية والقيمة العادلة أو الهبوط.</td></tr>
+              <tr><th scope="row"><a href="/itemexam/#ix-cl-01">الذمم الدائنة التجارية</a></th><td><span class="as-dot as-dot-0" title="أقل شيوعًا">·</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-2" title="خطر أعلى في ارتباطات كثيرة">●</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-0" title="أقل شيوعًا">·</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td>الاكتمال والالتزامات غير المسجلة.</td></tr>
+              <tr><th scope="row"><a href="/itemexam/#ix-cl-06">المخصصات</a></th><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-2" title="خطر أعلى في ارتباطات كثيرة">●</span></td><td><span class="as-dot as-dot-2" title="خطر أعلى في ارتباطات كثيرة">●</span></td><td><span class="as-dot as-dot-0" title="أقل شيوعًا">·</span></td><td><span class="as-dot as-dot-2" title="خطر أعلى في ارتباطات كثيرة">●</span></td><td>الاكتمال والقياس والإفصاح عن الالتزامات المحتملة.</td></tr>
+              <tr><th scope="row"><a href="/itemexam/#ix-ncl-01">القروض والتسهيلات</a></th><td><span class="as-dot as-dot-0" title="أقل شيوعًا">·</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-2" title="خطر أعلى في ارتباطات كثيرة">●</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-2" title="خطر أعلى في ارتباطات كثيرة">●</span></td><td><span class="as-dot as-dot-2" title="خطر أعلى في ارتباطات كثيرة">●</span></td><td>الاكتمال والتصنيف المتداول / غير المتداول والإفصاح.</td></tr>
+              <tr><th scope="row"><a href="/itemexam/#ix-ca-09">أرصدة الأطراف ذات العلاقة</a></th><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-2" title="خطر أعلى في ارتباطات كثيرة">●</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-2" title="خطر أعلى في ارتباطات كثيرة">●</span></td><td>تحديد الأطراف كاملة والإفصاح وفق IAS 24.</td></tr>
+              <tr><th scope="row"><a href="/itemexam/#ix-cl-07">الزكاة وضريبة الدخل المستحقة</a></th><td><span class="as-dot as-dot-0" title="أقل شيوعًا">·</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-2" title="خطر أعلى في ارتباطات كثيرة">●</span></td><td><span class="as-dot as-dot-2" title="خطر أعلى في ارتباطات كثيرة">●</span></td><td><span class="as-dot as-dot-0" title="أقل شيوعًا">·</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td>اكتمال الوعاء ودقة الاحتساب والربوط.</td></tr>
+            </tbody>
+          </table>
+        </div>
+            
+        <div class="table-wrap as-table-wrap">
+          <table class="as-matrix">
+            <caption>فئات المعاملات في قائمة الدخل</caption>
+            <thead><tr><th scope="col">البند</th><th scope="col">الحدوث</th><th scope="col">الاكتمال</th><th scope="col">الدقة</th><th scope="col">القطع</th><th scope="col">التصنيف</th><th scope="col">العرض</th><th scope="col">التركيز</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><a href="/itemexam/#ix-is-01">الإيرادات</a></th><td><span class="as-dot as-dot-2" title="خطر أعلى في ارتباطات كثيرة">●</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-2" title="خطر أعلى في ارتباطات كثيرة">●</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td>افتراض خطر الغش في الاعتراف بالإيراد (ISA 240): الحدوث والقطع.</td></tr>
+              <tr><th scope="row"><a href="/itemexam/#ix-is-03">تكلفة الإيرادات</a></th><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-2" title="خطر أعلى في ارتباطات كثيرة">●</span></td><td><span class="as-dot as-dot-2" title="خطر أعلى في ارتباطات كثيرة">●</span></td><td><span class="as-dot as-dot-2" title="خطر أعلى في ارتباطات كثيرة">●</span></td><td><span class="as-dot as-dot-2" title="خطر أعلى في ارتباطات كثيرة">●</span></td><td><span class="as-dot as-dot-0" title="أقل شيوعًا">·</span></td><td>تخصيص التكلفة والقطع والتصنيف.</td></tr>
+              <tr><th scope="row"><a href="/itemexam/#ix-is-05">المصروفات العمومية والإدارية</a></th><td><span class="as-dot as-dot-2" title="خطر أعلى في ارتباطات كثيرة">●</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-2" title="خطر أعلى في ارتباطات كثيرة">●</span></td><td><span class="as-dot as-dot-2" title="خطر أعلى في ارتباطات كثيرة">●</span></td><td><span class="as-dot as-dot-0" title="أقل شيوعًا">·</span></td><td>مصروفات غير حقيقية أو شخصية، واستحقاقات نهاية السنة.</td></tr>
+              <tr><th scope="row"><a href="/itemexam/#ix-is-08">تكاليف التمويل</a></th><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-2" title="خطر أعلى في ارتباطات كثيرة">●</span></td><td><span class="as-dot as-dot-2" title="خطر أعلى في ارتباطات كثيرة">●</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td><span class="as-dot as-dot-2" title="خطر أعلى في ارتباطات كثيرة">●</span></td><td><span class="as-dot as-dot-1" title="عادة ذو صلة">○</span></td><td>الفائدة الفعلية والرسملة مقابل المصروف.</td></tr>
+            </tbody>
+          </table>
+        </div>
+          </section>
+
+          <section class="as-section" id="as-procedures">
+            <h2>الإجراء والإقرار: ماذا يثبت وماذا لا يثبت</h2>
+            <div class="table-wrap as-table-wrap">
+              <table class="as-proc">
+                <thead><tr><th scope="col">الإجراء</th><th scope="col">يعطي دليلًا على</th><th scope="col">لا يثبت وحده</th></tr></thead>
+                <tbody><tr><th scope="row">مصادقة أرصدة العملاء (ISA 505)</th><td><span class="pill">الوجود</span> <span class="pill">الحقوق والالتزامات</span></td><td>قابلية التحصيل (التقييم) واكتمال الذمم.</td></tr><tr><th scope="row">التحصيلات اللاحقة لنهاية السنة</th><td><span class="pill">الوجود</span> <span class="pill">الدقة والتقييم والتخصيص</span></td><td>لا تغطي الأرصدة التي لم تُحصّل؛ تحتاج إجراءات بديلة لها.</td></tr><tr><th scope="row">حضور الجرد: من الأرض إلى قوائم الجرد</th><td><span class="pill">الاكتمال</span></td><td>الملكية (بضاعة الأمانة) وصافي القيمة القابلة للتحقق.</td></tr><tr><th scope="row">حضور الجرد: من قوائم الجرد إلى الأرض</th><td><span class="pill">الوجود</span></td><td>الاكتمال والملكية.</td></tr><tr><th scope="row">البحث عن الالتزامات غير المسجلة (مدفوعات لاحقة)</th><td><span class="pill">الاكتمال</span></td><td>وجود الالتزامات المسجلة.</td></tr><tr><th scope="row">مطابقة كشوف حساب الموردين</th><td><span class="pill">الاكتمال</span> <span class="pill">الدقة والتقييم والتخصيص</span></td><td>الموردون الذين لم يرسلوا كشوفًا.</td></tr><tr><th scope="row">فحص القطع حول نهاية السنة (مذكرات التسليم والاستلام)</th><td><span class="pill">القطع</span></td><td>حدوث المعاملة ذاتها أو دقة سعرها.</td></tr><tr><th scope="row">فحص صكوك الملكية والسجل العقاري</th><td><span class="pill">الحقوق والالتزامات</span></td><td>القيمة العادلة أو صافي القيمة القابلة للتحقق.</td></tr><tr><th scope="row">معاينة الأصول الثابتة المختارة من السجل</th><td><span class="pill">الوجود</span></td><td>الملكية والتقييم والاكتمال.</td></tr><tr><th scope="row">إعادة احتساب الاستهلاك</th><td><span class="pill">الدقة والتقييم والتخصيص</span></td><td>وجود الأصل أو صحة العمر الإنتاجي دون تقييم إضافي.</td></tr><tr><th scope="row">مصادقة البنوك (أرصدة وتسهيلات وضمانات)</th><td><span class="pill">الوجود</span> <span class="pill">الحقوق والالتزامات</span> <span class="pill">الاكتمال</span></td><td>التصنيف المتداول / غير المتداول وفق شروط القرض.</td></tr><tr><th scope="row">محاضر المجلس ورد المستشار القانوني (ISA 501)</th><td><span class="pill">الاكتمال</span> <span class="pill">العرض</span></td><td>قياس المخصص بمبلغ موثوق.</td></tr><tr><th scope="row">قائمة فحص الإفصاح ومطابقة الإيضاحات</th><td><span class="pill">العرض</span> <span class="pill">العرض</span></td><td>صحة الأرقام الأساسية نفسها.</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="as-section" id="as-quiz">
+            <h2>تدريب: أي إقرار يختبره هذا الإجراء؟</h2>
+            <form class="as-quiz-form" data-name="as-q-">
+              
+                <fieldset class="as-q">
+                  <legend><span class="as-qn">1</span> اخترت عينة من قيود المبيعات في دفتر الأستاذ وطابقتها مع أوامر العملاء ومذكرات التسليم الموقعة.</legend>
+                  <div class="as-opts"><label><input type="radio" name="as-q-0" value="occ" required=""> الحدوث</label><label><input type="radio" name="as-q-0" value="ctx" required=""> الاكتمال</label><label><input type="radio" name="as-q-0" value="cut" required=""> القطع</label><label><input type="radio" name="as-q-0" value="rno" required=""> الحقوق والالتزامات</label></div>
+                  <p class="as-fb" id="as-q-fb-0" role="status" hidden=""></p>
+                </fieldset>
+                <fieldset class="as-q">
+                  <legend><span class="as-qn">2</span> اخترت عينة من سجل مذكرات التسليم في المستودع وتتبعتها إلى فواتير المبيعات المقيدة في الدفتر.</legend>
+                  <div class="as-opts"><label><input type="radio" name="as-q-1" value="occ" required=""> الحدوث</label><label><input type="radio" name="as-q-1" value="ctx" required=""> الاكتمال</label><label><input type="radio" name="as-q-1" value="acc" required=""> الدقة</label><label><input type="radio" name="as-q-1" value="clt" required=""> التصنيف</label></div>
+                  <p class="as-fb" id="as-q-fb-1" role="status" hidden=""></p>
+                </fieldset>
+                <fieldset class="as-q">
+                  <legend><span class="as-qn">3</span> فحصت مذكرات التسليم لآخر خمسة أيام قبل نهاية السنة وأول خمسة أيام بعدها، وتحققت من سنة قيد الفاتورة.</legend>
+                  <div class="as-opts"><label><input type="radio" name="as-q-2" value="cut" required=""> القطع</label><label><input type="radio" name="as-q-2" value="occ" required=""> الحدوث</label><label><input type="radio" name="as-q-2" value="ctx" required=""> الاكتمال</label><label><input type="radio" name="as-q-2" value="ptx" required=""> العرض</label></div>
+                  <p class="as-fb" id="as-q-fb-2" role="status" hidden=""></p>
+                </fieldset>
+                <fieldset class="as-q">
+                  <legend><span class="as-qn">4</span> أرسلت مصادقات إيجابية لعينة من العملاء بأرصدتهم في نهاية السنة.</legend>
+                  <div class="as-opts"><label><input type="radio" name="as-q-3" value="exi" required=""> الوجود</label><label><input type="radio" name="as-q-3" value="ava" required=""> الدقة والتقييم والتخصيص</label><label><input type="radio" name="as-q-3" value="cbl" required=""> الاكتمال</label><label><input type="radio" name="as-q-3" value="cla" required=""> التصنيف</label></div>
+                  <p class="as-fb" id="as-q-fb-3" role="status" hidden=""></p>
+                </fieldset>
+                <fieldset class="as-q">
+                  <legend><span class="as-qn">5</span> راجعت أعمار الذمم والتحصيلات اللاحقة لتقييم كفاية مخصص خسائر الائتمان المتوقعة.</legend>
+                  <div class="as-opts"><label><input type="radio" name="as-q-4" value="ava" required=""> الدقة والتقييم والتخصيص</label><label><input type="radio" name="as-q-4" value="exi" required=""> الوجود</label><label><input type="radio" name="as-q-4" value="rno" required=""> الحقوق والالتزامات</label><label><input type="radio" name="as-q-4" value="pbl" required=""> العرض</label></div>
+                  <p class="as-fb" id="as-q-fb-4" role="status" hidden=""></p>
+                </fieldset>
+                <fieldset class="as-q">
+                  <legend><span class="as-qn">6</span> فحصت صكوك أراضٍ مصنفة مخزونًا عقاريًا وتحققت من تسجيلها باسم الشركة ومن عدم رهنها.</legend>
+                  <div class="as-opts"><label><input type="radio" name="as-q-5" value="rno" required=""> الحقوق والالتزامات</label><label><input type="radio" name="as-q-5" value="exi" required=""> الوجود</label><label><input type="radio" name="as-q-5" value="ava" required=""> الدقة والتقييم والتخصيص</label><label><input type="radio" name="as-q-5" value="cla" required=""> التصنيف</label></div>
+                  <p class="as-fb" id="as-q-fb-5" role="status" hidden=""></p>
+                </fieldset>
+                <fieldset class="as-q">
+                  <legend><span class="as-qn">7</span> فحصت المدفوعات خلال شهرين بعد نهاية السنة، وتحققت من تسجيل ما يخص السنة المنتهية كالتزام.</legend>
+                  <div class="as-opts"><label><input type="radio" name="as-q-6" value="cbl" required=""> الاكتمال</label><label><input type="radio" name="as-q-6" value="exi" required=""> الوجود</label><label><input type="radio" name="as-q-6" value="cut" required=""> القطع</label><label><input type="radio" name="as-q-6" value="ava" required=""> الدقة والتقييم والتخصيص</label></div>
+                  <p class="as-fb" id="as-q-fb-6" role="status" hidden=""></p>
+                </fieldset>
+                <fieldset class="as-q">
+                  <legend><span class="as-qn">8</span> راجعت اتفاقيات القروض بحثًا عن إخلال بالتعهدات في تاريخ التقرير يؤثر على الجزء المتداول.</legend>
+                  <div class="as-opts"><label><input type="radio" name="as-q-7" value="cla" required=""> التصنيف</label><label><input type="radio" name="as-q-7" value="exi" required=""> الوجود</label><label><input type="radio" name="as-q-7" value="cbl" required=""> الاكتمال</label><label><input type="radio" name="as-q-7" value="acc" required=""> الدقة</label></div>
+                  <p class="as-fb" id="as-q-fb-7" role="status" hidden=""></p>
+                </fieldset>
+                <fieldset class="as-q">
+                  <legend><span class="as-qn">9</span> فحصت حساب الإصلاح والصيانة بحثًا عن بنود كان يجب رسملتها ضمن الممتلكات والآلات والمعدات.</legend>
+                  <div class="as-opts"><label><input type="radio" name="as-q-8" value="clt" required=""> التصنيف</label><label><input type="radio" name="as-q-8" value="occ" required=""> الحدوث</label><label><input type="radio" name="as-q-8" value="acc" required=""> الدقة</label><label><input type="radio" name="as-q-8" value="cut" required=""> القطع</label></div>
+                  <p class="as-fb" id="as-q-fb-8" role="status" hidden=""></p>
+                </fieldset>
+                <fieldset class="as-q">
+                  <legend><span class="as-qn">10</span> قارنت إيضاح الأطراف ذات العلاقة بقائمة الأطراف ومحاضر المجلس، وتأكدت من وصف طبيعة العلاقات بوضوح.</legend>
+                  <div class="as-opts"><label><input type="radio" name="as-q-9" value="pbl" required=""> العرض</label><label><input type="radio" name="as-q-9" value="cbl" required=""> الاكتمال</label><label><input type="radio" name="as-q-9" value="exi" required=""> الوجود</label><label><input type="radio" name="as-q-9" value="ava" required=""> الدقة والتقييم والتخصيص</label></div>
+                  <p class="as-fb" id="as-q-fb-9" role="status" hidden=""></p>
+                </fieldset>
+              <div class="as-actions"><button type="submit" class="button primary">صحّح إجاباتي</button><button type="reset" class="button">إعادة التدريب</button></div>
+              <p class="as-score" id="as-q-score" role="status" hidden=""></p>
+            </form>
+          </section>
+
+          <section class="as-section" id="as-dir-drill">
+            <h2>تدريب: اتجاه الاختبار</h2>
+            <form class="as-dir-form" data-name="as-d-">
+              
+                <fieldset class="as-q">
+                  <legend><span class="as-qn">1</span> من سجل الأصول الثابتة إلى معاينة الأصل في الموقع.</legend>
+                  <div class="as-opts"><label><input type="radio" name="as-d-0" value="v" required=""> من السجل إلى المستند / الأصل (Vouching)</label><label><input type="radio" name="as-d-0" value="t" required=""> من المستند / الأصل إلى السجل (Tracing)</label></div>
+                  <p class="as-fb" id="as-d-fb-0" role="status" hidden=""></p>
+                </fieldset>
+                <fieldset class="as-q">
+                  <legend><span class="as-qn">2</span> من أصل تراه في المصنع إلى البحث عنه في سجل الأصول.</legend>
+                  <div class="as-opts"><label><input type="radio" name="as-d-1" value="v" required=""> من السجل إلى المستند / الأصل (Vouching)</label><label><input type="radio" name="as-d-1" value="t" required=""> من المستند / الأصل إلى السجل (Tracing)</label></div>
+                  <p class="as-fb" id="as-d-fb-1" role="status" hidden=""></p>
+                </fieldset>
+                <fieldset class="as-q">
+                  <legend><span class="as-qn">3</span> من قيود المشتريات في الدفتر إلى فاتورة المورد ومذكرة الاستلام.</legend>
+                  <div class="as-opts"><label><input type="radio" name="as-d-2" value="v" required=""> من السجل إلى المستند / الأصل (Vouching)</label><label><input type="radio" name="as-d-2" value="t" required=""> من المستند / الأصل إلى السجل (Tracing)</label></div>
+                  <p class="as-fb" id="as-d-fb-2" role="status" hidden=""></p>
+                </fieldset>
+                <fieldset class="as-q">
+                  <legend><span class="as-qn">4</span> من مذكرات الاستلام قبل نهاية السنة إلى أرصدة الدائنين.</legend>
+                  <div class="as-opts"><label><input type="radio" name="as-d-3" value="v" required=""> من السجل إلى المستند / الأصل (Vouching)</label><label><input type="radio" name="as-d-3" value="t" required=""> من المستند / الأصل إلى السجل (Tracing)</label></div>
+                  <p class="as-fb" id="as-d-fb-3" role="status" hidden=""></p>
+                </fieldset>
+                <fieldset class="as-q">
+                  <legend><span class="as-qn">5</span> من قوائم الجرد إلى العدّ الفعلي للأصناف.</legend>
+                  <div class="as-opts"><label><input type="radio" name="as-d-4" value="v" required=""> من السجل إلى المستند / الأصل (Vouching)</label><label><input type="radio" name="as-d-4" value="t" required=""> من المستند / الأصل إلى السجل (Tracing)</label></div>
+                  <p class="as-fb" id="as-d-fb-4" role="status" hidden=""></p>
+                </fieldset>
+                <fieldset class="as-q">
+                  <legend><span class="as-qn">6</span> من كشف الرواتب إلى ملفات الموظفين وسجلات الحضور.</legend>
+                  <div class="as-opts"><label><input type="radio" name="as-d-5" value="v" required=""> من السجل إلى المستند / الأصل (Vouching)</label><label><input type="radio" name="as-d-5" value="t" required=""> من المستند / الأصل إلى السجل (Tracing)</label></div>
+                  <p class="as-fb" id="as-d-fb-5" role="status" hidden=""></p>
+                </fieldset>
+              <div class="as-actions"><button type="submit" class="button primary">صحّح</button><button type="reset" class="button">إعادة</button></div>
+              <p class="as-score" id="as-d-score" role="status" hidden=""></p>
+            </form>
+          </section>
+
+          <section class="as-section" id="as-mistakes">
+            <h2>أخطاء شائعة في أوراق العمل والامتحانات</h2>
+            <div class="as-mistakes"><article><h3>المصادقة ليست دليل تحصيل</h3><p>المصادقة تدعم الوجود. قابلية التحصيل (التقييم) تحتاج تحصيلات لاحقة وتحليل أعمار.</p></article><article><h3>الاكتمال لا يُختبر من الدفتر</h3><p>عينة من الدفتر لا تكشف ما لم يُسجَّل. ابدأ من مصدر مستقل: مذكرات التسليم، المدفوعات اللاحقة، كشوف الموردين.</p></article><article><h3>الجرد لا يثبت الملكية</h3><p>بضاعة الأمانة لدى المنشأة موجودة لكنها ليست مملوكة. افحص العقود والمستندات.</p></article><article><h3>ليس كل إقرار مهمًا لكل بند</h3><p>ISA 315 يطلب تحديد الإقرارات ذات الصلة: الإقرار يكون ذا صلة عندما يوجد خطر تحريف جوهري محدد بشأنه. ركّز الإجراءات عليها.</p></article><article><h3>القطع ليس الحدوث</h3><p>معاملة حقيقية مسجلة في السنة الخطأ مشكلة قطع. معاملة غير حقيقية مشكلة حدوث.</p></article><article><h3>العرض جزء من كل فئة</h3><p>بعد ISA 315 (المعدّل 2019) لم يعد العرض والإفصاح فئة ثالثة مستقلة. مثال: تصنيف القرض متداولًا بسبب تعهدات (IAS 1).</p></article></div>
+          </section>
+
+          <section class="as-section" id="as-refs">
+            <h2>المراجع</h2>
+            <ul class="as-refs">
+              <li><bdi>ISA 315 (Revised 2019)</bdi> — تعريف الإقرارات والإقرارات ذات الصلة، وفئتا الإقرارات في المادة التطبيقية.</li>
+              <li><bdi>ISA 330</bdi> — تصميم الإجراءات استجابةً للمخاطر المقيّمة على مستوى الإقرار، والإجراءات الأساسية لكل فئة معاملات أو رصيد أو إفصاح جوهري.</li>
+              <li><bdi>ISA 500</bdi> — أدلة المراجعة الكافية والمناسبة، و<bdi>ISA 505</bdi> المصادقات الخارجية، و<bdi>ISA 501</bdi> المخزون والدعاوى.</li>
+              <li><bdi>ISA 240</bdi> — افتراض خطر الغش في الاعتراف بالإيراد.</li>
+              <li>ACCA — <a href="https://www.accaglobal.com/us/en/student/exam-support-resources/fundamentals-exams-study-resources/f8/technical-articles/assertions.html" target="_blank" rel="noopener">مقال Assertions (AA)</a></li>
+              <li>داخل الأكاديمية: <a href="/assertions/#standards">المعايير الكاملة</a> · <a href="/itemexam/">فحص البنود</a> · <a href="/map/">خريطة المخاطر</a></li>
+            </ul>
+          </section>
+        </div></div></section>
+</main></div>
+<footer class="site-foot"><div><a class="wordmark" href="/" aria-label="أكاديمية المراجعة والمحاسبة، الرئيسية"><img src="/media/mark.svg" width="43" height="43" alt=""><span>أكاديمية المراجعة والمحاسبة<small lang="en" dir="ltr">AUDIT ACADEMY</small></span></a><p class="foot-founder"><img class="founder-photo" src="/media/founder.jpg" width="32" height="32" alt="">إعداد عبدالرحمن أحمد محمود — مراجع خارجي أول</p><p class="foot-contact"><a href="https://www.linkedin.com/in/abdelrahmanahmedseniorexternalauditor" target="_blank" rel="noopener">LinkedIn — عبدالرحمن أحمد</a></p><p class="muted">© 2026 عبدالرحمن أحمد محمود — أكاديمية المراجعة والمحاسبة</p></div><nav aria-label="روابط التذييل"><a href="/catalog/">دليل الأكاديمية</a><a href="/documents/">المكتبة المهنية المفتوحة</a><a href="/standards/">المعايير الكاملة</a><a href="/prolibrary/">المكتبة المهنية</a><a href="/library/">المرجع التطبيقي</a><a href="/sources/">المصادر وطريقة الاستخدام</a><a href="/progress/">التقدم والملاحظات</a></nav></footer><dialog id="search-dialog" class="search-dialog" aria-labelledby="search-heading">
+  <div class="dialog-top"><h2 id="search-heading">البحث في الأكاديمية</h2><button type="button" class="icon-button" data-close aria-label="إغلاق البحث">×</button></div>
+  <label class="sr-only" for="academy-query">اكتب مصطلحًا أو رقم معيار</label>
+  <input id="academy-query" type="search" autocomplete="off" placeholder="مثال: IFRS 18، مخزون، ECL، المعاينة" dir="auto">
+  <fieldset class="search-categories" id="search-categories"><legend class="sr-only">تصفية البحث</legend></fieldset>
+  <p class="muted search-status" id="academy-search-status" role="status"></p>
+  <div id="academy-results" class="search-results"></div>
+</dialog>
+<dialog id="term-dialog" aria-labelledby="term-heading">
+  <div class="dialog-top"><h2 id="term-heading"></h2><button type="button" class="icon-button" data-close aria-label="إغلاق التعريف">×</button></div>
+  <div id="term-definition"></div>
+</dialog>
+<noscript><p class="notice">فعّل JavaScript لاستخدام البحث والمعامل وحفظ التقدّم. يمكنك قراءة المرجع التطبيقي مباشرةً.</p></noscript>
+<script src="/assets/reference-index.js?v=20261130-3"></script>
+<script src="/assets/core.js?v=20261201-v8"></script>
+<script src="/assets/standards.js?v=20261130-7"></script>
+<script src="/assets/itemexam.js?v=20261130-2"></script>
+<script src="/assets/oci.js?v=20261130-2"></script>
+<script src="/assets/prolibrary.js?v=20261130-2"></script>
+<script src="/assets/learning.js?v=20261201-3est1"></script>
+<script src="/assets/engagement.js?v=20261201-2"></script>
+<script src="/assets/reporting.js?v=20261130-2"></script>
+<script src="/assets/calculators.js?v=20261130-3"></script>
+<script src="/assets/practice.js?v=20261130-2"></script>
+<script src="/assets/sampling.js?v=20261130-2"></script>
+<script src="/assets/quality.js?v=20261130-3"></script>
+<script src="/assets/review.js?v=20261130-2"></script>
+<script src="/assets/policies.js?v=20261201-1"></script>
+<script src="/assets/revenue.js?v=20261201-1"></script>
+<script src="/assets/companies.js?v=20261130-2"></script>
+<script src="/assets/portal.js?v=20261201-v6"></script>
+<script src="/assets/file-library.js?v=20261201-4"></script><script src="/assets/estimates.js?v=20261130-3"></script>
+  <script src="/assets/assertions.js?v=20261130-1"></script>
+<script>
+/* build-v5 route boot: hand this prerendered page over to the app (SEO content above stays for no-JS) */
+(function(){
+  var SECTION = "assertions";
+  var KNOWN = {"standards":1,"itemexam":1,"oci":1,"prolibrary":1,"learn":1,"progress":1,"map":1,"glossary":1,"sources":1,"engagement":1,"statements":1,"ifrs18":1,"reportdoc":1,"calculators":1,"sampling":1,"quality":1,"reviewroom":1,"policyregister":1,"practicehub":1,"revenuedesk":1,"companies":1,"home":1,"catalog":1,"roadmap":1,"documents":1,"estimates":1,"assertions":1,"library":1};
+  function parts(){ var p = location.hash.slice(1).split('/'); try { return p.map(decodeURIComponent); } catch(e){ return p; } }
+  if (SECTION === 'home') {
+    var p = parts(), id = p[0];
+    if (id && id !== 'home' && KNOWN[id]) {
+      location.replace('/' + encodeURIComponent(id) + '/' + (p.slice(1).join('/') ? '#' + p.slice(1).join('/') : ''));
+      return;
+    }
+  } else {
+    var q = parts(), anchor = '';
+    if (q[0] === SECTION) anchor = q.slice(1).join('/');
+    else if (q[0]) anchor = q.join('/');
+    var target = '#' + SECTION + (anchor ? '/' + anchor : '');
+    if (location.hash !== target) history.replaceState(null, '', target);
+  }
+  var st = document.querySelector('main [data-prerender]');
+  if (st) st.remove();
+})();
+</script><script>Academy.start()</script><script src="/assets/indexnav.js?v=20261201-1"></script><script>(function(){var a=document.getElementById("lang-switch");if(!a)return;var B="https://audit-academy-en.pages.dev/";function u(){var p=location.hash.slice(1).split("/"),h=p[0],r=p.slice(1).join("/");a.href=(h&&h!=="home")?B+h+"/"+(r?"#"+r:""):B;}u();addEventListener("hashchange",u);})();</script></body></html>
