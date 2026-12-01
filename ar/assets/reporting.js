@@ -327,7 +327,7 @@
         ? "أدلة الحالة: يشكل التأجير قطاعًا مستقلًا، وتراقب المجموعة صافي عائد التأجير وتعرض أداءه للمستثمرين. يدعم ذلك تصنيف دخل العقارات الاستثمارية ومصاريفها وتشغيلها ومكاسب قياسها في التشغيل."
         : "أدلة الحالة: محفظة التأجير الصغيرة استثمار ثانوي، ومؤشرات المجموعة تركز على تطوير الوحدات وبيعها. تظهر بنود العقارات الاستثمارية في الاستثمار. تُبنى النتيجة على أدلة النشاط على مستوى المجموعة.";
       get("kpis").innerHTML = [
-        ["الربح التشغيلي", result.operating], ["قبل التمويل والزكاة والضريبة", result.beforeFinance], ["صافي الدخل", result.profit]
+        ["الربح التشغيلي", result.operating], ["الربح قبل التمويل والزكاة وضرائب الدخل", result.beforeFinance], ["صافي الدخل", result.profit]
       ].map(([label, value]) => `<div class="metric"><span>${label}</span><strong><bdi>${fmt(value)}</bdi></strong><small>مليون ريال</small></div>`).join("");
       const examples = [[false,"عقارات استثمارية كنشاط ثانوي"], [true,"عقارات استثمارية كنشاط رئيسي"]];
       get("bars").innerHTML = examples.map(([enabled, label]) => {
@@ -336,7 +336,7 @@
       }).join("");
       get("statements").innerHTML = `
         <div class="table-wrap"><h3>IAS 1 · كما نُشر</h3>${table(["البند","مليون ريال"],old)}</div>
-        <div class="table-wrap"><h3>IFRS 18 · معاد العرض</h3>${table(["البند","مليون ريال"],restated)}</div>`;
+        <div class="table-wrap"><h3>IFRS 18 · معاد العرض</h3>${table(["البند","مليون ريال"],restated)}</div><p class="notice">تُعرض الزكاة ضمن ضرائب الدخل على افتراض أن المنشأة تعالج الزكاة ضمن نطاق IAS 12؛ ولو عولجت وفق IAS 37 لعُرضت ضمن فئة التشغيل.</p>`;
 
       const sourceLabel = {interestOut:"جزء من تكاليف التمويل", lease:"جزء من تكاليف التمويل"};
       const sourceAmount = {interestOut:-9, lease:-1};
@@ -345,7 +345,7 @@
         return `<tr>${header(line.label)}${textCell(oldLabel || line.label)}${textCell(categories[classify(line,main)])}${fmtCell(sourceAmount[line.id] ?? line.amount)}${fmtCell(line.amount)}</tr>`;
       }).join("") + [
         ["الربح التشغيلي","مجموع مستحدث",result.operating,null],
-        ["الربح قبل التمويل والزكاة والضريبة","مجموع مستحدث",result.beforeFinance,null],
+        ["الربح قبل التمويل والزكاة وضرائب الدخل","مجموع مستحدث",result.beforeFinance,null],
         ["الربح قبل الزكاة وضرائب الدخل","الربح قبل الزكاة وضرائب الدخل",result.beforeTax,result.beforeTax],
         ["ربح العمليات المستمرة بعد الزكاة والضريبة","ربح العمليات المستمرة بعد الزكاة والضريبة",result.continuing,result.continuing],
         ["صافي الدخل","صافي الدخل",result.profit,result.profit]

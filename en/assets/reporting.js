@@ -327,7 +327,7 @@
         ? "Case evidence: leasing forms a separate segment, and the group monitors the net leasing return and presents its performance to investors. This supports classifying investment property income, expenses, operating costs and measurement gains in operating."
         : "Case evidence: the small leasing portfolio is a secondary investment, and the group's indicators focus on developing and selling units. Investment property line items appear in investing. The conclusion is based on evidence of the activity at group level.";
       get("kpis").innerHTML = [
-        ["Operating profit", result.operating], ["Before financing, zakat and tax", result.beforeFinance], ["Net income", result.profit]
+        ["Operating profit", result.operating], ["Profit before financing, zakat and income taxes", result.beforeFinance], ["Net income", result.profit]
       ].map(([label, value]) => `<div class="metric"><span>${label}</span><strong><bdi>${fmt(value)}</bdi></strong><small>SAR million</small></div>`).join("");
       const examples = [[false,"Investment property as a secondary activity"], [true,"Investment property as a main business activity"]];
       get("bars").innerHTML = examples.map(([enabled, label]) => {
@@ -336,7 +336,7 @@
       }).join("");
       get("statements").innerHTML = `
         <div class="table-wrap"><h3>IAS 1 · As published</h3>${table(["Item","SAR million"],old)}</div>
-        <div class="table-wrap"><h3>IFRS 18 · Restated</h3>${table(["Item","SAR million"],restated)}</div>`;
+        <div class="table-wrap"><h3>IFRS 18 · Restated</h3>${table(["Item","SAR million"],restated)}</div><p class="notice">Zakat is shown with income taxes on the assumption that the entity accounts for zakat under IAS 12; under IAS 37 it would be presented in the operating category.</p>`;
 
       const sourceLabel = {interestOut:"Part of finance costs", lease:"Part of finance costs"};
       const sourceAmount = {interestOut:-9, lease:-1};
@@ -345,7 +345,7 @@
         return `<tr>${header(line.label)}${textCell(oldLabel || line.label)}${textCell(categories[classify(line,main)])}${fmtCell(sourceAmount[line.id] ?? line.amount)}${fmtCell(line.amount)}</tr>`;
       }).join("") + [
         ["Operating profit","New subtotal",result.operating,null],
-        ["Profit before financing, zakat and tax","New subtotal",result.beforeFinance,null],
+        ["Profit before financing, zakat and income taxes","New subtotal",result.beforeFinance,null],
         ["Profit before zakat and income taxes","Profit before zakat and income taxes",result.beforeTax,result.beforeTax],
         ["Profit from continuing operations after zakat and tax","Profit from continuing operations after zakat and tax",result.continuing,result.continuing],
         ["Net income","Net income",result.profit,result.profit]

@@ -23,8 +23,9 @@ advertising. Content is shared so other auditors and students can learn
 from it and reuse it under the license below.
 
 ## License
-Content and code are shared under the Creative Commons Attribution 4.0
-International License (CC BY 4.0) — see LICENSE. Standards themselves are
+Code is shared under the MIT License — see LICENSE-MIT. Content is
+shared under the Creative Commons Attribution 4.0 International
+License (CC BY 4.0) — see LICENSE. Standards themselves are
 summarised and linked, never reproduced; they remain the property of
 their issuing bodies (IAASB, IFRS Foundation, SOCPA).
 

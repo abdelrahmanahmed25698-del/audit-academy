@@ -580,3 +580,10 @@ html[data-theme="dark"] #view-documents .ref-card{box-shadow:0 1px 6px rgba(0,0,
 
 /* === Directory card headings as h3 (2026-12-01) === */
 .directory-item h3{font:700 1.15rem/1.7 var(--head);margin:2px 0 5px;font-size:1.08rem;line-height:1.5}
+/* R-fix batch R1 (2026-12-01): EN masthead overflowed by 2px at 371-380px widths
+   (menu button right edge 376.7px at a 375px viewport). Tighten only that band:
+   tools gap 4px -> 2px and mast-inner gap 8px -> 6px. No effect at 390px+. */
+@media (max-width:380px){
+  .mast .mast-inner{gap:6px}
+  .mast .mast-tools{gap:2px}
+}
