@@ -80,8 +80,8 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
   const groups = [
     ["Learn", ["home","catalog","roadmap","learn","progress"]],
     ["Labs & Cases", ["engagement", "statements", "ifrs18", "reportdoc", "calculators", "map"]],
-    ["Professional Practice", ["practicehub", "quality", "sampling", "revenuedesk", "reviewroom", "policyregister", "itemexam"]],
-    ["References", ["documents", "standards", "prolibrary", "library", "glossary", "sources"]]
+    ["Professional Practice", ["practicehub", "quality", "sampling", "revenuedesk", "reviewroom", "policyregister", "itemexam", "judgement"]],
+    ["References", ["documents", "standards", "isa315", "prolibrary", "library", "glossary", "sources"]]
   ];
   const iconPaths = {
     home:"M3 10 12 3l9 7v10H3z M9 20v-6h6v6", learn:"M4 5h7l1 2 1-2h7v14h-7l-1 2-1-2H4z M12 7v14",
@@ -306,11 +306,11 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
   }
 
   function buildLibrary(root) {
-    root.innerHTML = '<div class="panel"><div class="section-head"><div><h2>Applied Reference 2026–2029</h2><p class="muted">Auditing and accounting standards, quality and independence, questions, calculators and the comprehensive case.</p></div>' +
+    root.innerHTML = '<div class="panel"><div class="section-head"><div><h2>Lessons & applied cases 2026–2029</h2><p class="muted">Auditing and accounting standards, quality and independence, questions, calculators and the comprehensive case.</p></div>' +
       '<button type="button" class="button no-print" id="legacy-print">Print the reference</button></div>' +
-      '<p class="notice warning">A training reference prepared within an audit practice; verify it against the version adopted by your firm before applying any of its policies to a live engagement.</p>' + '<p id="legacy-status" role="status">Loading the reference…</p>' +
+      '<p class="notice warning">Original training material prepared for learning: worked examples, chapter summaries and public references. It does not set policies for any engagement — on live work, follow the standards as adopted and your own firm\'s methodology.</p>' + '<p id="legacy-status" role="status">Loading the reference…</p>' +
       '<p class="print-only">Use "Print the reference" from its full page to print the chapters.</p></div>' +
-      '<iframe class="legacy-frame" id="legacy-frame" title="The original Applied Reference 2026–2029"></iframe>';
+      '<iframe class="legacy-frame" id="legacy-frame" title="The original Lessons & applied cases 2026–2029"></iframe>';
     const frameElement = byId("legacy-frame");
     libraryFrame = frameElement;
     frameElement.classList.add("frame-loading");
@@ -576,7 +576,7 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
   function start() {
     // The hash router restores each view's position after it makes that view visible.
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-    register({ id:"library", title:"Applied Reference", label:"Applied Reference", description:"Browse the Academy’s own chapters and updates inside the Academy.",
+    register({ id:"library", title:"Lessons & applied cases", label:"Lessons & applied cases", description:"Browse the Academy’s own chapters and updates inside the Academy.",
       keywords:"standards updates methodology original reference", render:buildLibrary });
     const navigation = byId("navigation");
     navigation.innerHTML = groups.map(([heading, ids]) => '<div class="nav-group"><div class="nav-heading">' + escape(heading) + '</div>' +

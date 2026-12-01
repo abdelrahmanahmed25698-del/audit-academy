@@ -167,7 +167,7 @@
       root.innerHTML = `
         <div class="estimates-module">
           <nav class="est-page-nav" aria-label="أجزاء درس التقديرات">
-            ${jump('est-distinguish', 'إزاي تفرّق بينهم؟')} ${jump('est-catalog', 'أمثلة ودليل أدلة')} ${jump('est-audit', 'خطوات المراجعة')} ${jump('est-practice', 'حالة تكلفة الإكمال')} ${jump('est-disclosure', 'الإفصاح والمراجع')}
+            ${jump('est-distinguish', 'كيف تفرّق بينها؟')} ${jump('est-catalog', 'أمثلة ودليل أدلة')} ${jump('est-audit', 'خطوات المراجعة')} ${jump('est-practice', 'حالة تكلفة الإكمال')} ${jump('est-disclosure', 'الإفصاح والمراجع')}
           </nav>
           <div class="est-concepts" aria-label="الفرق بين أنواع المسائل">
             <article><h2>تقدير محاسبي</h2><p>مبلغ مقاس بوحدات نقدية يخضع لعدم تأكد في القياس.</p><p>مثل قياس إيراد التطوير باستخدام تكلفة الإكمال المقدّرة.</p><p class="est-disc">في الإفصاح: مصادر عدم التأكد في التقدير — <bdi>IAS 1.125</bdi></p></article>
@@ -176,7 +176,7 @@
           </div>
 
           <section class="est-section est-distinguish" id="est-distinguish" aria-labelledby="est-distinguish-title">
-            <h2 id="est-distinguish-title">إزاي تفرّق بينهم؟</h2>
+            <h2 id="est-distinguish-title">كيف تفرّق بينها؟</h2>
             <ol class="est-rule-list">
               <li>هل هو <strong>مبلغ نقدي</strong> في القوائم المالية يخضع <strong>لعدم تأكد في القياس</strong>؟ ← <strong>تقدير محاسبي</strong>.</li>
               <li>هل القرار <strong>اختيارًا أو تفسيرًا</strong> عند تطبيق سياسة على وقائع؟ ← <strong>حكم محاسبي</strong>.</li>

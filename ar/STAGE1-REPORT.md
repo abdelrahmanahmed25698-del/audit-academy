@@ -64,10 +64,10 @@ Word counts are the visible text of the prerendered section in the served HTML.
 | `/estimates/` | التقديرات والأحكام المحاسبية وتقييمات الإدارة | 2,319 | ✓ |
 | `/assertions/` | الإقرارات (Assertions) | 2,095 | ✓ (12 cards static; drill feedback interactive) |
 | `/companies/` | التطبيق على الشركات | 3,642 | ✓ |
-| `/documents/` | المكتبة المهنية المفتوحة | 2,651 | ✓ (59 source cards + 1 guide card) |
+| `/documents/` | المكتبة المفتوحة — 59 مصدرًا مجانيًا | 2,651 | ✓ (59 source cards + 1 guide card) |
 | `/standards/` | المعايير الكاملة | 8,232 | ✓ (all 131 entries — see tooling note) |
-| `/prolibrary/` | المكتبة المهنية | 1,216 | ✓ |
-| `/library/` | المرجع التطبيقي | 50 | ✓ panel + iframe; the content itself is `/reference.html`, a fully static 594 KB document, linked directly and listed in the sitemap |
+| `/prolibrary/` | أدلة مهنية مختارة | 1,216 | ✓ |
+| `/library/` | الدروس والحالات التطبيقية | 50 | ✓ panel + iframe; the content itself is `/reference.html`, a fully static 594 KB document, linked directly and listed in the sitemap |
 | `/glossary/` | قاموس المصطلحات | 2,431 | ✓ (all 55 terms) |
 | `/sources/` | المصادر وطريقة الاستخدام | 288 | ✓ |
 

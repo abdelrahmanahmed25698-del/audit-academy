@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  // المكتبة المهنية — روابط رسمية جرى التحقق من عملها بفتحها عند بناء هذه النسخة (30 نوفمبر 2026).
+  // أدلة مهنية مختارة — روابط رسمية جرى التحقق من عملها بفتحها عند بناء هذه النسخة (30 نوفمبر 2026).
   // الوصول يختلف من مصدر لآخر: كل بطاقة تحمل شارة وصول صريحة (مجاني / تسجيل مجاني / مدفوع).
   // لا يُعاد نشر أي نص معيار هنا؛ الروابط تنقل القارئ إلى المصدر الرسمي فقط.
   const groups = [
@@ -36,8 +36,8 @@
   ];
   Academy.register({
     id: 'prolibrary',
-    title: 'المكتبة المهنية',
-    label: 'المكتبة المهنية',
+    title: 'أدلة مهنية مختارة',
+    label: 'أدلة مهنية مختارة',
     description: 'مصادر رسمية مختارة للمراجع الخارجي: نصوص المعايير من جهات إصدارها، وكتب مفتوحة، وأدلة تطبيق، وموارد تطوير مهني — أغلبها مجاني أو بتسجيل مجاني، والمدفوع منها مميَّز بوسم وصول واضح على بطاقته.',
     keywords: 'مكتبة مهنية مصادر رسمية IAASB IFRS Foundation SOCPA سوكبا OpenStax Deloitte IAS Plus iGAAP PwC Viewpoint EY KPMG ACCA IFAC ZATCA فاتورة IESBA روابط خارجية',
     links: [...groups.map(([anchor, title, text]) => ({ title, text, anchor, tag: 'reference' })), ...resources.map((r, i) => ({ title: r[2], text: r[1] + ' · ' + r[4], anchor: 'pl-res-' + i, tag: 'reference' }))],
@@ -86,7 +86,7 @@
           <section class="panel stack">
             <h2>حدود الاستخدام</h2>
             <p class="muted">الوصول ليس مجانيًا بالكامل في كل المصادر: بعض الأدلة الكاملة (مثل Manual of Accounting لدى PwC وInsights into IFRS لدى KPMG) منشورات باشتراك مدفوع، وبعض المصادر (IFRS Foundation وSOCPA ومنصة PwC Viewpoint) تتيح وصولًا أساسيًا بعد تسجيل مجاني، وقد تطلب بوابة الهيئة تسجيل الدخول. شارة «الوصول» على كل بطاقة هي المرجع. النصوص الكاملة للمعايير محفوظة الحقوق لجهات إصدارها؛ هذه الصفحة تربط بها فقط ولا تعيد نشرها. عند اختلاف أي ملخص أو دليل مع النص المعتمد، يُعتدّ بالنص المعتمد.</p>
-            <div class="actions">${api.link('standards', 'فهرس المعايير الكاملة')} ${api.link('documents', 'المكتبة المهنية المفتوحة')} ${api.link('sources', 'المصادر وطريقة الاستخدام')}</div>
+            <div class="actions">${api.link('standards', 'فهرس المعايير الكاملة')} ${api.link('documents', 'المكتبة المفتوحة — 59 مصدرًا مجانيًا')} ${api.link('sources', 'المصادر وطريقة الاستخدام')}</div>
           </section>
         </div>`;
       root.querySelectorAll('.filter-row').forEach(row => row.addEventListener('click', ev => {

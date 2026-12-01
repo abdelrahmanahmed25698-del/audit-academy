@@ -28,10 +28,10 @@ Paths are the section ids themselves — the same map as the Arabic production b
 | 20 | `#estimates` | `/estimates/` | Accounting Estimates, Judgements and Management's Assessments |
 | 21 | `#assertions` | `/assertions/` | Assertions — From Risk to Procedure |
 | 22 | `#companies` | `/companies/` | Application to Companies |
-| 23 | `#documents` | `/documents/` | Open Professional Library |
+| 23 | `#documents` | `/documents/` | Open library — 59 free sources |
 | 24 | `#standards` | `/standards/` | The Full Standards |
-| 25 | `#prolibrary` | `/prolibrary/` | Professional Library |
-| 26 | `#library` | `/library/` | Applied Reference |
+| 25 | `#prolibrary` | `/prolibrary/` | Selected professional guides |
+| 26 | `#library` | `/library/` | Lessons & applied cases |
 | 27 | `#glossary` | `/glossary/` | Glossary |
 | 28 | `#sources` | `/sources/` | Sources and How to Use |
 

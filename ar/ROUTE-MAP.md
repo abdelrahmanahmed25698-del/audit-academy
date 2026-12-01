@@ -28,14 +28,16 @@ Paths are the section ids themselves, so the mapping is mechanical and reversibl
 | 20 | `#estimates` | `/estimates/` | التقديرات والأحكام المحاسبية وتقييمات الإدارة |
 | 21 | `#assertions` | `/assertions/` | الإقرارات (Assertions) — من الخطر إلى الإجراء |
 | 22 | `#companies` | `/companies/` | التطبيق على الشركات |
-| 23 | `#documents` | `/documents/` | المكتبة المهنية المفتوحة |
+| 23 | `#documents` | `/documents/` | المكتبة المفتوحة — 59 مصدرًا مجانيًا |
 | 24 | `#standards` | `/standards/` | المعايير الكاملة |
-| 25 | `#prolibrary` | `/prolibrary/` | المكتبة المهنية |
-| 26 | `#library` | `/library/` | المرجع التطبيقي |
+| 25 | `#prolibrary` | `/prolibrary/` | أدلة مهنية مختارة |
+| 26 | `#library` | `/library/` | الدروس والحالات التطبيقية |
 | 27 | `#glossary` | `/glossary/` | قاموس المصطلحات |
 | 28 | `#sources` | `/sources/` | المصادر وطريقة الاستخدام |
+| 29 | `#isa315` | `/isa315/` | ملخص معيار المراجعة 315 |
+| 30 | `#judgement` | `/judgement/` | تقييمات الحكم المهني |
 
-Existing static page kept as-is: `/reference.html` (the applied-reference document, linked and iframed by `/library/`).
+Existing static page kept as-is: `/reference.html` (the legacy reference document, linked and iframed by `/library/`).
 
 ## How legacy hash links are handled
 

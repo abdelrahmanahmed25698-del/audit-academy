@@ -77,6 +77,12 @@ const revenueFiles = [
     decision:'adjust', delta:-15000, proof:'HST-07',
     reason:'Variable consideration is subject to the constraint in IFRS 15: revenue is recognised only for the amount for which it is highly probable that a significant reversal will not occur. Revenue earned is SAR 85,000, and a refund liability of SAR 15,000 is recognised for expected returns. Reduce December revenue by SAR 15,000.',
     trap:'A right of return does not prevent control from transferring, but it makes part of the consideration variable, which is not recognised until the uncertainty is resolved.',
+  },
+  {id:'R08',title:'December delivery, January e-invoice',amount:200000,booked:0,
+    docs:[['GRN-118','Customer goods-received note','28 Dec','The customer signed for 200 units of insulation panels received into its Riyadh warehouse on 28 December 2026. The supply contract transfers control of the goods on delivery and customer acceptance.'],['EINV-2041','Fatoora e-invoice','4 Jan','Seller: the company (fictional VAT number 300123456700003). Buyer: a fictional Riyadh building-materials customer (fictional VAT number 310987654300003). 200 units of insulation panels × SAR 1,000 = SAR 200,000; VAT at 15% = SAR 30,000; total SAR 230,000. The invoice was issued and cleared through Fatoora on 4 January 2027.'],['GL-118','Ledger extract and VAT reconciliation','9 Jan','The sale was entered on 4 January 2027: Dr Receivables 230,000 / Cr Revenue 200,000 / Cr Output VAT 30,000. There is no December entry for this delivery. The December VAT return reports output VAT of SAR 486,000, compiled from invoices dated December; output VAT on December deliveries per the delivery log is SAR 516,000 — a difference of SAR 30,000.']],
+    decision:'adjust',delta:200000,proof:'GRN-118',proof2:'GL-118',
+    reason:'Three separate conclusions. (1) Revenue cut-off: control of the panels passed to the customer on delivery and acceptance on 28 December 2026, so the SAR 200,000 (excluding VAT) belongs in December revenue; as booked, December revenue is understated by SAR 200,000. (2) The e-invoice: its 4 January date and its Fatoora clearance prove that the company billed the sale in January — they do not move the supply, or the revenue, out of December. (3) The VAT difference: the SAR 30,000 gap is exactly the output VAT on this delivery (SAR 200,000 × 15%). The December return was compiled from invoice dates, but the supply took place in December, so December output VAT is understated by SAR 30,000 and the return needs amendment; the January filing must not claim the same output VAT a second time.',
+    trap:'A cleared Fatoora e-invoice proves billing, not the period of supply: the delivery date fixes both the revenue period and the VAT period.',
   }
 ];
 const stateKey = 'revenueEvidenceDesk';
@@ -111,7 +117,7 @@ function sanitize(value) {
 let jump;
 Academy.register({
   id:'revenuedesk', label:'Revenue Evidence Lab', title:'Revenue Evidence Lab',
-  description:'Test revenue cut-off, recognition over time and variable consideration across seven transactions at the 31 December 2026 close.',
+  description:'Test revenue cut-off, recognition over time and variable consideration across eight transactions at the 31 December 2026 close.',
   keywords:'revenue cut-off working papers contract liability advance payment credit note documents',
   links:revenueFiles.map(f=>({title:f.title,text:f.docs.map(d=>d.slice(0,2).join(' ')).join(' '),tag:'procedure',anchor:'rev-'+f.id})),
   backupState:{[stateKey]:sanitize}, onAnchor:anchor=>jump?.(anchor),

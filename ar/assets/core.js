@@ -80,8 +80,8 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
   const groups = [
     ["التعلم", ["home","catalog","roadmap","learn","progress"]],
     ["المعامل والحالات", ["engagement", "statements", "ifrs18", "reportdoc", "calculators", "map"]],
-    ["التطبيق المهني", ["practicehub", "quality", "sampling", "revenuedesk", "reviewroom", "policyregister", "itemexam"]],
-    ["المراجع", ["documents", "standards", "prolibrary", "library", "glossary", "sources"]]
+    ["التطبيق المهني", ["practicehub", "quality", "sampling", "revenuedesk", "reviewroom", "policyregister", "itemexam", "judgement"]],
+    ["المراجع", ["documents", "standards", "isa315", "prolibrary", "library", "glossary", "sources"]]
   ];
   const iconPaths = {
     home:"M3 10 12 3l9 7v10H3z M9 20v-6h6v6", learn:"M4 5h7l1 2 1-2h7v14h-7l-1 2-1-2H4z M12 7v14",
@@ -306,11 +306,11 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
   }
 
   function buildLibrary(root) {
-    root.innerHTML = '<div class="panel"><div class="section-head"><div><h2>المرجع التطبيقي 2026–2029</h2><p class="muted">معايير المراجعة والمحاسبة، الجودة والاستقلال، الأسئلة والحاسبات والحالة الشاملة.</p></div>' +
+    root.innerHTML = '<div class="panel"><div class="section-head"><div><h2>الدروس والحالات التطبيقية 2026–2029</h2><p class="muted">معايير المراجعة والمحاسبة، الجودة والاستقلال، الأسئلة والحاسبات والحالة الشاملة.</p></div>' +
       '<button type="button" class="button no-print" id="legacy-print">طباعة المرجع</button></div>' +
-      '<p class="notice warning">مرجع تدريبي أُعدّ داخل مكتب مراجعة؛ تحقّق من النسخة المعتمدة لدى مكتبك قبل تطبيق أي سياسة منه على ارتباط فعلي.</p>' + '<p id="legacy-status" role="status">جارٍ تحميل المرجع…</p>' +
+      '<p class="notice warning">مادة تدريبية أصلية أُعدّت للتعلم: أمثلة محلولة وملخصات فصول ومراجع عامة. وهي لا تضع سياسات لأي ارتباط — في العمل الفعلي اتبع المعايير كما اعتُمدت ومنهجية مكتبك.</p>' + '<p id="legacy-status" role="status">جارٍ تحميل المرجع…</p>' +
       '<p class="print-only">استخدم طباعة المرجع من صفحته الكاملة لطباعة الفصول.</p></div>' +
-      '<iframe class="legacy-frame" id="legacy-frame" title="المرجع التطبيقي الأصلي 2026–2029"></iframe>';
+      '<iframe class="legacy-frame" id="legacy-frame" title="الدروس والحالات التطبيقية الأصلية 2026–2029"></iframe>';
     const frameElement = byId("legacy-frame");
     libraryFrame = frameElement;
     frameElement.classList.add("frame-loading");
@@ -554,7 +554,7 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
   function start() {
     // The hash router restores each view's position after it makes that view visible.
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-    register({ id:"library", title:"المرجع التطبيقي", label:"المرجع التطبيقي", description:"تصفح الفصول الأصلية والتحديثات داخل الأكاديمية.",
+    register({ id:"library", title:"الدروس والحالات التطبيقية", label:"الدروس والحالات التطبيقية", description:"تصفح الفصول الأصلية والتحديثات داخل الأكاديمية.",
       keywords:"standards updates methodology original مرجع تحديث المنهجية", render:buildLibrary });
     const navigation = byId("navigation");
     navigation.innerHTML = groups.map(([heading, ids]) => '<div class="nav-group"><div class="nav-heading">' + escape(heading) + '</div>' +

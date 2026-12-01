@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  // Professional Library — official links verified by opening them when this edition was built (30 November 2026).
+  // Selected professional guides — official links verified by opening them when this edition was built (30 November 2026).
   // Access varies by source: every card carries an explicit access badge (Free / Free registration / Paid).
   // No standard text is republished here; the links take the reader to the official source only.
   const groups = [
@@ -36,8 +36,8 @@
   ];
   Academy.register({
     id: 'prolibrary',
-    title: 'Professional Library',
-    label: 'Professional Library',
+    title: 'Selected professional guides',
+    label: 'Selected professional guides',
     description: 'Selected official sources for the external auditor: standards texts from their issuing bodies, open textbooks, implementation guides and professional development resources — most are free or free with registration, and any paid content is marked with a clear access badge on its card.',
     keywords: 'Professional library official sources IAASB IFRS Foundation SOCPA OpenStax Deloitte IAS Plus iGAAP PwC Viewpoint EY KPMG ACCA IFAC ZATCA Fatoora IESBA external links',
     links: [...groups.map(([anchor, title, text]) => ({ title, text, anchor, tag: 'reference' })), ...resources.map((r, i) => ({ title: r[2], text: r[1] + ' · ' + r[4], anchor: 'pl-res-' + i, tag: 'reference' }))],
@@ -86,7 +86,7 @@
           <section class="panel stack">
             <h2>Limits of Use</h2>
             <p class="muted">Access is not entirely free for every source: some complete guides (such as PwC's Manual of Accounting and KPMG's Insights into IFRS) are paid-subscription publications, some sources (the IFRS Foundation, SOCPA and PwC's Viewpoint platform) offer basic access after free registration, and SOCPA's portal may ask you to sign in. The 'Access' badge on each card is the reference. The full texts of the standards are copyrighted by their issuing bodies; this page only links to them and does not republish them. If any summary or guide differs from the adopted text, the adopted text prevails.</p>
-            <div class="actions">${api.link('standards', 'Complete Standards Index')} ${api.link('documents', 'Open Professional Library')} ${api.link('sources', 'Sources and How to Use')}</div>
+            <div class="actions">${api.link('standards', 'Complete Standards Index')} ${api.link('documents', 'Open library — 59 free sources')} ${api.link('sources', 'Sources and How to Use')}</div>
           </section>
         </div>`;
       root.querySelectorAll('.filter-row').forEach(row => row.addEventListener('click', ev => {

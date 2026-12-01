@@ -348,7 +348,7 @@
             </fieldset><div class="feedback-box" data-co-feedback="${c.id}" aria-live="polite" hidden></div></article>`).join('')}
         </section>
 
-        <section class="panel"><h2>Where to Continue from Here?</h2><div class="actions">${api.link('revenuedesk', 'Revenue Evidence Lab')} ${api.link('calculators', 'Calculators and Simulators Library')} ${api.link('map', 'Risk Map')} ${api.link('library', 'Applied Reference')}</div>
+        <section class="panel"><h2>Where to Continue from Here?</h2><div class="actions">${api.link('revenuedesk', 'Revenue Evidence Lab')} ${api.link('calculators', 'Calculators and Simulators Library')} ${api.link('map', 'Risk Map')} ${api.link('library', 'Lessons & applied cases')}</div>
         <p class="muted">Basis of the content: the texts of IFRS 15, IAS 37, IAS 8, ISA 240, ISA 330 and ISA 540 as adopted by SOCPA, written in the site's own style — not copied from any firm's methodology manual.</p></section>
       </div></section>
 
@@ -399,7 +399,7 @@
           ${cardHtml(nrvCard)}
         </section>
 
-        <section class="panel"><h2>Where to Continue from Here?</h2><div class="actions">${api.link('calculators', 'Inventory Net Realisable Value Calculator (IAS 2)', 'calc-nrv')} ${api.link('calculators', 'Calculators and Simulators Library')} ${api.link('map', 'Risk Map')} ${api.link('library', 'Applied Reference')}</div>
+        <section class="panel"><h2>Where to Continue from Here?</h2><div class="actions">${api.link('calculators', 'Inventory Net Realisable Value Calculator (IAS 2)', 'calc-nrv')} ${api.link('calculators', 'Calculators and Simulators Library')} ${api.link('map', 'Risk Map')} ${api.link('library', 'Lessons & applied cases')}</div>
         <p class="muted">Basis of the content: the texts of IAS 2, IAS 21, IFRS 15, ISA 330, ISA 501 and ISA 540 as adopted by SOCPA, written in the site's own style — not copied from any firm's methodology manual.</p></section>
       </div></section>
       </div>`;
