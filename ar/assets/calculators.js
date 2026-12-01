@@ -84,7 +84,7 @@
 
   const tools = [
     {
-      id:'materiality', group:'audit', title:'الأهمية النسبية — مثال تعليمي', en:'OM · PM · CTT', tag:'مثال تعليمي',
+      id:'materiality', prompt:'فكّر أولًا: ربح هذه السنة منخفض على غير العادة. أي أساس قياس ستستخدم، وما الدليل الذي يدعمه؟', group:'audit', title:'الأهمية النسبية — مثال تعليمي', en:'OM · PM · CTT', tag:'مثال تعليمي',
       description:'اختبر أثر المؤشر، فئة المنشأة وخطر التجميع على مستويات التخطيط.',
       ref:auditStandard('ISA 320.10–13 · ISA 450.5، 10–11'),
       fields:[choice('bench','مؤشر القياس','assets',[['pbt','الربح قبل الضريبة'],['assets','إجمالي الأصول'],['revenue','إجمالي الإيرادات'],['spend','إجمالي المصروفات'],['equity','صافي الأصول / حقوق الملكية']]),yesNo('pie','منشأة مدرجة أو ذات مصلحة عامة؟','no'),number('base','قيمة المؤشر السنوية',250000000,{min:-1e12}),percent('rate','النسبة المختارة',2,{min:0.01}),choice('risk','خطر التجميع','higher',[['higher','مرتفع'],['normal','عادي']])],
@@ -824,7 +824,7 @@
       }[tool.id] || (tool.ref[0].includes('ISA 530')?['ISA 530 · ترجمة الهيئة السعودية للمراجعين والمحاسبين',refs.sampling]:null);
       const altRef=supplemental?` · ${source(supplemental)}`:'';
       return `<details class="calc-card" id="${prefix}" data-calc="${tool.id}"><summary><span class="calc-summary-title">${escape(tool.title)}</span><span class="pill">${escape(tool.tag)}</span><span class="calc-summary-note muted"><bdi dir="ltr">${escape(tool.en)}</bdi></span></summary>
-      <div class="calc-body"><p>${escape(tool.description)}</p>
+      <div class="calc-body"><p>${escape(tool.description)}</p>${tool.prompt?`<p class="notice calc-prompt">${escape(tool.prompt)}</p>`:``}
       <form novalidate aria-label="${escape(tool.title)}"><div class="calc-fields">${fieldsMarkup(tool.fields,prefix,escape)}</div>
       <div class="calc-actions"><button type="submit" class="button primary">احسب</button><button type="reset" class="button">استعد المثال</button><button type="button" class="button" data-calc-export>تصدير CSV</button></div></form>
       <div data-calc-result role="status" aria-live="polite"></div><div data-calc-table></div>

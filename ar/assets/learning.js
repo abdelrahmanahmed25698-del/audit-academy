@@ -495,7 +495,10 @@
     glossaryInput = root.querySelector("input");
     const display = () => {
       const query = glossaryInput.value.trim().toLowerCase();
-      const visible = glossary.filter(item => [item.title,item.en,item.text,item.ref].join(" ").toLowerCase().includes(query));
+      const hay = item => [item.title,item.en,item.ar||"",item.text,item.ref].join(" ").toLowerCase();
+      const acronym = /^[a-z]{2,5}$/.test(query);
+      const wordRe = acronym ? new RegExp("(^|[^a-z0-9])" + query + "([^a-z0-9]|$)") : null;
+      const visible = glossary.filter(item => acronym ? wordRe.test(hay(item)) : hay(item).includes(query));
       root.querySelector("#glossary-count").textContent = "عرض " + visible.length + " من " + glossary.length + " مصطلحًا";
       root.querySelector("#glossary-grid").innerHTML = visible.length ? visible.map(item => '<article class="panel" id="term-'+item.id+'"><h2>'+api.escape(item.title)+'</h2><p class="muted"><bdi lang="en" dir="ltr">'+api.escape(item.en)+'</bdi></p><p>'+api.escape(item.text)+'</p><p><small>'+api.escape(item.ref)+'</small></p>'+
         api.link(item.page,"التطبيق",item.anchor)+'</article>').join("") : '<div class="panel empty-state"><h2>لا توجد مصطلحات مطابقة</h2><p class="muted">جرّب كلمة أقصر أو بالعربية أو الإنجليزية.</p><button type="button" class="button" id="glossary-reset">إعادة تعيين التصفية</button></div>';

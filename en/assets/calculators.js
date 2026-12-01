@@ -84,7 +84,7 @@
 
   const tools = [
     {
-      id:'materiality', group:'audit', title:'Materiality', en:'OM · PM · CTT', tag:'Illustrative Example',
+      id:'materiality', prompt:'Think first: profit is unusually low this year. Which benchmark would you use, and what evidence supports it?', group:'audit', title:'Materiality', en:'OM · PM · CTT', tag:'Illustrative Example',
       description:'Test the effect of the benchmark, entity type and aggregation risk on planning levels.',
       ref:auditStandard('ISA 320.10–13 · ISA 450.5, 10–11'),
       fields:[choice('bench','Benchmark','assets',[['pbt','Profit before tax'],['assets','Total assets'],['revenue','Total revenue'],['spend','Total expenses'],['equity','Net assets / Equity']]),yesNo('pie','Listed entity or public interest entity?','no'),number('base','Annual benchmark amount',250000000,{min:-1e12}),percent('rate','Selected percentage',2,{min:0.01}),choice('risk','Aggregation risk','higher',[['higher','High'],['normal','Normal']])],
@@ -824,7 +824,7 @@
       }[tool.id] || (tool.ref[0].includes('ISA 530')?['ISA 530 · Saudi Organization for Chartered and Professional Accountants (SOCPA) translation',refs.sampling]:null);
       const altRef=supplemental?` · ${source(supplemental)}`:'';
       return `<details class="calc-card" id="${prefix}" data-calc="${tool.id}"><summary><span class="calc-summary-title">${escape(tool.title)}</span><span class="pill">${escape(tool.tag)}</span><span class="calc-summary-note muted"><bdi dir="ltr">${escape(tool.en)}</bdi></span></summary>
-      <div class="calc-body"><p>${escape(tool.description)}</p>
+      <div class="calc-body"><p>${escape(tool.description)}</p>${tool.prompt?`<p class="notice calc-prompt">${escape(tool.prompt)}</p>`:``}
       <form novalidate aria-label="${escape(tool.title)}"><div class="calc-fields">${fieldsMarkup(tool.fields,prefix,escape)}</div>
       <div class="calc-actions"><button type="submit" class="button primary">Calculate</button><button type="reset" class="button">Restore the example</button><button type="button" class="button" data-calc-export>Export CSV</button></div></form>
       <div data-calc-result role="status" aria-live="polite"></div><div data-calc-table></div>
