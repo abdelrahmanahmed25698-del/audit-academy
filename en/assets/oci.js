@@ -111,7 +111,7 @@
       <div class="section-head">
         <p class="eyebrow">The complete map</p>
         <h2>Every item: what gives rise to it, and does it come back to the income statement?</h2>
-        <p>Nine items cover, in practice, everything that passes through other comprehensive income. The dividing question for each item is one: will it one day be reclassified (recycled) to profit or loss, or was it born outside the income statement to die outside it?</p>
+        <p>Nine items cover, in practice, everything that passes through other comprehensive income. For each item there is one dividing question: will it one day be reclassified (recycled) to profit or loss, or was it born outside the income statement to die outside it?</p>
       </div>
       <div class="table-wrap">
         <table class="oci-table">

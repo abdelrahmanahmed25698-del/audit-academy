@@ -64,7 +64,7 @@ const revenueFiles = [
       ['STO-31','Site count record','31 December 2026','The SAR 30,000 of materials were still stored on site and had not entered the works performed by the close.']
     ],
     decision:'adjust', delta:-22500, proof:'CST-31',
-    reason:'The materials are not a distinct good whose control transferred to the customer ahead of the related services, so IFRS 15.B19(b) does not apply; uninstalled materials do not depict progress (IFRS 15.B19). They are excluded from the measure of progress, giving (430,000 − 30,000) ÷ 800,000 = 50%, and revenue earned of SAR 300,000. Reduce December revenue by SAR 22,500.',
+    reason:'The materials are stored on site and not yet incorporated into the works, so they do not depict progress (IFRS 15.B19); recognising revenue at cost under B19(b) is also unavailable, because the good being not distinct is a precondition for B19(b) under (b)(i), not a reason it fails, and their cost (SAR 30,000 — 3.75% of total expected cost) is not significant, failing condition (b)(iii). They are excluded from the measure of progress, giving (430,000 − 30,000) ÷ 800,000 = 50%, and revenue earned of SAR 300,000. Reduce December revenue by SAR 22,500.',
     trap:'The cost-to-cost method measures progress towards satisfaction, not mere spending; materials stored on site have not yet transferred a benefit.',
   },
   {

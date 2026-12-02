@@ -71,7 +71,7 @@ const Academy = (() => {
     ...[...modules.values()].flatMap(item => (item.questions || []).map(question => ({
       ...question,
       topic:moduleTopics[question.topic] || caseTopics[Number(String(question.id ?? "").match(/^ea-quiz-(\d+)$/)?.[1])] || question.topic,
-      difficulty:({ 1:"core",2:"applied",3:"advanced","أساسي":"core","متوسط":"applied","متقدم":"advanced",intermediate:"applied",basic:"core" })[question.difficulty] || question.difficulty
+      difficulty:({ 1:"core",2:"applied",3:"advanced","أساسي":"core","متوسط":"applied","متقدم":"advanced",intermediate:"applied",basic:"core",Basic:"core",Medium:"applied",Advanced:"advanced" })[question.difficulty] || question.difficulty
     }))),
     ...legacyData.quiz
   ];

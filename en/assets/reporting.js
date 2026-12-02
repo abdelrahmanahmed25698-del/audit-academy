@@ -249,7 +249,7 @@
           </article>
           <article>
             <h3>IAS 34 · Interim financial statements</h4>
-            <p>In the first year of application, interim statements are presented with the IFRS 18 captions and subtotals in paragraphs 69–74, with a reconciliation for each line item against its comparative period (current and cumulative) under C4–C5 — for example, Q3 2027 is reconciled against Q3 2026 and the nine months ended September 2026 as originally presented.</p>
+            <p>In the first year, condensed interim statements present each heading expected to be used and the subtotals in IFRS 18.69–74 (C4), and disclose for each P&L line item a reconciliation, for the comparative current and cumulative periods, between amounts restated under IFRS 18 and amounts previously presented under IAS 1 (C5) — e.g., the Q3 2027 report reconciles the Q3 2026 and nine-months-to-September-2026 figures as restated to the same figures as originally presented.</p>
             <p>The interim notes include the disclosures required for management-defined performance measures under the amendments to IAS 34. On early application, review the relevant disclosure requirements and dates.</p>
           </article>
         </div>
@@ -337,7 +337,7 @@
       }).join("");
       get("statements").innerHTML = `
         <div class="table-wrap"><h3>IAS 1 · As published</h3>${table(["Item","SAR million"],old)}</div>
-        <div class="table-wrap"><h3>IFRS 18 · Restated</h3>${table(["Item","SAR million"],restated)}</div><p class="notice">Zakat is classified in this category under SOCPA's endorsement of IFRS 18: zakat expense arising under the national Standard of Zakat (Revised) is presented in the zakat and income taxes category (IFRS 18.47(d) and 67, as endorsed in Saudi Arabia). Under IFRS 18 as issued by the IASB, the same charge falls in the operating category, because the international text reserves this category for IAS 12 taxes.</p>`;
+        <div class="table-wrap"><h3>IFRS 18 · Restated</h3>${table(["Item","SAR million"],restated)}</div><p class="notice">Zakat is classified in this category under SOCPA's endorsement of IFRS 18: zakat expense arising under the national Standard of Zakat (Revised) is presented in the zakat and income taxes category (IFRS 18.47(d) and 67, as endorsed in Saudi Arabia). Under IFRS 18 as issued by the IASB, the same charge falls in the operating category, because the international text reserves this category for IAS 12 taxes. In July 2026 the IASB decided to propose amending IFRS 18 so that a charge imposed as a direct substitute for an income tax (zakat is cited) is classified in the income taxes category; an exposure draft is expected in Q4 2026 — check its status before relying on the international position.</p>`;
 
       const sourceLabel = {interestOut:"Part of finance costs", lease:"Part of finance costs"};
       const sourceAmount = {interestOut:-9, lease:-1};
