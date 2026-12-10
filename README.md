@@ -31,3 +31,4 @@ their issuing bodies (IAASB, IFRS Foundation, SOCPA).
 
 ## Conduct
 Participation is governed by the Code of Conduct in CODE_OF_CONDUCT.md.
+[![Built with AppJet](https://appjet.ai/assets/brand/built-with-appjet.svg)](https://appjet.ai)
