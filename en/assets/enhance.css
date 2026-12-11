@@ -535,7 +535,7 @@ html[data-theme="dark"] #view-documents .ref-card{box-shadow:0 1px 6px rgba(0,0,
   #view-standards .section-head,#view-standards .doc-row{scroll-margin-top:196px}
 }
 
-/* === Merged from ChatGPT bundle (2026-11-30) — home placeholder + main scroll margin ===
+/* === home placeholder + main scroll margin ===
    Styles the no-JS/SEO home placeholder grafted into index.html <main>
    (removed by core.js on start) and gives #main a scroll margin so
    focus jumps do not hide it under the masthead. His .footer-linkedin

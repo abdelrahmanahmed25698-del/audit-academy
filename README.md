@@ -1,8 +1,8 @@
-# Audit Academy — أكاديمية المراجعة والمحاسبة
+# Audit Dose | جرعة مراجعة — open snapshot
 
-Live site: https://abdelrahman-audit-academy.pages.dev/ (English version: https://audit-academy-en.pages.dev/)
+Live site: https://auditdose.pages.dev/ (English version: https://auditdose-en.pages.dev/)
 
-Repository layout: `ar/` holds the exact deployed Arabic site and `en/` the exact deployed English site (synced with production on 2026-12-01).
+Repository layout: `ar/` and `en/` hold an OLDER SNAPSHOT of the Arabic and English sites (synced 2026-12-01, under the project's former name). This snapshot is NOT the current deployed site: the live site has since been renamed Audit Dose | جرعة مراجعة and has grown well beyond this snapshot (41 lessons, 384 bank questions, 132 standards entries and 164 videos as of 11 Dec 2026). For current content use the live URLs above.
 
 A free, non-commercial, Arabic-first training reference for external audit
 and accounting standards (SOCPA-adopted ISA / IFRS, with Saudi regulatory
@@ -10,7 +10,7 @@ context: CMA, SAMA, ZATCA, REGA). Built and maintained by Abdelrahman
 Ahmed Mahmoud, Senior External Auditor, Riyadh.
 
 
-## What is inside
+## What is inside this snapshot
 - 131 standards entries with per-standard status badges
 - 201 quiz questions, 34 calculators, 20 engagement decisions
 - «فحص البنود» — audit procedures for 51 financial-statement line items
