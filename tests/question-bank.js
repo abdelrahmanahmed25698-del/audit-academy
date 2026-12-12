@@ -402,6 +402,46 @@ function checkDistribution(bank) {
       evidence: detail,
       detail: 'informational baseline for the position-bias test',
     });
+    // Per-width view: a 2-option item and a 3-option item have different chance
+    // levels, so position bias has to be judged inside each option width.
+    const byWidth = new Map();
+    for (const q of qs) {
+      const r = resolveAnswer(q, conv.base);
+      if (r.status !== 'ok') continue;
+      const w = q.choices.length;
+      if (!byWidth.has(w)) byWidth.set(w, { n: 0, hist: new Map() });
+      const bucket = byWidth.get(w);
+      bucket.n++;
+      bucket.hist.set(r.index, (bucket.hist.get(r.index) || 0) + 1);
+    }
+    const widthRows = [];
+    for (const [w, bucket] of [...byWidth.entries()].sort((a, b) => a[0] - b[0])) {
+      const cells = [];
+      for (let i = 0; i < w; i++) cells.push(bucket.hist.get(i) || 0);
+      const topN = Math.max(...cells);
+      const chance = 100 / w;
+      const topPct = (topN / bucket.n) * 100;
+      const row = `${w}-option (n=${bucket.n}): ${cells.map((n, i) => `${String.fromCharCode(65 + i)}=${n}`).join(' ')} | top ${topPct.toFixed(0)}% vs chance ${chance.toFixed(0)}%`;
+      widthRows.push(row);
+      if (bucket.n >= 20 && topPct - chance >= 15) {
+        const pos = cells.indexOf(topN);
+        const letter = String.fromCharCode(65 + pos);
+        findings.push({
+          family: 'B', severity: 'major', locale,
+          title: `${w}-option questions put ${topPct.toFixed(0)}% of correct answers in position ${letter} (chance ${chance.toFixed(0)}%)`,
+          evidence: row,
+          detail: `a learner who always picks ${letter} on ${w}-option items beats chance by ${(topPct - chance).toFixed(0)} points without knowing the content`,
+        });
+      }
+    }
+    if (widthRows.length) {
+      findings.push({
+        family: 'B', severity: 'info', locale,
+        title: 'Position distribution per option width',
+        evidence: widthRows.join(' || '),
+        detail: 'the statistically meaningful view of answer-position bias',
+      });
+    }
     if (resolved >= 10 && top && top.pct >= 60) {
       findings.push({
         family: 'B', severity: 'major', locale,
