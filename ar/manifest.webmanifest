@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "جرعة مراجعة — تدريب عملي على المراجعة والمحاسبة",
+  "short_name": "جرعة مراجعة",
+  "description": "تدريب مجاني في المراجعة والمحاسبة ومعايير IFRS: دروس، معايير، حاسبات، بنك أسئلة، ومراجعة متباعدة.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "any",
+  "theme_color": "#0a1a36",
+  "background_color": "#0a1a36",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "/media/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/media/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/media/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "الدروس", "url": "/learn/", "description": "متابعة مسار الدروس" },
+    { "name": "الحاسبات", "url": "/calculators/", "description": "الأهمية النسبية والمخاطر والعينات" },
+    { "name": "بنك الأسئلة", "url": "/itemexam/", "description": "تدريب وتصحيح الأسئلة" }
+  ]
+}
