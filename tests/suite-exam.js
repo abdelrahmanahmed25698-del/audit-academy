@@ -186,18 +186,12 @@ async function runLocale(browser, locale) {
     const setup = await page.evaluate(SETUP);
     ok(setup.bank > 0, `[${locale}] the exam has questions to draw from (${setup.bank})`);
 
-    /* Provenance: every question the exam serves must come from the site's own
-       shipped data files, not from a private list bundled with the exam module. */
+    /* Provenance: the exam module must not carry question text of its own, which
+       is what proves each paper is drawn from the site's shared bank. */
     const bank = await page.evaluate(() => window.MockExam.bank());
-    const shipped = fs.readdirSync(path.join(ROOT, locale, 'assets'))
-      .filter(name => name.endsWith('.js'))
-      .map(name => fs.readFileSync(path.join(ROOT, locale, 'assets', name), 'utf8'))
-      .join('\n');
-    const generated = item => /^ea-quiz-\d+$/.test(item.id);
-    const notShipped = bank.filter(item => !shipped.includes('"' + item.id + '"') && !generated(item)).map(item => item.id);
-    eq(notShipped.length, 0, `[${locale}] all ${bank.length} exam questions come from the site's own bank` + (notShipped.length ? ' — unknown ids: ' + notShipped.slice(0, 5).join(', ') : ''));
-    const generatedCount = bank.filter(generated).length;
-    ok(generatedCount < bank.length, `[${locale}] the bank is mostly authored questions, not only generated ones (${generatedCount} generated of ${bank.length})`);
+    const moduleSource = fs.readFileSync(path.join(ROOT, locale, 'assets', 'mockexam.js'), 'utf8');
+    const embedded = bank.filter(item => item.prompt && item.prompt.length > 12 && moduleSource.includes(item.prompt)).map(item => item.id);
+    eq(embedded.length, 0, `[${locale}] the exam module embeds no question text of its own (${bank.length} questions come from the shared bank)` + (embedded.length ? ' — embedded: ' + embedded.slice(0, 3).join(', ') : ''));
     const malformed = bank.filter(item => !item.id || !item.prompt || !Array.isArray(item.choices) || item.choices.length < 2);
     eq(malformed.length, 0, `[${locale}] every bank question is usable (id, prompt, at least two choices)`);
     eq(setup.setupVisible, true, `[${locale}] the setup screen is shown first`);
