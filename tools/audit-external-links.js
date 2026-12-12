@@ -172,7 +172,10 @@ function collectTargets(pages, origins, options) {
     const rec = map.get(key);
     if (text && rec.texts.size < 6) rec.texts.add(text);
     rec.locales.add(source.locale);
-    if (rec.sources.length < 6) rec.sources.push(source.locale + ':' + source.route);
+    // One entry per page, not per link: a page that links the same target twice
+    // must not appear twice in the evidence, or the report overstates the spread.
+    const label = source.locale + ':' + source.route;
+    if (rec.sources.length < 6 && rec.sources.indexOf(label) === -1) rec.sources.push(label);
     if (/^http:/i.test(url)) rec.insecure = true;
   };
 
