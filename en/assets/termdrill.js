@@ -1,14 +1,24 @@
-/* termdrill.js — bilingual AR/EN terminology drill with spaced repetition.
+/* termdrill.js — bilingual AR/EN terminology drill on the site's shared schedule.
  *
  * Why this file exists: the glossary already carries every term in both
  * English and Arabic, but nothing lets a learner *practise* the pairing.
  * An Arabic-speaking auditor studies English IFRS/ISA material while
  * reasoning in Arabic, so recall of the term-to-term mapping — not of the
- * definition — is the real bottleneck. This turns the existing glossary
- * into a drill and schedules each term by what is about to be forgotten.
+ * definition — is the real bottleneck.
  *
- * Self-contained by design: no other module is edited, the stylesheet is
- * injected once, and all content is read from Academy.content.glossary.
+ * Storage contract (shared with the question queue in learning.js):
+ *   api.get("practice")  ->  { "<questionId>": {correct,streak,wrong,seen,due}, "term:<termId>": {...} }
+ * Term records are the question records under a "term:" prefix, so:
+ *   - one schedule, one place to look, no second source of truth;
+ *   - the Arabic/English progress handoff already merges `practice`, so a
+ *     learner's term schedule survives a language switch;
+ *   - /progress/ can count due terms next to due questions.
+ * Intervals are the ones learning.js uses for questions: a correct answer
+ * moves 1, 3, 7, 14 then 30 days out, a wrong one returns in 10 minutes.
+ * The prototype's own `termDrill` key is migrated once and then emptied.
+ *
+ * Self-contained otherwise: the stylesheet is injected once and all content is
+ * read from Academy.content.glossary.
  *
  * This exact file is installed byte-identical in en/assets/ and ar/assets/.
  * The active language is detected at runtime from <html lang>, so the two
@@ -17,10 +27,15 @@
 (() => {
   "use strict";
 
-  const KEY = "termDrill";        // per-term schedule records
-  const DIR_KEY = "termDrillDir"; // chosen prompt language
+  const KEY = "practice";        // shared with the question spaced-repetition queue
+  const PREFIX = "term:";        // ids inside that shared map
+  const LEGACY_KEY = "termDrill"; // the prototype's own map; migrated then emptied
+  const DIR_KEY = "termDrillDir"; // chosen prompt language (drill-only preference)
   const DAY = 86400000;
-  const MAX_INTERVAL = 36500; // 100 years; also the clamp used by sanitize()
+  const SCHEDULE = [1, 3, 7, 14, 30]; // days, same ladder as learning.js saveAnswer()
+  const WRONG_MS = 600000;            // 10 minutes, same as learning.js
+  const MAX_DAYS = 36500;             // 100 years; also the clamp used by sanitize()
+  const MAX_COUNT = 10000;
   const ARABIC = /[\u0600-\u06FF]/;
   const hasArabic = value => ARABIC.test(String(value ?? ""));
   const LANG = document.documentElement.lang === "ar" ? "ar" : "en";
@@ -40,14 +55,18 @@
       gradeHint: "Your grade sets when this term comes back.",
       due: "due",
       fresh: "new",
+      later: "scheduled",
       learned: "learned",
       total: "terms",
       reset: "Reset this drill",
-      resetConfirm: "Clear all scheduling for this drill?",
+      resetConfirm: "Clear the schedule of every term in this drill? Question progress is kept.",
       clear: "Nothing is due right now.",
       clearHint: "Come back later, or reset to study every term again.",
       empty: "No term currently has both an English and an Arabic form.",
       direction: "Prompt language",
+      shared: "Grades are saved in your practice record, so they appear with your question reviews on the progress page.",
+      excludedOne: "1 glossary term is not drilled because it has no counterpart in the other language.",
+      excludedMany: "{n} glossary terms are not drilled because they have no counterpart in the other language.",
       keyboard: "Space or Enter shows the answer; 1, 2 and 3 grade it."
     },
     ar: {
@@ -64,14 +83,18 @@
       gradeHint: "تقييمك يحدد موعد عودة هذا المصطلح.",
       due: "مستحق",
       fresh: "جديد",
+      later: "مجدول",
       learned: "متقن",
       total: "الإجمالي",
       reset: "إعادة ضبط التدريب",
-      resetConfirm: "هل تريد مسح جدولة هذا التدريب بالكامل؟",
+      resetConfirm: "هل تريد مسح جدولة كل مصطلحات هذا التدريب؟ سجل تقدم الأسئلة يبقى محفوظًا.",
       clear: "لا يوجد ما يستحق المراجعة الآن.",
       clearHint: "عد لاحقًا، أو أعد الضبط لدراسة كل المصطلحات من جديد.",
       empty: "لا يوجد مصطلح يحمل صيغة عربية وإنجليزية معًا حاليًا.",
       direction: "لغة السؤال",
+      shared: "تُحفظ تقييماتك في سجل التدريب نفسه، فتظهر مع مراجعة الأسئلة في صفحة التقدم.",
+      excludedOne: "مصطلح واحد في المعجم لا يُدرَّب لعدم وجود مقابل له في اللغة الأخرى.",
+      excludedMany: "{n} مصطلحًا في المعجم لا تُدرَّب لعدم وجود مقابل لها في اللغة الأخرى.",
       keyboard: "مسافة أو Enter لعرض الإجابة، و1 و2 و3 للتقييم."
     }
   };
@@ -92,50 +115,59 @@
     return { ar: ar.trim(), en: en.trim() };
   }
 
-  function blank() { return { ease: 2.5, interval: 0, due: 0, reps: 0, lapses: 0 }; }
+  const num = (value, fallback, low, high) => {
+    const n = Number(value);
+    return Number.isFinite(n) ? Math.min(high, Math.max(low, n)) : fallback;
+  };
 
-  /* SM-2-lite. `interval` is in days; `due` is an epoch timestamp. */
+  function blank() { return { correct: false, streak: 0, wrong: 0, seen: 0, due: 0 }; }
+
+  /* Same ladder as the question queue: streak 1..5 -> 1,3,7,14,30 days.
+     "hard" counts as correct but never advances past the first interval;
+     "again" is a miss and returns in ten minutes. */
   function grade(record, result, now) {
     const r = Object.assign(blank(), record || {});
+    r.seen += 1;
     if (result === "again") {
-      r.reps = 0;
-      r.interval = 0;
-      r.lapses += 1;
-      r.ease = Math.max(1.3, r.ease - 0.2);
-      r.due = now;
-    } else if (result === "hard") {
-      r.reps += 1;
-      r.interval = Math.max(1, Math.min(MAX_INTERVAL, Math.round((r.interval || 0) * 1.2)));
-      r.ease = Math.max(1.3, r.ease - 0.15);
-      r.due = now + r.interval * DAY;
-    } else {
-      r.reps += 1;
-      r.interval = r.reps === 1 ? 1 : r.reps === 2 ? 3 : Math.max(1, Math.min(MAX_INTERVAL, Math.round((r.interval || 1) * r.ease)));
-      r.due = now + r.interval * DAY;
+      r.correct = false;
+      r.streak = 0;
+      r.wrong += 1;
+      r.due = now + WRONG_MS;
+      return r;
     }
+    r.correct = true;
+    r.streak = result === "hard" ? 1 : Math.min(SCHEDULE.length, (r.streak || 0) + 1);
+    r.due = now + Math.min(MAX_DAYS, SCHEDULE[Math.max(0, r.streak - 1)]) * DAY;
     return r;
   }
 
-  /* Overdue reviews first (most overdue first), then unseen terms in order. */
+  const dueOf = record => (record && Number.isFinite(Number(record.due)) ? Number(record.due) : 0);
+
+  /* Overdue reviews first (most overdue first), then unseen terms in glossary
+     order. Terms still scheduled for later are deliberately not shown, so the
+     card can honestly say nothing is due. */
   function pick(terms, state, now) {
     let best = null;
     let bestScore = -Infinity;
     terms.forEach((term, index) => {
-      const record = state[term.id];
+      const record = state[PREFIX + term.id];
       let score;
       if (!record) score = 1e11 - index;
-      else if (record.due <= now) score = 1e12 + (now - record.due);
+      else if (dueOf(record) <= now) score = 1e12 + (now - dueOf(record));
       else return;
       if (score > bestScore) { bestScore = score; best = term; }
     });
     return best;
   }
 
+  function glossary() {
+    return (typeof Academy !== "undefined" && Academy.content && Academy.content.glossary) || [];
+  }
+
   function collect() {
-    const list = (typeof Academy !== "undefined" && Academy.content && Academy.content.glossary) || [];
     const out = [];
     const seen = new Set();
-    for (const item of list) {
+    for (const item of glossary()) {
       if (!item || !item.id || seen.has(item.id)) continue;
       const p = pair(item);
       if (!p.ar || !p.en || p.ar === p.en) continue; // need both sides to drill
@@ -145,25 +177,78 @@
     return out;
   }
 
+  /* Glossary entries that cannot be drilled because one side is missing —
+     the reason the drill covers fewer terms than the glossary shows. */
+  function excludedCount(terms) {
+    const drillable = new Set(terms.map(term => term.id));
+    const ids = new Set();
+    for (const item of glossary()) {
+      if (item && item.id && !drillable.has(item.id)) ids.add(item.id);
+    }
+    return ids.size;
+  }
+
+  /* Reads only `term:` records that still match a drillable term. Question
+     records and any other stored key are left untouched. */
   function sanitize(raw, terms) {
     const ids = new Set(terms.map(term => term.id));
     const out = {};
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
-    const num = (value, fallback, low, high) => {
-      const n = Number(value);
-      return Number.isFinite(n) ? Math.min(high, Math.max(low, n)) : fallback;
-    };
-    for (const [id, record] of Object.entries(raw)) {
-      if (!ids.has(id) || !record || typeof record !== "object") continue;
-      out[id] = {
-        ease: num(record.ease, 2.5, 1.3, 3),
-        interval: num(record.interval, 0, 0, MAX_INTERVAL),
-        due: num(record.due, 0, 0, Number.MAX_SAFE_INTEGER),
-        reps: num(record.reps, 0, 0, 10000),
-        lapses: num(record.lapses, 0, 0, 10000)
+    for (const [key, record] of Object.entries(raw)) {
+      if (!key.startsWith(PREFIX) || !record || typeof record !== "object") continue;
+      const id = key.slice(PREFIX.length);
+      if (!ids.has(id)) continue;
+      out[key] = {
+        correct: Boolean(record.correct),
+        streak: num(record.streak, 0, 0, SCHEDULE.length),
+        wrong: num(record.wrong, 0, 0, MAX_COUNT),
+        seen: num(record.seen, 0, 0, MAX_COUNT),
+        due: num(record.due, 0, 0, Number.MAX_SAFE_INTEGER)
       };
     }
     return out;
+  }
+
+  /* One-time migration of the prototype's own schedule into the shared map.
+     The legacy record keeps its due date so nothing already learned is lost;
+     existing shared records always win. */
+  function migrate(raw, legacy, terms) {
+    const next = Object.assign({}, raw && typeof raw === "object" ? raw : {});
+    const ids = new Set(terms.map(term => term.id));
+    let moved = 0;
+    if (legacy && typeof legacy === "object" && !Array.isArray(legacy)) {
+      for (const [id, old] of Object.entries(legacy)) {
+        if (!ids.has(id) || !old || typeof old !== "object") continue;
+        const key = PREFIX + id;
+        if (next[key]) continue;
+        const reps = num(old.reps, 0, 0, MAX_COUNT);
+        const lapses = num(old.lapses, 0, 0, MAX_COUNT);
+        if (!reps && !lapses && !dueOf(old)) continue;
+        next[key] = {
+          correct: reps > 0,
+          streak: Math.min(SCHEDULE.length, reps),
+          wrong: lapses,
+          seen: reps + lapses,
+          due: num(old.due, 0, 0, Number.MAX_SAFE_INTEGER)
+        };
+        moved += 1;
+      }
+    }
+    return { practice: next, moved };
+  }
+
+  /* Shared with /progress/ and the regression test. */
+  function summary(raw, terms, now) {
+    const state = sanitize(raw, terms);
+    let due = 0, fresh = 0, later = 0, learned = 0;
+    for (const term of terms) {
+      const record = state[PREFIX + term.id];
+      if (!record) { fresh += 1; continue; }
+      if (dueOf(record) <= now) due += 1;
+      else later += 1;
+      if (record.streak >= 3) learned += 1;
+    }
+    return { due, fresh, later, learned, total: terms.length, excluded: excludedCount(terms) };
   }
 
   const CSS = [
@@ -196,7 +281,8 @@
     ".td-again{border-color:var(--danger,#a33);color:var(--danger,#a33)}",
     ".td-hard{border-color:var(--gold-strong,#8a6d1f);color:var(--gold-strong,#8a6d1f)}",
     ".td-good{border-color:var(--primary,#103e36);color:var(--primary,#103e36)}",
-    ".td-hint{margin:0;font-size:.78rem;color:var(--muted,#5d6b66)}"
+    ".td-hint{margin:0;font-size:.78rem;color:var(--muted,#5d6b66)}",
+    ".td-note{margin:0;font-size:.78rem;color:var(--muted,#5d6b66)}"
   ].join("");
 
   function injectStyle() {
@@ -211,15 +297,29 @@
     injectStyle();
     const esc = api.escape;
     const terms = collect();
-    let state = sanitize(api.get(KEY, {}), terms);
     let dir = api.get(DIR_KEY, LANG) === "ar" ? "ar" : "en";
     let revealed = false;
     let current = null;
+
+    /* Migrate the prototype's own schedule once, then drop it so there is a
+       single source of truth. */
+    const legacy = api.get(LEGACY_KEY, null);
+    let state;
+    if (legacy && typeof legacy === "object" && Object.keys(legacy).length) {
+      const merged = migrate(api.get(KEY, {}), legacy, terms);
+      api.set(KEY, merged.practice);
+      api.set(LEGACY_KEY, {});
+      state = sanitize(merged.practice, terms);
+    } else {
+      state = sanitize(api.get(KEY, {}), terms);
+    }
 
     if (!terms.length) {
       root.innerHTML = '<div class="td-card"><p class="td-def">' + esc(S.empty) + "</p></div>";
       return;
     }
+
+    const excluded = excludedCount(terms);
 
     root.innerHTML =
       '<div class="td-wrap">' +
@@ -239,37 +339,31 @@
           '<div id="td-body"></div>' +
         "</div>" +
         '<p class="td-hint">' + esc(S.keyboard) + "</p>" +
+        '<p class="td-note" id="td-note">' + esc(S.shared) +
+          (excluded ? " " + esc((excluded === 1 ? S.excludedOne : S.excludedMany).replace("{n}", String(excluded))) : "") +
+        "</p>" +
       "</div>";
 
     const body = root.querySelector("#td-body");
     const stats = root.querySelector("#td-stats");
 
+    /* Writes only the shared map, merging so question records survive. */
     function save() {
-      api.set(KEY, state);
+      const practice = api.get(KEY, {});
+      const next = Object.assign({}, practice && typeof practice === "object" ? practice : {});
+      for (const [key, record] of Object.entries(state)) next[key] = record;
+      api.set(KEY, next);
       api.set(DIR_KEY, dir);
     }
 
-    function counts() {
-      const now = Date.now();
-      let due = 0;
-      let fresh = 0;
-      let learned = 0;
-      for (const term of terms) {
-        const record = state[term.id];
-        if (!record) { fresh += 1; continue; }
-        if (record.due <= now) due += 1;
-        if ((record.reps || 0) >= 3) learned += 1;
-      }
-      return { due, fresh, learned };
-    }
-
     function paintChrome() {
-      const c = counts();
+      const c = summary(api.get(KEY, {}), terms, Date.now());
       stats.innerHTML =
         '<span class="td-stat">' + esc(S.due) + " <b>" + c.due + "</b></span>" +
         '<span class="td-stat">' + esc(S.fresh) + " <b>" + c.fresh + "</b></span>" +
+        '<span class="td-stat">' + esc(S.later) + " <b>" + c.later + "</b></span>" +
         '<span class="td-stat">' + esc(S.learned) + " <b>" + c.learned + "</b></span>" +
-        '<span class="td-stat">' + esc(S.total) + " <b>" + terms.length + "</b></span>";
+        '<span class="td-stat">' + esc(S.total) + " <b>" + c.total + "</b></span>";
       root.querySelectorAll("[data-act^='dir-']").forEach(button => {
         button.setAttribute("aria-pressed", String(button.dataset.act === "dir-" + dir));
       });
@@ -324,7 +418,8 @@
 
     function apply(result) {
       if (!current) return;
-      state[current.id] = grade(state[current.id], result, Date.now());
+      const key = PREFIX + current.id;
+      state[key] = grade(state[key], result, Date.now());
       save();
       next();
     }
@@ -337,20 +432,32 @@
       if (act === "reset") {
         if (!window.confirm(S.resetConfirm)) return;
         state = {};
-        save();
-        next();
+        /* Clear only this drill's records; question progress stays. */
+        const practice = api.get(KEY, {});
+        const next = Object.assign({}, practice && typeof practice === "object" ? practice : {});
+        for (const key of Object.keys(next)) if (key.startsWith(PREFIX)) delete next[key];
+        api.set(KEY, next);
+        api.set(DIR_KEY, dir);
+        next2();
         return;
       }
       if (act === "dir-ar" || act === "dir-en") {
         dir = act === "dir-ar" ? "ar" : "en";
-        save();
-        next();
+        api.set(DIR_KEY, dir);
+        next2();
         return;
       }
       if (act === "g-again") apply("again");
       else if (act === "g-hard") apply("hard");
       else if (act === "g-good") apply("good");
     });
+
+    /* Re-pick without writing the schedule (used by reset and language switch). */
+    function next2() {
+      current = pick(terms, state, Date.now());
+      revealed = false;
+      paintCard();
+    }
 
     root.addEventListener("keydown", event => {
       if (event.target.closest("input,select,textarea")) return;
@@ -375,7 +482,11 @@
       description: S.description,
       render
     });
-    /* Exposed for the regression test only; the UI never calls these. */
-    Academy.termDrill = { pair, grade, pick, collect, sanitize };
+    /* Exposed for /progress/ and the regression test; the drill UI uses these
+       same functions, so a test that passes here describes real behaviour. */
+    Academy.termDrill = {
+      pair, grade, pick, collect, sanitize, migrate, summary,
+      key: KEY, prefix: PREFIX, legacyKey: LEGACY_KEY, schedule: SCHEDULE, wrongMs: WRONG_MS
+    };
   }
 })();
