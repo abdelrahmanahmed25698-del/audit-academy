@@ -26,7 +26,7 @@
  */
 
 const path = require('path');
-const { ROOT, section, test, eq, ok } = require('./lib/harness');
+const { ROOT, section, test, testAsync, eq, ok } = require('./lib/harness');
 
 const live = require(path.join(ROOT, 'tools', 'audit-live.js'));
 
@@ -156,7 +156,7 @@ module.exports = async function run() {
     EN + '/', EN + '/learn/', EN + '/learn/quiz/', EN + '/reference/m1/'
   ]);
 
-  test('both sitemaps are fetched and merged', async () => {
+  await testAsync('both sitemaps are fetched and merged', async () => {
     const fetchImpl = fakeFetch({
       [AR + '/sitemap.xml']: { body: arSitemap },
       [EN + '/sitemap.xml']: { body: enSitemap }
@@ -172,7 +172,7 @@ module.exports = async function run() {
     eq(found.errors.length, 0, 'no errors');
   });
 
-  test('a route published in both languages appears once', async () => {
+  await testAsync('a route published in both languages appears once', async () => {
     const fetchImpl = fakeFetch({
       [AR + '/sitemap.xml']: { body: arSitemap },
       [EN + '/sitemap.xml']: { body: enSitemap }
@@ -181,7 +181,7 @@ module.exports = async function run() {
     eq(found.routes.filter(r => r === '/learn/').length, 1, 'merged, not duplicated');
   });
 
-  test('the curated fourteen stay first, sitemap-only routes follow', async () => {
+  await testAsync('the curated fourteen stay first, sitemap-only routes follow', async () => {
     const fetchImpl = fakeFetch({
       [AR + '/sitemap.xml']: { body: arSitemap },
       [EN + '/sitemap.xml']: { body: enSitemap }
@@ -194,7 +194,7 @@ module.exports = async function run() {
     ok(found.routes.length > live.ROUTES.length, 'the crawl grew');
   });
 
-  test('an HTTP failure is reported, and the other origin still contributes', async () => {
+  await testAsync('an HTTP failure is reported, and the other origin still contributes', async () => {
     const fetchImpl = fakeFetch({
       [AR + '/sitemap.xml']: { status: 503, body: '' },
       [EN + '/sitemap.xml']: { body: enSitemap }
@@ -206,7 +206,7 @@ module.exports = async function run() {
     ok(found.routes.includes('/reference/m1/'), 'the healthy origin still contributes');
   });
 
-  test('a sitemap with no locs is an error, not a clean empty site', async () => {
+  await testAsync('a sitemap with no locs is an error, not a clean empty site', async () => {
     const fetchImpl = fakeFetch({
       [AR + '/sitemap.xml']: { body: '<urlset></urlset>' },
       [EN + '/sitemap.xml']: { body: '<urlset></urlset>' }
@@ -217,7 +217,7 @@ module.exports = async function run() {
     eq(found.routes.length, live.ROUTES.length, 'falls back to the curated list, never empty');
   });
 
-  test('a thrown fetch (DNS, TLS, timeout) is reported, not swallowed', async () => {
+  await testAsync('a thrown fetch (DNS, TLS, timeout) is reported, not swallowed', async () => {
     const fetchImpl = fakeFetch({
       [AR + '/sitemap.xml']: { error: 'getaddrinfo ENOTFOUND' },
       [EN + '/sitemap.xml']: { body: enSitemap }
@@ -228,7 +228,7 @@ module.exports = async function run() {
     ok(found.routes.length > live.ROUTES.length, 'still a usable crawl');
   });
 
-  test('the discovery is never vacuous', async () => {
+  await testAsync('the discovery is never vacuous', async () => {
     const fetchImpl = fakeFetch({});
     const found = await live.discoverRoutes({ ar: AR, en: EN }, { fetch: fetchImpl });
     eq(found.routes.length, live.ROUTES.length, 'every curated route survives total failure');
@@ -239,7 +239,7 @@ module.exports = async function run() {
 
   section('contract with the rest of the gate');
 
-  test('every discovered route is already in the shape checks.normalisePath produces', async () => {
+  await testAsync('every discovered route is already in the shape checks.normalisePath produces', async () => {
     const checks = require(path.join(ROOT, 'tools', 'live', 'checks.js'));
     const fetchImpl = fakeFetch({
       [AR + '/sitemap.xml']: { body: arSitemap },
