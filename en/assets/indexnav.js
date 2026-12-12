@@ -93,6 +93,7 @@
     ]],
     ['Quick Reference', [
       ['glossary', 'Glossary'],
+      ['termdrill', 'Term drill'],
       ['sources', 'Sources and How to Use']
     ]]
   ];
