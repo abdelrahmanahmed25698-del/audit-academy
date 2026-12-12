@@ -198,4 +198,4 @@ mark{background:#f5d783;color:#25251b;border-radius:2px}
 /* Top-nav links measured 23.6px tall at phone widths — just under the 24px
    minimum touch target, and too tightly spaced for the WCAG 2.5.8 spacing
    exception. Give them the minimum without changing their rhythm. */
-@media(max-width:700px){.mast-nav a{min-height:24px;display:inline-flex;align-items:center}}
+@media(max-width:700px){.mast-nav a,footer nav a{min-height:24px;display:inline-flex;align-items:center}}
