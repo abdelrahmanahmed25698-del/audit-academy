@@ -230,6 +230,16 @@ const PAGE_COLLECTOR = function collectInPage() {
       } else {
         continue;
       }
+      /* "IAS 39" and "2026–2029" are not counts. Reject a number that is really a
+       * standard code or the tail of a year range, and values that cannot
+       * plausibly be an inventory count — a wrong claim is worse than no claim. */
+      const numTail = before.match(/(\d[\d,]{0,5})\s*$/);
+      const prefix = numTail ? before.slice(0, before.length - numTail[0].length) : before;
+      if (/(?:IAS|IFRS|ISA|ISRS|ISQM|ISAE|IFRIC|SIC|IFR)\s*$/i.test(prefix)) continue;
+      const around = text.slice(Math.max(0, m.index - 20), m.index + m[0].length + 12);
+      if (/\d{4}\s*[–—-]\s*\d{4}/.test(around)) continue;
+      if (!Number.isFinite(value) || value <= 0 || value > 5000) continue;
+
       const raw = clean(text.slice(start, m.index + m[0].length));
       if (seen.has(raw)) continue;
       seen.add(raw);
