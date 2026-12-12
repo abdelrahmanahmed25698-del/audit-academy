@@ -160,6 +160,14 @@
     ];
     const storedMode = api.get("mode","quick"); let mode = ["quick","deep","practice"].includes(storedMode) ? storedMode : "quick", chosen = api.get("lesson","acceptance");
     let role = roleBy(api.get("role","senior"));
+    /* A shared link carries #lesson-<id>. Honour it over the stored lesson, and
+       switch to the role whose path owns that lesson so the reader, the picker
+       and the position line all describe the same lesson. */
+    const hashLessonId = (location.hash.match(/^#lesson-([a-z0-9-]+)$/) || [])[1];
+    if (hashLessonId) {
+      const owner = roles.find(item => (item[3] || []).includes(hashLessonId));
+      if (owner) { role = owner; api.set("role", owner[0]); chosen = hashLessonId; }
+    }
     let quiz, previous, quizTopic = "", difficulty = "all";
     let revealed = false;
     const bank = api.questionBank();
