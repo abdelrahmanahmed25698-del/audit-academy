@@ -214,6 +214,9 @@ async function run() {
         emptyCross.length + ' empty: ' + emptyCross.slice(0, 5).join(', '));
 
       section('search: ' + locale + ' — standard codes');
+      /* The pill label is localised: Arabic renders "Standards" as المعايير, so a
+       * locale-blind /standard/i would fail correct Arabic ranking. */
+      const standardPill = locale === 'ar' ? /المعايير/ : /standard/i;
       const forms = ['ISA 540', 'isa540', 'ISA-540', 'isa 540'];
       const counts = [];
       for (const form of forms) {
@@ -225,12 +228,12 @@ async function run() {
       check(locale + ': every spelling of ISA 540 returns the same count',
         counts.every(entry => entry.count === base),
         counts.map(entry => entry.form + '=' + entry.count).join(' '));
-      check(locale + ': ISA 540 ranks a standard first', /standard/i.test(counts[0].pill),
+      check(locale + ': ISA 540 ranks a standard first', standardPill.test(counts[0].pill),
         'first pill: ' + counts[0].pill);
 
       for (const [code, label] of [['IFRS 15', 'IFRS 15'], ['IAS 2', 'IAS 2'], ['ISA 315', 'ISA 315']]) {
         const result = await query(page, code);
-        check(locale + ': ' + label + ' ranks a standard first', result.count > 0 && /standard/i.test(result.firstPill),
+        check(locale + ': ' + label + ' ranks a standard first', result.count > 0 && standardPill.test(result.firstPill),
           'count ' + result.count + ', pill "' + result.firstPill + '"');
       }
 
@@ -242,7 +245,7 @@ async function run() {
       ];
       for (const [form, label] of arabicForms) {
         const result = await query(page, form);
-        check(locale + ': "' + form + '" (' + label + ') returns standards', result.count > 0 && /standard/i.test(result.firstPill),
+        check(locale + ': "' + form + '" (' + label + ') returns standards', result.count > 0 && standardPill.test(result.firstPill),
           'count ' + result.count + ', pill "' + result.firstPill + '"');
       }
       const indic = await query(page, '٥٤٠');
