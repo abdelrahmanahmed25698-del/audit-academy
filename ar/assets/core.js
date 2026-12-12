@@ -474,11 +474,11 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
     pendingNotice = "القسم «" + id + "» غير موجود — تحقق من الرابط.";
     return [current || "home", ""];
   }
+  const moduleForRoute = id => (id && id.startsWith("lesson-") ? "learn" : id);
   function routeId() {
     const raw = location.hash.slice(1).split("/")[0] || "";
-    try { return decodeURIComponent(raw); } catch { return raw; }
+    try { return moduleForRoute(decodeURIComponent(raw)); } catch { return moduleForRoute(raw); }
   }
-  const moduleForRoute = id => (id && id.startsWith("lesson-") ? "learn" : id);
   // A route whose module has not arrived yet is loaded first, then rendered, so
   // a deep link to a deferred section behaves exactly like a direct page load.
   function renderRoute() {
