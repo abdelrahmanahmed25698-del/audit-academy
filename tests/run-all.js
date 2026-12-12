@@ -19,7 +19,8 @@ const suites = [
   ['core interactions (browser, both locales)', './suite-core-interactions'],
   ['link integrity (browser, both locales)', './suite-links'],
   ['accessibility (unlabelled controls, both locales)', './suite-a11y'],
-  ['practice grading (browser, both locales)', './suite-progress-practice']
+  ['practice grading (browser, both locales)', './suite-progress-practice'],
+  ['lazy modules (route weight, browser, both locales)', './suite-lazy-js']
 ];
 
 (async () => {
