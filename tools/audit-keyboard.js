@@ -45,10 +45,10 @@ const MIME = {
 function serve(base) {
   return new Promise(resolve => {
     const server = http.createServer((req, res) => {
-      let p = decodeURIComponent(req.url.split('?')[0]);
-      if (p.endsWith('/')) p += 'index.html';
-      const file = path.join(base, p);
-      if (!file.startsWith(base) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+      const clean = decodeURIComponent(req.url.split('?')[0]).replace(/\/+$/, '');
+      const candidates = clean ? [clean, clean + '.html', clean + '/index.html'] : ['/index.html'];
+      const file = candidates.map(c => path.join(base, c)).find(c => c.startsWith(base) && fs.existsSync(c) && fs.statSync(c).isFile());
+      if (!file) {
         res.writeHead(404, { 'content-type': 'text/plain' }).end('not found');
         return;
       }
