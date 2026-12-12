@@ -208,9 +208,15 @@ async function runLocale(browser, locale, label) {
     });
 
     const cache = new Map();
+    // Modules are lazy-loaded, so a route can exist in the manifest without a
+    // nav entry at harvest time. renderRoute() ensures such a route on demand,
+    // which is exactly what a learner's click does — so harvest it when a
+    // generated link needs it rather than calling the link dead.
+    const manifestIds = await page.evaluate(() => Object.keys((window.Academy || Academy).manifest));
     const resolves = async (route, anchor) => {
       const key = route + '/' + (anchor || '');
       if (cache.has(key)) return cache.get(key);
+      if (!anchors.has(route) && manifestIds.includes(route)) anchors.set(route, new Set(await anchorsFor(page, route)));
       let reachable = false;
       if (anchors.has(route)) {
         if (!anchor || anchors.get(route).has(anchor)) reachable = true;
