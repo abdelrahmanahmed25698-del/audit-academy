@@ -566,8 +566,12 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
     }
     if (isObject(progress.practice)) {
       next.practice = {};
-      for (const {id} of questionBank()) {
-        const item = progress.practice[id];
+      const known = new Set(questionBank().map(item => item.id));
+      for (const [id, item] of Object.entries(progress.practice)) {
+        /* The term drill keeps its schedule in this same map under a "term:"
+           prefix, so those records must survive a restore as well — otherwise
+           moving progress silently empties the learner's glossary schedule. */
+        if (!known.has(id) && !/^term:[A-Za-z0-9._:-]{1,80}$/.test(id)) continue;
         if (!isObject(item) || typeof item.correct !== "boolean" ||
             ![item.streak,item.wrong,item.seen].every(value => Number.isInteger(value) && finite(value,0,1_000_000)) || !finite(item.due,0,8.64e15)) continue;
         next.practice[id] = {correct:item.correct, streak:item.streak, wrong:item.wrong, seen:item.seen, due:item.due};
