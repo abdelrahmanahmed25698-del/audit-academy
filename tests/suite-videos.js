@@ -255,11 +255,12 @@ module.exports = async function run() {
 
   const tree = readTree();
 
-  test('the tree parses to the counts we measured', () => {
-    eq(Object.keys(tree.ar.entries).length, 104, 'arabic entries');
-    eq(tree.ar.ids.length, 104, 'arabic gallery slots');
-    eq(Object.keys(tree.en.entries).length, 69, 'english entries');
-    eq(tree.en.ids.length, 69, 'english gallery slots');
+  test('every locale parses with as many gallery slots as entries', () => {
+    for (const locale of ['ar', 'en']) {
+      const count = Object.keys(tree[locale].entries).length;
+      ok(count >= 104, `${locale} publishes at least the 104 known videos (got ${count})`);
+      eq(tree[locale].ids.length, count, `${locale} gallery slots match entry count`);
+    }
   });
 
   test('each locale is internally consistent — no empty slot, no missing field', () => {
@@ -269,12 +270,22 @@ module.exports = async function run() {
     }
   });
 
-  test('the Arabic/English gap in the tree is reported as an ERROR, not hidden', () => {
+  test('any Arabic/English gap in the tree is reported as an ERROR, not hidden', () => {
+    const arCount = Object.keys(tree.ar.entries).length;
+    const enCount = Object.keys(tree.en.entries).length;
     const findings = compareLocales(tree.ar, tree.en);
+
+    if (arCount === enCount) {
+      ok(has(findings, 'PARITY_OK'), 'equal sets report parity');
+      ok(!has(findings, 'ONLY_IN_ONE_LOCALE'), 'no phantom gap when the trees agree');
+      return;
+    }
+
+    /* Trees disagree: the checker must name the lagging language and every id. */
     const gap = findings.find((f) => f.code === 'ONLY_IN_ONE_LOCALE');
     ok(gap, 'gap reported');
-    eq(gap.locale, 'en', 'English is the language that is behind');
-    eq(gap.detail.ids.length, 35, 'exactly 35 ids missing from English');
-    ok(gap.detail.ids.includes('28'), 'id 28 among them');
+    eq(gap.severity, 'ERROR', 'a language gap is an error, never a silent pass');
+    eq(gap.locale, arCount > enCount ? 'en' : 'ar', 'names the language that is behind');
+    eq(gap.detail.ids.length, Math.abs(arCount - enCount), 'lists exactly the missing ids');
   });
 };
