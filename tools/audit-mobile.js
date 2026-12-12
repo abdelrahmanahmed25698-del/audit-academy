@@ -310,10 +310,12 @@ const MEASURE = (opts) => {
   out.fields = fields.length;
   out.tinyFields = tinyFields.slice(0, 8);
   out.tinyFieldCount = tinyFields.length;
+  /* Only text inputs need inputmode: a type=number field and a <select> already
+     raise the right keypad, so counting them here produced false findings. */
   out.numericNoInputMode = fields.filter(el => {
     const type = (el.type || '').toLowerCase();
-    if (!['number', 'range'].includes(type) && !/amount|materiality|risk|percent|rate|value|sample|size/i.test(el.name || el.id || '')) return false;
-    return !el.getAttribute('inputmode') && type !== 'number';
+    if (type !== 'text' && type !== 'search') return false;
+    return !el.getAttribute('inputmode') && /amount|materiality|risk|percent|rate|value|sample|size/i.test(el.name || el.id || '');
   }).length;
 
   /* --- 5. field geometry --------------------------------------------------- */
