@@ -103,8 +103,8 @@ async function runLocale(browser, locale) {
     /* 1. orientation */
     ok(first.hasProgress, `[${locale}] reader shows a progress element`);
     ok(!!first.position, `[${locale}] reader states the position in the path`);
-    eq(/^(\d+)/.test(first.position || '') ? Number((first.position.match(/^(\D*?)(\d+)/) || [])[2]) : null, 1,
-      `[${locale}] first lesson reports position 1`);
+    const posOf = text => { const found = (text || '').match(/(\d+)/); return found ? Number(found[1]) : null; };
+    eq(posOf(first.position), 1, `[${locale}] first lesson reports position 1`);
     eq(first.progressMax, 90, `[${locale}] progress max is the full lesson count`);
     eq(first.progressValue, 0, `[${locale}] nothing completed before marking`);
 
@@ -128,7 +128,7 @@ async function runLocale(browser, locale) {
     eq(second.hash, '#lesson-' + second.lessonId, `[${locale}] advancing writes the lesson hash`);
     ok(second.docTitle.startsWith(second.title || '\u0000'), `[${locale}] document title names the lesson (${second.docTitle})`);
     ok(!!second.prev, `[${locale}] second lesson offers previous`);
-    ok(second.position && /2/.test(second.position.split(/[·—]/)[0]), `[${locale}] position advances to 2 (${second.position})`);
+    ok(posOf(second.position) === 2, `[${locale}] position advances to 2 (${second.position})`);
 
     await page.click('#prev-lesson');
     await page.waitForTimeout(250);
