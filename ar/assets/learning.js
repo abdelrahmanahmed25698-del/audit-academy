@@ -304,8 +304,13 @@
       return (role[3].includes(question.topic) ? 4 : 0) + (question.difficulty === role[4] ? 3 : 0) +
         (item.seen && !item.correct ? 5 : 0) + Math.min(4,item.wrong) + (String(question.id).startsWith("q-") ? 8 : 0) - (question.legacyAnchor ? 6 : 0);
     };
+    const dueAt = question => activity(api,question).due;
     return [...bank].map((question, index) => ({question, index, group:groupOf.get(question.id) ?? 1, rank:score(question), random:Math.random()}))
-      .sort((a,b) => a.group - b.group || b.rank - a.rank || a.random - b.random).map(row => row.question);
+      .sort((a,b) => {
+        if (a.group !== b.group) return a.group - b.group;
+        if (a.group !== 1) { const byDue = dueAt(a.question) - dueAt(b.question); if (byDue) return byDue; }
+        return b.rank - a.rank || a.random - b.random;
+      }).map(row => row.question);
   }
   function saveAnswer(api, question, correct) {
     const old = activity(api,question), correctRun = correct ? old.streak + 1 : 0;
@@ -463,7 +468,7 @@
       const recommended = reviewOrder(api,queue.ordered,role).slice(0,4);
       // يُجاب على سؤال هذه الصفحة هنا بالمُقيّم نفسه الذي يستخدمه مسار التعلم،
       // فتكون الإجابة المسجلة هنا مطابقة لإجابة مسار التعلم وتُحتسب في كل رقم أدناه.
-      const active = (practised && bank.find(item => item.id === practised.id)) || recommended[0] || null;
+      const active = (practised && bank.find(item => item.id === practised.id)) || queue.ordered[0] || recommended[0] || null;
       const rest = recommended.filter(item => !active || item.id !== active.id);
       const bookmarks = lessons.filter(item => api.get("bookmarks",[]).includes(item.id));
       root.innerHTML = '<div class="metrics"><div class="metric"><strong dir="ltr">' + tried.length + ' / ' + bank.length + '</strong> أسئلة مجرّبة</div><div class="metric"><strong>' + right.length +
