@@ -267,11 +267,17 @@ textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
 }
 .hero .action-ghost:hover,.hero .hero-secondary:hover{color:#fff;background:rgba(232,183,75,.16)}
 
-/* Non-text contrast: a border that is the only control boundary needs 3:1. */
+/* Non-text contrast: a border that is the only control boundary needs 3:1.
+   --line (#d7e3db, 1.22:1) stays decorative; boundaries use --line-strong
+   (3.2:1 light / 5.7:1 dark). Selectors mirror the source rules exactly, so this
+   later block wins on equal specificity instead of losing to them. */
 .calc-field :is(input,select,textarea),
 .form-grid :is(input,select,textarea),
+.rd-form :is(select,textarea,input),
 .search input,.search select,
-input[type=search],input[type=text],input[type=number],input[type=email],select,textarea{
+input:not([type=checkbox]):not([type=radio]):not([type=range]),
+select,textarea,
+.search-opener,.icon-button,.button,button:not([class]){
   border-color:var(--line-strong);
 }
 .std-badge{border-color:var(--line-strong)}
