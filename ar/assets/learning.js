@@ -477,6 +477,8 @@
       el.innerHTML=[["roadmap",allSteps,allTotal,"خطوات أتممتها في كل الخطط · الحالية: "+(planNames[roadmap.active]||planNames.revenue)],["revenuedesk",cases,8,"حالات إيرادات راجعتَ قرارها واستنتاجها"],["learn",doneCount,lessons.length,"دروس أتممتها"]].map(([id,n,total,label])=>'<a class="study-stat" href="#'+id+'"><strong dir="ltr">'+n+' / '+total+'</strong><span>'+label+'</span></a>').join("");
     }
     let practised = null;
+    let codeValue = "";
+    let codeNotice = "";
     function draw() {
       const role = roleBy(api.get("role","senior"));
       const bank = api.questionBank();
@@ -520,6 +522,12 @@
         '<section class="panel"><h2>نسخة محلية من التقدم</h2><p>هذا الملف غير مشفّر ويحتوي على ملاحظاتك واستنتاجات المراجعة — عامله كأنه ورقة عمل واحفظه في مكان آمن. احتفظ بملف للتقدم والملاحظات وإعدادات المعامل. يمكنك استرجاعه عند فتح الأكاديمية مجددًا أو نقلها لجهاز آخر. الاسترجاع يستبدل التقدم الحالي.</p><div class="actions">' +
         '<button type="button" class="button" id="export-progress">احفظ ملف التقدم</button><button type="button" class="button" id="import-progress">استرجع ملف التقدم</button>' +
         '<input type="file" id="progress-file" accept=".json,application/json" aria-label="اختيار ملف تقدم" hidden></div><p id="backup-status" class="muted" role="status"></p><p class="muted">يُحفظ التقدم منفصلًا في النسختين العربية والإنجليزية. لنقله، احفظ ملف التقدم من هذه الصفحة ثم استعده من صفحة التقدم في النسخة الأخرى.</p></section>' +
+        '<section class="panel" id="code-panel"><h2>نقل التقدم بكود</h2><p>كود نصي قصير تنسخه أو ترسله لنفسك بدلًا من ملف. يحتوي على الدروس المكتملة والمحفوظات وجدول المراجعة وسجل الاختبارات وإعداداتك، <strong>ولا يحتوي ملاحظاتك الشخصية</strong>. الكود غير مشفّر، فمن يقرأه يقرأ هذا التقدم؛ لا ترسله لمن لا تثق به. ولنقل الملاحظات استخدم ملف التقدم.</p>' +
+        '<div class="actions"><button type="button" class="button" id="make-code">أنشئ كود التقدم</button><button type="button" class="button" id="copy-code"' + (codeValue ? '' : ' disabled') + '>انسخ الكود</button><span id="code-size" class="muted">' + (codeValue ? 'طول الكود ' + codeValue.length + ' حرفًا.' : '') + '</span></div>' +
+        '<label for="code-out">كود التقدم الخاص بك</label><textarea id="code-out" rows="4" readonly spellcheck="false" dir="ltr" placeholder="يظهر الكود هنا بعد الضغط على «أنشئ كود التقدم».">' + api.escape(codeValue) + '</textarea>' +
+        '<label for="code-in">الصق كودًا هنا لاستعادته</label><textarea id="code-in" rows="4" spellcheck="false" dir="ltr" placeholder="ACA1-…"></textarea>' +
+        '<div class="actions"><button type="button" class="button primary" id="apply-code">استرجع هذا الكود</button><span id="code-status" class="muted" role="status">' + api.escape(codeNotice) + '</span></div>' +
+        '<p class="muted">الاسترجاع <strong>يدمج ولا يستبدل</strong>: يضيف ما هو ناقص على هذا الجهاز ويُبقي ما حفظته هنا. والكود المبتور أو المعدّل يُرفض بالكامل ولا يغيّر شيئًا.</p></section>' +
         '<p class="notice">يعتمد التقدم على آخر إجابة لكل سؤال. تُعاد جدولة الخطأ بعد 10 دقائق، وتُباعد الإجابات الصحيحة المتتالية إلى 1 و3 و7 و14 و30 يومًا. يُحفظ تقدمك تلقائيًا في هذا المتصفح على هذا الجهاز.</p>';
       root.insertAdjacentHTML("afterbegin",'<section><h2>تدريبك العملي</h2><div data-studio-progress></div></section>');
       root.insertAdjacentHTML("beforeend",'<section class="panel" data-progress-report></section>');
@@ -561,6 +569,47 @@
         } catch (error) {
           root.querySelector("#backup-status").textContent = error.message;
         }
+      });
+      const makeCode = root.querySelector("#make-code");
+      if (makeCode) makeCode.addEventListener("click", () => {
+        try {
+          codeValue = api.packCode();
+          codeNotice = "أُنشئ الكود من التقدم المحفوظ الآن.";
+        } catch (error) { codeNotice = error.message; }
+        draw();
+        const out = root.querySelector("#code-out");
+        if (out) { out.focus(); out.select(); }
+      });
+      const copyCode = root.querySelector("#copy-code");
+      if (copyCode) copyCode.addEventListener("click", async () => {
+        const out = root.querySelector("#code-out");
+        try {
+          await navigator.clipboard.writeText(out ? out.value : codeValue);
+          codeNotice = "تم نسخ الكود.";
+        } catch {
+          if (out) { out.focus(); out.select(); }
+          codeNotice = "تعذّر النسخ تلقائيًا — الكود محدَّد، فانسخه يدويًا.";
+        }
+        const status = root.querySelector("#code-status");
+        if (status) status.textContent = codeNotice;
+      });
+      const applyCodeButton = root.querySelector("#apply-code");
+      if (applyCodeButton) applyCodeButton.addEventListener("click", () => {
+        const field = root.querySelector("#code-in");
+        try {
+          const report = api.applyCode(field ? field.value : "");
+          const parts = [];
+          if (report.lessons) parts.push(report.lessons + " درسًا");
+          if (report.bookmarks) parts.push(report.bookmarks + " محفوظة");
+          if (report.practice) parts.push(report.practice + " سؤالًا");
+          if (report.exams) parts.push(report.exams + " اختبارًا");
+          codeNotice = parts.length
+            ? "تم الدمج: أُضيف " + parts.join("، ") + ". وما حفظته على هذا الجهاز بقي كما هو."
+            : "لا جديد في هذا الكود — تقدمك هنا أحدث أو مطابق، ولم يتغيّر شيء.";
+        } catch (error) { codeNotice = error.message; }
+        draw();
+        const status = root.querySelector("#code-status");
+        if (status) status.focus();
       });
     }
     progressDraw = () => { if (root.isConnected) draw(); };
