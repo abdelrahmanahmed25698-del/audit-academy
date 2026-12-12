@@ -636,17 +636,23 @@ function selftest() {
     {id:"a5",topic:"T",prompt:"When is a confirmation sent?",choices:["Before year end","At year end","After year end"],answer:"Negative confirmation",feedback:"Answer text is not an option."},
     {id:"a6",topic:"T",prompt:"What does ISA 320 require?",choices:["Materiality","Scope"],answer:0},
     {id:"a7",topic:"T",prompt:"Which evidence is most reliable?",choices:["External","Internal"],answer:0,feedback:"ok"},
-    {id:"a8",topic:"T",prompt:"Which evidence is strongest?",choices:["External","Internal"],answer:0,feedback:"Fine."}];
+    {id:"a8",topic:"T",prompt:"Which evidence is strongest?",choices:["External","Internal"],answer:0,feedback:"Fine."},
+    {id:"a9",topic:"T",prompt:"Is a negative confirmation sufficient on its own?",choices:["Yes","yes"],answer:0,feedback:"Repeated option text makes the item ambiguous for the learner, so it cannot be scored reliably."},
+    {id:"a10",topic:"T",prompt:"Which procedure addresses the existence of inventory?",choices:["Attendance at the count","Analytical review"],answer:0,feedback:"Attendance at the count observes the inventory that is actually there at the reporting date."},
+    {id:"a11",topic:"T",prompt:"What does an unmodified opinion state?",choices:["Fair presentation","Guaranteed accuracy"],answer:0,feedback:"An unmodified opinion speaks to fair presentation, never to a guarantee of accuracy."},
+    {id:"a12",topic:"T",prompt:"Which sample size follows a lower tolerable misstatement?",choices:["Larger","Smaller"],answer:0,feedback:"A lower tolerable misstatement needs a larger sample to reach the same confidence level."},
+    {id:"a13",topic:"T",prompt:"Which risk does a cut-off test address?",choices:["Completeness","Valuation"],answer:0,feedback:"Cut-off testing checks that transactions are recorded in the correct reporting period."},
+    {id:"a14",topic:"T",prompt:"Who appoints the external auditor of a listed company?",choices:["The general assembly","Management"],answer:0,feedback:"The general assembly appoints the external auditor on the recommendation of the audit committee."}];
   `;
   const { found, runtime } = extractQuestions(fixture, 'fixture.js');
   const bank = {
-    ar: { locale: 'ar', files: [{ file: 'fixture.js', questions: found.length, runtime: runtime.length }], questions: found.map((q) => ({ ...q, locale: 'ar' })), runtime: [], failures: [] },
+    ar: { locale: 'ar', files: [{ file: 'fixture.js', questions: found.length, runtime: runtime.length }], questions: found.filter((q) => q.id !== 'a10').map((q) => ({ ...q, locale: 'ar' })), runtime: [], failures: [] },
     en: { locale: 'en', files: [{ file: 'fixture.js', questions: found.length, runtime: runtime.length }], questions: found.map((q) => ({ ...q, locale: 'en' })), runtime: [], failures: [] },
   };
   const findings = run(bank, { minFeedback: DEFAULT_MIN_FEEDBACK, live: false });
   const has = (family, sev, re) => findings.some((f) => f.family === family && f.severity === sev && re.test(f.title));
   const checks = [
-    ['extracts every question literal', found.length === 8, `found ${found.length}`],
+    ['extracts every question literal', found.length === 14, `found ${found.length}`],
     ['A: flags the identical prompt', has('A', 'major', /Duplicate question/), ''],
     ['A: flags the near duplicate', has('A', 'major', /Near-duplicate/), ''],
     ['B: flags answer-position bias', has('B', 'major', /position bias/), ''],
