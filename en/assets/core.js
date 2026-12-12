@@ -261,12 +261,10 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
     calculators:["calculators.js","20261202-2"], sampling:["sampling.js","20261202-6"], quality:["quality.js","20261202-6"],
     reviewroom:["review.js","20261201-2"], policyregister:["policies.js","20261130-3"], practicehub:["policies.js","20261130-3"],
     revenuedesk:["revenue.js","20261202-3"], companies:["companies.js","20261202-3"], documents:["file-library.js","20261202-2"],
-    isa315:["isa315.js","20261202-2"],
+    estimates:["estimates.js","20261130-3"], assertions:["assertions.js","20261130-1"], isa315:["isa315.js","20261202-2"],
     judgement:["judgement.js","20261202-2"], home:["portal.js","20261202-3"], catalog:["portal.js","20261202-3"],
     roadmap:["portal.js","20261202-3"]
   };
-  // Files that register no module of their own but define data other modules read.
-  const support = [["estimates.js","20261130-3"], ["assertions.js","20261130-1"]];
   const fileLoads = new Map();
   const loadedFiles = new Set();
   let booted = false;
@@ -290,7 +288,7 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
   // Deduplicated by file: several ids share one file and a second evaluation would
   // re-register its modules, so each file is fetched at most once.
   function ensureAll() {
-    const files = new Map(support);
+    const files = new Map();
     Object.keys(manifest).forEach(id => { if (!modules.has(id)) files.set(manifest[id][0], manifest[id][1]); });
     return Promise.all([...files].map(([file, version]) => loadFile(file, version)));
   }
