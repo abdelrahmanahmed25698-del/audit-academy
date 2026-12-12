@@ -240,6 +240,8 @@ function summary() {
 
 module.exports = {
   ROOT,
+  buildSandbox,
+  makeStorage,
   loadModule,
   section,
   test,
