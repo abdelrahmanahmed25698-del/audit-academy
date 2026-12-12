@@ -33,20 +33,20 @@ const METRICS = ['html', 'js', 'css', 'img', 'font', 'total', 'req'];
 
 /* Measured live baseline, compressed KB, max of the ar/en pair per route. */
 const BASELINE = {
-  '/':              { html: 11,    js: 69.2,  css: 39.8, img: 216.4, font: 125.8, total: 429.9, req: 30 },
-  '/learn/':        { html: 22.3,  js: 7,     css: 1,    img: 3.1,   font: 0,     total: 33.4,  req: 9 },
-  '/videos/':       { html: 10.5,  js: 88.2,  css: 34.7, img: 9.3,   font: 125.8, total: 263.1, req: 29 },
+  '/':              { html: 11,    js: 62,    css: 37,   img: 216.4, font: 125.8, total: 419.8, req: 30 },
+  '/learn/':        { html: 22.3,  js: 7,     css: 1,    img: 3.1,   font: 0,     total: 33.5,  req: 9 },
+  '/videos/':       { html: 10.6,  js: 88.3,  css: 34.7, img: 9.3,   font: 125.8, total: 263.1, req: 29 },
   '/standards/':    { html: 52.7,  js: 121.3, css: 37,   img: 9.3,   font: 125.8, total: 328.6, req: 29 },
-  '/library/':      { html: 5.2,   js: 252.9, css: 37,   img: 9.3,   font: 125.8, total: 404.1, req: 30 },
-  '/reference/':    { html: 125,   js: 3.2,   css: 1,    img: 38.1,  font: 122.8, total: 290.1, req: 12 },
-  '/calculators/':  { html: 39,    js: 116.6, css: 37,   img: 9.3,   font: 125.8, total: 314.9, req: 28 },
-  '/itemexam/':     { html: 99.1,  js: 156.9, css: 37,   img: 9.3,   font: 125.8, total: 406.6, req: 28 },
-  '/map/':          { html: 94.5,  js: 430.8, css: 39.3, img: 9.3,   font: 125.8, total: 667.4, req: 31 },
-  '/reviewroom/':   { html: 11.1,  js: 96.8,  css: 38.1, img: 26.5,  font: 125.8, total: 291.1, req: 32 },
-  '/appliedcases/': { html: 2.4,   js: 3.2,   css: 1,    img: 3.1,   font: 0,     total: 9.8,   req: 8 },
-  '/socpaclinic/':  { html: 9,     js: 93.1,  css: 33.6, img: 9.3,   font: 125.8, total: 261.7, req: 26 },
-  '/progress/':     { html: 6.7,   js: 612.5, css: 37,   img: 9.3,   font: 125.8, total: 759,   req: 30 },
-  '/glossary/':     { html: 36.6,  js: 419.5, css: 37,   img: 9.3,   font: 125.8, total: 595.9, req: 28 }
+  '/library/':      { html: 5.2,   js: 252.6, css: 37,   img: 9.3,   font: 125.8, total: 404.2, req: 30 },
+  '/reference/':    { html: 125.1, js: 3.2,   css: 1,    img: 38.1,  font: 122.8, total: 290.2, req: 12 },
+  '/calculators/':  { html: 38.9,  js: 116.4, css: 37,   img: 9.3,   font: 125.8, total: 314.9, req: 28 },
+  '/itemexam/':     { html: 99.1,  js: 156.8, css: 37,   img: 9.3,   font: 125.8, total: 406.6, req: 28 },
+  '/map/':          { html: 94.4,  js: 430.9, css: 39.3, img: 9.3,   font: 125.8, total: 667.4, req: 31 },
+  '/reviewroom/':   { html: 11.1,  js: 96.6,  css: 38.1, img: 26.5,  font: 125.8, total: 291.1, req: 32 },
+  '/appliedcases/': { html: 2.3,   js: 3.2,   css: 1,    img: 3.1,   font: 0,     total: 9.7,   req: 8 },
+  '/socpaclinic/':  { html: 9,     js: 93,    css: 33.6, img: 9.3,   font: 125.8, total: 261.7, req: 26 },
+  '/progress/':     { html: 6.7,   js: 612.6, css: 37,   img: 9.3,   font: 125.8, total: 759.2, req: 30 },
+  '/glossary/':     { html: 36.6,  js: 419.7, css: 37,   img: 9.3,   font: 125.8, total: 596.1, req: 28 }
 };
 
 function runTool(args) {
@@ -160,8 +160,11 @@ function run() {
 
   section('target debt never blocks a passing budget');
   test('a heavy but in-budget route reports debt and no breach', () => {
+    /* Its own generous budget: a route comfortably inside budget but past its
+       aspirational target must report debt only. */
+    const roomy = { html: 100, js: 300, css: 100, img: 100, font: 100, total: 400, req: 100 };
     const heavy = { html: 10, js: 250, css: 20, img: 10, font: 10, total: 300, req: 10 };
-    if (perf.evaluate(heavy, budget).length !== 0) throw new Error('an in-budget route must not breach');
+    if (perf.evaluate(heavy, roomy).length !== 0) throw new Error('an in-budget route must not breach');
     const debt = perf.evaluateTargets(heavy, { js: 200, total: 450 });
     if (debt.length !== 1 || debt[0].metric !== 'js' || debt[0].excess !== 50) {
       throw new Error('debt detail wrong: ' + JSON.stringify(debt));
