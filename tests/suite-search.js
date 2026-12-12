@@ -112,7 +112,7 @@ async function query(page, text) {
     const input = document.getElementById('academy-query');
     input.value = value;
     input.dispatchEvent(new Event('input', { bubbles: true }));
-    await new Promise(resolve => setTimeout(resolve, 240));
+    await new Promise(resolve => setTimeout(resolve, 120));
     const status = (document.getElementById('academy-search-status')?.textContent || '').trim();
     const rows = [...document.querySelectorAll('#academy-results a.search-result')];
     const shown = rows.length;
@@ -136,15 +136,16 @@ async function query(page, text) {
 async function openPalette(page) {
   await page.click('#open-search');
   await page.waitForSelector('#academy-query', { state: 'visible', timeout: 20000 });
-  /* The palette awaits ensureAll() before it can search, so wait for the index
-   * to answer a probe query instead of assuming it is ready on first paint. */
+  /* The palette awaits ensureAll() before it can search, so wait until the index
+   * has answered once. Readiness is "the status line rendered", not "a probe query
+   * returned rows" — the Arabic tree legitimately has no ISA 315 record. */
   await page.waitForFunction(() => {
     const input = document.getElementById('academy-query');
     if (!input) return false;
     input.value = 'isa 315';
     input.dispatchEvent(new Event('input', { bubbles: true }));
-    const status = document.getElementById('academy-search-status')?.textContent || '';
-    return /\d+\s+results?/.test(status);
+    const status = (document.getElementById('academy-search-status')?.textContent || '').trim();
+    return status.length > 0 && !/loading/i.test(status);
   }, null, { timeout: 30000 });
 }
 
