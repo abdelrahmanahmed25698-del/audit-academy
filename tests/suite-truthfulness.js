@@ -83,6 +83,13 @@ function read(relPath) {
   return fs.readFileSync(path.join(ROOT, relPath), 'utf8');
 }
 
+/* Comments in the gallery modules quote the old markup and the old wording, so
+ * structural checks run on code only. Block comments are stripped; string
+ * literals are left intact because that is where the markup really lives. */
+function codeOnly(source) {
+  return source.replace(/\/\*[\s\S]*?\*\//g, '');
+}
+
 /* Total is read from the gallery module itself: that is the single source of truth. */
 function videoTotal(tree) {
   const source = read(path.join(tree.root, 'assets', 'videosgallery.js'));
@@ -96,7 +103,7 @@ module.exports = async function run() {
 
   for (const tree of TREES) {
     const page = read(path.join(tree.root, 'videos', 'index.html'));
-    const gallery = read(path.join(tree.root, 'assets', 'videosgallery.js'));
+    const gallery = codeOnly(read(path.join(tree.root, 'assets', 'videosgallery.js')));
     const total = videoTotal(tree);
 
     test(tree.id + ': /videos/ page has exactly one <h1>', () => {
@@ -212,13 +219,16 @@ module.exports = async function run() {
             page.waitForNavigation({ waitUntil: 'load', timeout: 20000 }),
             page.press('#q', 'Enter')
           ]);
-          ok(/[?&]q=/.test(page.url()), tree.id + ': the 404 search must submit to /?q=…, landed on ' + page.url());
+          eq(new URL(page.url()).pathname, '/', tree.id + ': the 404 search must submit to the site root');
+          /* core.js consumes ?q= and cleans it out of the address bar, so the
+           * user-visible outcome is the open palette holding the query. */
           await page.waitForSelector('#search-dialog[open]', { timeout: 15000 });
           const carried = await page.evaluate(() => {
             const input = document.querySelector('#academy-query');
             return input ? input.value : '';
           });
           ok(carried.trim().length > 0, tree.id + ': the palette must open with the query from the 404 page, got "' + carried + '"');
+          ok(carried.includes('IFRS 15'), tree.id + ': the palette must carry the query typed on the 404 page, got "' + carried + '"');
           await context.close();
         });
       } finally {
