@@ -195,6 +195,27 @@ async function runLocale(browser, locale, label) {
         await testAsync(label + '/' + route.id + ': the page raises no errors', async () => {
           eq(pageErrors.length, 0, 'page errors: ' + pageErrors.slice(0, 3).join(' | '));
         });
+
+        // A name that exists but says nothing is not a fix. Every note field must
+        // name the topic it belongs to, so a learner with several notes open knows
+        // which one they are editing.
+        if (route.id === 'reference') {
+          const vague = await page.evaluate(() => {
+            const out = [];
+            for (const note of document.querySelectorAll('textarea.v3-note')) {
+              const article = note.closest('article.topic');
+              const heading = article && article.querySelector('h3');
+              const title = heading ? heading.textContent.replace(/\s+/g, ' ').trim() : '';
+              const name = (note.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim();
+              if (title && !name.includes(title)) out.push({ title: title.slice(0, 60), name: name.slice(0, 90) });
+            }
+            return out;
+          });
+          await testAsync(label + '/reference: every note field names its own topic', async () => {
+            eq(vague.length, 0, vague.length + ' note field(s) whose label does not name the topic:\n      ' +
+              vague.slice(0, 4).map(item => '"' + item.name + '" for topic "' + item.title + '"').join('\n      '));
+          });
+        }
       } finally {
         await page.close();
       }
