@@ -245,8 +245,18 @@ async function probe(browser, origin, locale, route) {
       await page.keyboard.press('ArrowDown');
       await page.waitForTimeout(200);
       const arrow = await page.evaluate(describeFocus);
-      if (!/^A$|^BUTTON$/.test(arrow.tag)) {
-        add('MAJOR', 'palette-arrow-down', locale, route, 'ArrowDown in the palette did not move focus to a result: ' + JSON.stringify({ tag: arrow.tag, text: arrow.text }), 'Focus the first result on ArrowDown.');
+      const activeDesc = await page.evaluate(() => {
+        const el = document.activeElement;
+        const ad = el && el.getAttribute && el.getAttribute('aria-activedescendant');
+        const overlay = [...document.querySelectorAll('[role="dialog"][aria-modal="true"]')]
+          .filter(d => !d.classList.contains('aa-panel') && d.getBoundingClientRect().width > 0).pop();
+        const selected = overlay ? overlay.querySelector('[aria-selected="true"], .is-active, .active, [data-active="true"]') : null;
+        return { ariaActivedescendant: ad, selectedText: selected ? selected.textContent.trim().replace(/\s+/g, ' ').slice(0, 70) : null };
+      });
+      /* Focus staying on the input is correct when the palette tracks the cursor with
+       * aria-activedescendant; only a palette with no cursor movement at all is a defect. */
+      if (!/^A$|^BUTTON$/.test(arrow.tag) && !activeDesc.ariaActivedescendant && !activeDesc.selectedText) {
+        add('MAJOR', 'palette-arrow-down', locale, route, 'ArrowDown in the palette moved neither focus nor an aria-activedescendant/selected result: ' + JSON.stringify({ tag: arrow.tag, text: arrow.text, ...activeDesc }), 'Focus the first result on ArrowDown, or track it with aria-activedescendant.');
       }
       /* Tab must stay inside the modal, never reach the page behind it. */
       let escaped = false;
