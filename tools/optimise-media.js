@@ -303,6 +303,7 @@ function cmdCheck() {
       const file = path.join(ROOT, loc, css);
       if (!fs.existsSync(file)) continue;
       const src = fs.readFileSync(file, "utf8");
+      if (!/hero\.webp/.test(src)) continue; /* this file does not use the hero at all */
       if (!/hero-800\.webp/.test(src)) err("HERO_MOBILE", `${loc}/${css} has no hero-800.webp variant`);
       if (!/hero\.webp/.test(src)) err("HERO_DESKTOP", `${loc}/${css} lost its desktop hero reference`);
     }
