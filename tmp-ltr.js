@@ -16,16 +16,18 @@ function serve(root) {
   });
   return new Promise(r => server.listen(0, '127.0.0.1', () => r({ server, url: 'http://127.0.0.1:' + server.address().port })));
 }
-const AR = /[\u0600-\u06FF]/;
-const find = () => [...document.querySelectorAll('[dir="ltr"]')].filter(el => {
-  const cs = getComputedStyle(el); const r = el.getBoundingClientRect();
-  return cs.display !== 'none' && cs.visibility !== 'hidden' && r.height > 1 && AR.test(el.innerText || '');
-}).map(el => ({
+const find = () => {
+  const isAr = s => /[\u0600-\u06FF]/.test(s);
+  return [...document.querySelectorAll('[dir="ltr"]')].filter(el => {
+    const cs = getComputedStyle(el); const r = el.getBoundingClientRect();
+    return cs.display !== 'none' && cs.visibility !== 'hidden' && r.height > 1 && isAr(el.innerText || '');
+  }).map(el => ({
   tag: el.tagName.toLowerCase(),
   cls: typeof el.className === 'string' ? el.className : '',
   text: (el.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 90),
   parent: el.parentElement ? el.parentElement.tagName.toLowerCase() + '.' + (typeof el.parentElement.className === 'string' ? el.parentElement.className : '') : ''
 }));
+};
 (async () => {
   const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
   for (const [label, root] of [['patched', '/workspace/audit-academy/ar'], ['baseline d2d29df', '/tmp/before-print/ar']]) {
