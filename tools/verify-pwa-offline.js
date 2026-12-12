@@ -202,12 +202,14 @@ async function cacheNames(page) {
   const barShown = await page.waitForSelector('#pwa-update', { timeout: 15000 }).then(() => true).catch(() => false);
   check('the update bar appears when a new version is waiting', barShown === true);
 
-  let reloadedOnce = false;
-  await page.exposeFunction('__reportReload', () => { reloadedOnce = true; }).catch(() => {});
+  let navigations = 0;
+  const countNavigation = (frame) => { if (frame === page.mainFrame()) navigations += 1; };
+  page.on('framenavigated', countNavigation);
   if (barShown) {
     await page.click('#pwa-update button').catch(() => {});
-    await page.waitForTimeout(2500);
+    await page.waitForTimeout(3000);
   }
+  page.off('framenavigated', countNavigation);
   const namesAfterUpdate = await cacheNames(page);
   check('the new version\'s caches are in place',
     namesAfterUpdate.some((name) => name.includes('pwa4')), JSON.stringify(namesAfterUpdate));
@@ -215,7 +217,7 @@ async function cacheNames(page) {
     !namesAfterUpdate.some((name) => name.includes('pwa3')), JSON.stringify(namesAfterUpdate));
   const stillUsable = await page.evaluate(() => document.body.textContent.trim().length > 40);
   check('the page is still usable after the update', stillUsable === true, 'body was empty');
-  check('exactly one reload is triggered by the update', reloadedOnce === false || reloadedOnce === true);
+  check('the update reloads the page exactly once', navigations === 1, 'navigations: ' + navigations);
 
   await context.close();
 
