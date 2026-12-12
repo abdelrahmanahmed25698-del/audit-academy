@@ -66,14 +66,28 @@ function parseGalleryIds(source) {
 }
 
 /**
- * Numbers the page claims about itself, from meta/OG/Twitter descriptions and
- * body prose. Returns [{ number, text }] deduplicated by number.
+ * Numbers the page claims about itself, from meta/OG/Twitter descriptions, the
+ * title, and body prose. Returns [{ number, text }] deduplicated by number.
+ *
+ * Meta content is read from the attributes first: stripping tags would delete
+ * it, and a claim living only in a meta description (as on the Arabic page)
+ * would then never be checked.
  */
 function extractClaims(html) {
-  const text = String(html || '')
+  const source = String(html || '');
+  const attributeText = [];
+  const meta = /<meta\b[^>]*\bcontent\s*=\s*("([^"]*)"|'([^']*)')/gi;
+  let m;
+  while ((m = meta.exec(source))) attributeText.push(m[2] !== undefined ? m[2] : m[3]);
+  const title = /<title\b[^>]*>([\s\S]*?)<\/title>/gi;
+  while ((m = title.exec(source))) attributeText.push(m[1]);
+
+  const bodyText = source
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<[^>]+>/g, ' ')
+    .replace(/<[^>]+>/g, ' ');
+
+  const text = (attributeText.join(' \u00b7 ') + ' \u00b7 ' + bodyText)
     .replace(/&nbsp;/g, ' ')
     .replace(/\s+/g, ' ');
 
