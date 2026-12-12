@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-/* Lesson-experience audit.
+/* Lesson-experience audit — measures real lesson pages as a learner meets them.
  *
- *   node tools/audit-lessons.js            # local ar/ and en/ trees
- *   node tools/audit-lessons.js --live     # https://auditdose.pages.dev + -en
- *   node tools/audit-lessons.js --json     # machine-readable
+ *   node tools/audit-lessons.js --live        # both live origins
+ *   node tools/audit-lessons.js               # local ar/ and en/ trees
+ *   node tools/audit-lessons.js --live --json
  *
- * Measures what a learner actually gets on /learn/: reading structure, the
- * heading outline, whether there is a previous control, whether the URL or
- * document title identifies the lesson, whether completion is visible or
- * announced, whether "next" keeps the learner inside their chosen path, and
- * whether every related link resolves to a real anchor.
+ * For the first three lessons of each locale it records: the URL and document
+ * title that identify the lesson, the heading outline, whether previous/next
+ * controls exist and where they go, any visible "N of M" position cue, what
+ * completion marking changes (label, pressed state, counter, announcement),
+ * and whether every related link inside the lesson resolves.
  */
 const http = require('http');
 const fs = require('fs');
@@ -18,14 +18,15 @@ const { chromium } = require('/opt/appjet/browser/node_modules/playwright');
 
 const ROOT = path.resolve(__dirname, '..');
 const LIVE = { ar: 'https://auditdose.pages.dev', en: 'https://auditdose-en.pages.dev' };
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2', '.png': 'image/png', '.ico': 'image/x-icon' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2', '.png': 'image/png', '.ico': 'image/x-icon', '.txt': 'text/plain' };
 
 function serve(dir) {
   return new Promise(resolve => {
     const server = http.createServer((req, res) => {
       let rel = decodeURIComponent(req.url.split('?')[0]);
       if (rel.endsWith('/')) rel += 'index.html';
-      const file = path.join(dir, rel);
+      let file = path.join(dir, rel);
+      if (!fs.existsSync(file) && fs.existsSync(file + '.html')) file += '.html';
       if (!file.startsWith(dir) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
         res.writeHead(404, { 'content-type': 'text/plain' }); return res.end('not found');
       }
@@ -36,113 +37,117 @@ function serve(dir) {
   });
 }
 
-async function auditLesson(page, base, locale) {
-  const out = { locale, base };
-  await page.goto(base + '/learn/', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('#academy-reading article', { timeout: 20000 });
-
-  const read = () => page.evaluate(() => {
-    const article = document.querySelector('#academy-reading article');
-    const outline = [...document.querySelectorAll('#main h1, #main h2, #main h3')]
-      .map(h => h.tagName + ' ' + (h.textContent || '').trim().slice(0, 48));
-    const links = [...(article ? article.querySelectorAll('a[href]') : [])]
-      .map(a => ({ text: (a.textContent || '').trim().slice(0, 40), href: a.getAttribute('href') }));
-    const controls = [...(article ? article.querySelectorAll('button, a.button') : [])]
-      .map(b => ({ id: b.id || null, text: (b.textContent || '').trim().slice(0, 48), aria: b.getAttribute('aria-label') }));
-    const live = [...document.querySelectorAll('[aria-live], [role=status]')].map(el => (el.id || el.className) + ':' + (el.textContent || '').trim().slice(0, 40));
-    return {
-      articleId: article ? article.id : null,
-      title: article ? (article.querySelector('h2') || {}).textContent.trim() : null,
-      docTitle: document.title,
-      url: location.href,
-      hash: location.hash,
-      outline, links, controls, live,
-      articleText: article ? article.textContent : '',
-      scrollY: Math.round(window.scrollY),
-      nextLabel: (() => { const b = article && article.querySelector('#next-lesson'); return b ? (b.textContent || '').trim() : null; })(),
-      prevExists: !!(article && article.querySelector('#prev-lesson')),
-      positionCue: (() => { const t = article ? article.textContent : ''; const m = t.match(/(\d+)\s*(?:من|\/|of)\s*(\d+)/); return m ? m[0] : null; })(),
-      doneLabel: (() => { const b = article && article.querySelector('#done-lesson'); return b ? (b.textContent || '').trim() : null; })(),
-      donePressed: (() => { const b = article && article.querySelector('#done-lesson'); return b ? b.getAttribute('aria-pressed') : null; })()
-    };
-  });
-
-  out.first = await read();
-
-  /* Advance one lesson and see what identifies the new position. */
-  const before = { id: out.first.articleId, title: out.first.title, docTitle: out.first.docTitle, hash: out.first.hash };
-  if (await page.$('#next-lesson')) {
-    await page.click('#next-lesson');
-    await page.waitForFunction(id => {
-      const a = document.querySelector('#academy-reading article');
-      return a && a.id !== id;
-    }, before.id, { timeout: 10000 });
-    await page.waitForTimeout(150);
-    const after = await read();
-    out.afterNext = {
-      id: after.articleId, title: after.title, docTitle: after.docTitle,
-      hash: after.hash, url: after.url, nextLabel: after.nextLabel,
-      positionCue: after.positionCue, scrollY: after.scrollY,
-      docTitleChanged: after.docTitle !== before.docTitle,
-      hashChanged: after.hash !== before.hash
-    };
-  } else {
-    out.afterNext = null;
-  }
-
-  /* Completion marking: what changes for the learner? */
-  await page.evaluate(() => { try { localStorage.removeItem('audit-accounting-academy-ultimate-v1'); } catch (e) {} });
-  await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('#academy-reading article');
-  const doneBefore = await read();
-  await page.click('#done-lesson');
-  await page.waitForTimeout(200);
-  const doneAfter = await read();
-  out.completion = {
-    labelBefore: doneBefore.doneLabel,
-    labelAfter: doneAfter.doneLabel,
-    pressedBefore: doneBefore.donePressed,
-    pressedAfter: doneAfter.donePressed,
-    liveRegions: doneAfter.live,
-    hasCounter: /(\d+)\s*(?:من|\/|of)\s*(\d+)/.test(doneAfter.articleText.replace(doneBefore.title || '', '')),
-    stored: await page.evaluate(() => { try { const raw = localStorage.getItem('audit-accounting-academy-ultimate-v1'); return /lessonDone/.test(raw || ''); } catch (e) { return null; } })
+const snapshot = page => page.evaluate(() => {
+  const main = document.querySelector('#main, main') || document.body;
+  const outline = [...main.querySelectorAll('h1, h2, h3')].map(h => h.tagName + ' ' + (h.textContent || '').trim().slice(0, 60));
+  const controls = [...main.querySelectorAll('button, a')]
+    .filter(el => /next|prev|back|complete|done|mark|التالي|السابق|أتمم|مكتمل|رجع/i.test((el.textContent || '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.getAttribute('rel') || '')))
+    .map(el => ({ tag: el.tagName.toLowerCase(), text: (el.textContent || '').trim().slice(0, 50), href: el.getAttribute('href'), id: el.id || null, aria: el.getAttribute('aria-label') }));
+  const links = [...main.querySelectorAll('a[href]')].map(a => ({ text: (a.textContent || '').trim().slice(0, 40), href: a.getAttribute('href') }));
+  const text = main.textContent || '';
+  const pos = text.match(/(?:الدرس|lesson)\s*(\d+)\s*(?:من|of|\/)\s*(\d+)/i) || text.match(/(\d+)\s*(?:من|\/|of)\s*(\d+)/);
+  const live = [...document.querySelectorAll('[aria-live], [role=status]')].map(el => (el.id || el.className || 'status') + ':' + (el.textContent || '').trim().slice(0, 50));
+  const doneBtn = [...main.querySelectorAll('button, [role=button]')].find(el => /مكتمل|complete|done/i.test((el.textContent || '') + (el.getAttribute('aria-label') || '')));
+  return {
+    url: location.href, title: document.title, h1: (main.querySelector('h1') || {}).textContent?.trim().slice(0, 70) || null,
+    outline, controls, links, live, pos: pos ? pos[0] : null,
+    done: doneBtn ? { text: (doneBtn.textContent || '').trim().slice(0, 40), pressed: doneBtn.getAttribute('aria-pressed') } : null,
+    paragraphs: main.querySelectorAll('p').length, words: (text.match(/\S+/g) || []).length,
+    progressEl: !!main.querySelector('progress, [role=progressbar], .progress')
   };
+});
 
-  /* Related links: does every same-origin fragment resolve after rendering? */
-  const libAnchors = await page.evaluate(async () => {
-    const frame = document.createElement('iframe');
-    frame.style.cssText = 'position:fixed;left:-9999px;width:900px;height:600px';
-    document.body.appendChild(frame);
-    await new Promise(r => { frame.onload = r; frame.src = '/library/'; });
-    await new Promise(r => setTimeout(r, 2500));
-    const doc = frame.contentDocument;
-    const ids = new Set([...doc.querySelectorAll('[id]')].map(el => el.id));
-    frame.remove();
-    return [...ids];
-  }).catch(() => []);
-  const anchorSet = new Set(libAnchors);
-  const related = [];
-  for (const link of out.first.links) {
-    const href = link.href || '';
-    const frag = href.includes('#') ? href.split('#')[1] : null;
-    const target = href.replace(/#.*$/, '');
-    if (!frag) { related.push({ ...link, resolves: true, kind: 'page' }); continue; }
-    const isLibrary = /\/library\/?$/.test(target) || /\/library\//.test(target);
-    related.push({ ...link, resolves: isLibrary ? anchorSet.has(frag) : null, kind: isLibrary ? 'library-anchor' : 'other-anchor', checked: isLibrary });
-  }
-  out.related = related;
+async function auditLocale(page, base) {
+  const out = { base, lessons: [], errors: [] };
+  await page.goto(base + '/learn/', { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(1200);
+  const hrefs = await page.evaluate(base => [...new Set([...document.querySelectorAll('a[href]')]
+    .map(a => a.getAttribute('href'))
+    .filter(h => h && /\/learn\/[a-z0-9-]+\/?$/.test(h) && !/\/learn\/$/.test(h))
+    .map(h => new URL(h, location.href).href))].slice(0, 3), base);
+  out.catalogue = await page.evaluate(() => {
+    const main = document.querySelector('#main, main') || document.body;
+    const t = main.textContent || '';
+    const m = t.match(/(\d+)\s*(?:درس|lesson)/i);
+    return { claims: m ? m[0] : null, cards: document.querySelectorAll('a[href*="/learn/"]').length, hasFilter: !!document.querySelector('#q, [type=search]') };
+  });
+  if (!hrefs.length) { out.errors.push('no lesson links found on /learn/'); return out; }
 
-  /* The next-chain: how many distinct lessons does "next" actually reach? */
-  const chain = [];
-  for (let i = 0; i < 6; i++) {
-    const id = await page.evaluate(() => { const a = document.querySelector('#academy-reading article'); return a ? a.id : null; });
-    chain.push(id);
-    if (!(await page.$('#next-lesson'))) break;
-    await page.click('#next-lesson');
-    await page.waitForTimeout(120);
+  for (const href of hrefs) {
+    try {
+      await page.goto(href, { waitUntil: 'domcontentloaded' });
+      await page.waitForTimeout(900);
+      const entry = { href, first: await snapshot(page) };
+      const next = await page.evaluate(() => {
+        const el = [...document.querySelectorAll('a[rel=next], a[href*="/learn/"]')]
+          .find(a => /next|التالي/i.test((a.textContent || '') + (a.getAttribute('rel') || '') + (a.getAttribute('aria-label') || '')));
+        return el ? { text: (el.textContent || '').trim().slice(0, 50), href: el.href } : null;
+      });
+      const prev = await page.evaluate(() => {
+        const el = [...document.querySelectorAll('a[rel=prev], a[href*="/learn/"]')]
+          .find(a => /prev|السابق|رجوع/i.test((a.textContent || '') + (a.getAttribute('rel') || '') + (a.getAttribute('aria-label') || '')));
+        return el ? { text: (el.textContent || '').trim().slice(0, 50), href: el.href } : null;
+      });
+      entry.next = next; entry.prev = prev;
+
+      /* Completion: what does the learner see change? */
+      const doneSel = await page.evaluate(() => {
+        const el = [...document.querySelectorAll('button, [role=button]')]
+          .find(b => /مكتمل|complete|done/i.test((b.textContent || '') + (b.getAttribute('aria-label') || '')));
+        if (!el) return null;
+        if (!el.id) el.id = 'audit-done-probe';
+        return el.id;
+      });
+      if (doneSel) {
+        const before = await snapshot(page);
+        await page.click('#' + CSS.escape(doneSel));
+        await page.waitForTimeout(400);
+        const after = await snapshot(page);
+        entry.completion = {
+          labelBefore: before.done?.text, labelAfter: after.done?.text,
+          pressedBefore: before.done?.pressed, pressedAfter: after.done?.pressed,
+          liveBefore: before.live, liveAfter: after.live,
+          counterChanged: before.pos !== after.pos,
+          urlChanged: before.url !== after.url
+        };
+        if (doneSel === 'audit-done-probe') await page.evaluate(() => document.getElementById('audit-done-probe')?.removeAttribute('id'));
+      }
+
+      /* Follow next and check the learner stays oriented. */
+      if (next) {
+        const beforeTitle = entry.first.title, beforeUrl = entry.first.url;
+        await page.goto(next.href, { waitUntil: 'domcontentloaded' });
+        await page.waitForTimeout(700);
+        const after = await snapshot(page);
+        entry.afterNext = { title: after.title, url: after.url, pos: after.pos, h1: after.h1,
+          titleChanged: after.title !== beforeTitle, urlChanged: after.url !== beforeUrl };
+        await page.goBack({ waitUntil: 'domcontentloaded' }).catch(() => {});
+        await page.waitForTimeout(400);
+      }
+
+      /* Related links resolve? Same-origin only. */
+      const related = [];
+      for (const link of entry.first.links.slice(0, 14)) {
+        const raw = link.href || '';
+        if (!raw || raw.startsWith('mailto:') || raw.startsWith('javascript:')) continue;
+        let url;
+        try { url = new URL(raw, href); } catch (e) { continue; }
+        if (url.origin !== new URL(href).origin) { related.push({ ...link, resolves: null, note: 'external' }); continue; }
+        const frag = url.hash ? url.hash.slice(1) : null;
+        const probe = await page.evaluate(async u => {
+          const r = await fetch(u, { method: 'GET' });
+          return { status: r.status, body: r.ok ? (await r.text()).slice(0, 400000) : '' };
+        }, url.origin + url.pathname + url.search).catch(() => ({ status: 0, body: '' }));
+        let ok = probe.status === 200;
+        if (ok && frag) ok = probe.body.includes('id="' + frag + '"') || probe.body.includes("id='" + frag + "'");
+        related.push({ ...link, resolves: ok, status: probe.status, frag });
+      }
+      entry.related = related;
+      out.lessons.push(entry);
+    } catch (error) {
+      out.errors.push(href + ': ' + error.message);
+    }
   }
-  out.chain = chain;
-  out.libraryAnchorCount = libAnchors.length;
   return out;
 }
 
@@ -157,11 +162,8 @@ async function auditLesson(page, base, locale) {
     else { const s = await serve(path.join(ROOT, locale)); server = s.server; base = s.base; }
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const page = await ctx.newPage();
-    try {
-      report.locales[locale] = await auditLesson(page, base, locale);
-    } catch (error) {
-      report.locales[locale] = { locale, base, error: error.message };
-    }
+    try { report.locales[locale] = await auditLocale(page, base); }
+    catch (error) { report.locales[locale] = { base, error: error.message, lessons: [], errors: [error.message] }; }
     await ctx.close();
     if (server) await new Promise(r => server.close(r));
   }
@@ -171,24 +173,27 @@ async function auditLesson(page, base, locale) {
 
   for (const [locale, r] of Object.entries(report.locales)) {
     console.log('\n=== ' + locale + ' — ' + r.base + ' ===');
-    if (r.error) { console.log('ERROR ' + r.error); continue; }
-    console.log('first lesson      : ' + r.first.articleId + ' — ' + r.first.title);
-    console.log('document.title    : ' + r.first.docTitle);
-    console.log('url               : ' + r.first.url);
-    console.log('heading outline   : ' + r.first.outline.join(' | '));
-    console.log('article controls  : ' + r.first.controls.map(c => (c.id || '?') + ' "' + c.text + '"').join(' | '));
-    console.log('previous control  : ' + (r.first.prevExists ? 'present' : 'ABSENT'));
-    console.log('visible position  : ' + (r.first.positionCue || 'NONE in article text'));
-    console.log('next label        : ' + r.first.nextLabel);
-    if (r.afterNext) {
-      console.log('after next        : ' + r.afterNext.id + ' | title changed=' + r.afterNext.docTitleChanged + ' | hash=' + (r.afterNext.hash || '(none)') + ' | scrollY=' + r.afterNext.scrollY);
-      console.log('  next label now  : ' + r.afterNext.nextLabel + ' | position=' + (r.afterNext.positionCue || 'NONE'));
+    if (r.catalogue) console.log('catalogue         : ' + r.catalogue.claims + ' | lesson links=' + r.catalogue.cards + ' | filter=' + r.catalogue.hasFilter);
+    for (const e of r.lessons) {
+      console.log('\n-- ' + e.href);
+      console.log('  title           : ' + e.first.title);
+      console.log('  h1              : ' + e.first.h1);
+      console.log('  outline         : ' + e.first.outline.slice(0, 6).join(' | '));
+      console.log('  position cue    : ' + (e.first.pos || 'NONE'));
+      console.log('  progress element: ' + e.first.progressEl);
+      console.log('  prev control    : ' + (e.prev ? '"' + e.prev.text + '" -> ' + e.prev.href : 'ABSENT'));
+      console.log('  next control    : ' + (e.next ? '"' + e.next.text + '" -> ' + e.next.href : 'ABSENT'));
+      if (e.completion) {
+        console.log('  completion      : "' + e.completion.labelBefore + '" -> "' + e.completion.labelAfter + '"');
+        console.log('    pressed       : ' + e.completion.pressedBefore + ' -> ' + e.completion.pressedAfter + ' | counter changed=' + e.completion.counterChanged + ' | url changed=' + e.completion.urlChanged);
+        console.log('    announced     : ' + (e.completion.liveAfter.join(' ; ') || 'no live region'));
+      }
+      if (e.afterNext) console.log('  after next      : ' + e.afterNext.title + ' | url changed=' + e.afterNext.urlChanged + ' | pos=' + (e.afterNext.pos || 'NONE'));
+      const dead = (e.related || []).filter(l => l.resolves === false);
+      const ext = (e.related || []).filter(l => l.resolves === null);
+      console.log('  related links   : ' + (e.related || []).length + ' checked, ' + dead.length + ' DEAD, ' + ext.length + ' external');
+      for (const d of dead.slice(0, 5)) console.log('    DEAD          : "' + d.text + '" -> ' + d.href + ' (status ' + d.status + (d.frag ? ', missing #' + d.frag : '') + ')');
     }
-    console.log('completion        : "' + r.completion.labelBefore + '" -> "' + r.completion.labelAfter + '" pressed=' + r.completion.pressedBefore + '->' + r.completion.pressedAfter);
-    console.log('  announced       : ' + (r.completion.liveRegions.length ? r.completion.liveRegions.join(' ; ') : 'no live region text change'));
-    console.log('  counter visible : ' + r.completion.hasCounter + ' | stored=' + r.completion.stored);
-    console.log('related links     : ' + r.related.map(l => l.text + ' -> ' + l.href + ' ' + (l.checked ? (l.resolves ? 'OK' : 'DEAD') : '')).join('\n                    '));
-    console.log('library anchors   : ' + r.libraryAnchorCount);
-    console.log('next-chain        : ' + r.chain.join(' -> '));
+    if (r.errors?.length) console.log('errors            : ' + r.errors.join(' | '));
   }
 })();
