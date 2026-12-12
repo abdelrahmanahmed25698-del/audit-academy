@@ -388,6 +388,15 @@ async function main() {
     }
 
     const breaches = rows.filter(r => r.over && r.over.length);
+
+    /* Enforcement contract:
+     *   live        — always enforced (this is the learner-facing truth)
+     *   repo        — informational by default, because the snapshot's markup
+     *                 declares every module eagerly while the live site lazy-loads
+     *                 them, so its figures are a static worst case and would fail
+     *                 a live-derived budget by construction. --strict enforces it.
+     *   --baseline  — never enforced. */
+    const enforcing = FLAGS.baseline ? false : FLAGS.live ? true : FLAGS.strict;
     console.log("\n" + "-".repeat(74));
     if (FLAGS.baseline) {
       console.log(`BASELINE MODE — no budget enforcement. ${rows.length} route/locale pairs measured.`);
@@ -437,14 +446,6 @@ async function main() {
   }
 
   const breaches = rows.filter(r => r.over && r.over.length);
-
-  /* Enforcement contract:
-   *   live        — always enforced (this is the learner-facing truth)
-   *   repo        — informational by default, because the snapshot's markup
-   *                 declares every module eagerly while the live site lazy-loads
-   *                 them, so its figures are a static worst case and would fail
-   *                 a live-derived budget by construction. --strict enforces it.
-   *   --baseline  — never enforced. */
   const enforcing = FLAGS.baseline ? false : FLAGS.live ? true : FLAGS.strict;
   process.exit(enforcing && breaches.length ? 1 : 0);
 }
