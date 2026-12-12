@@ -143,7 +143,7 @@ function linkFindings(snapshots, options) {
         const known = !!(opts.knownRoutes && opts.knownRoutes.has(targetPath));
         const key = snap.locale + '|' + targetPath;
         if (code === 404 || code === 410) {
-          remember(dead, key + '|' + (anchor || ''), { locale: snap.locale, path: targetPath, anchor, sources: [] }, snap.route);
+          remember(dead, key + '|' + (anchor || ''), { locale: snap.locale, path: targetPath, anchor, code, sources: [] }, snap.route);
         } else if (known || (code && code < 400)) {
           remember(unmeasured, key, { locale: snap.locale, path: targetPath, sources: [] }, snap.route);
         } else {
@@ -172,8 +172,8 @@ function linkFindings(snapshots, options) {
       id: isRoute ? 'links/dead-route' : 'links/dead-anchor',
       severity: isRoute ? 'critical' : 'major',
       title: isRoute
-        ? 'Link points at a route that does not exist (' + rec.path + ')'
-        : 'Deep link points at an anchor that is not rendered (' + rec.path + '#' + rec.anchor + ')',
+        ? 'Link points at a route that returns ' + (rec.code || 404) + ' (' + rec.path + ') [' + rec.locale + ']'
+        : 'Deep link points at an anchor that is not rendered (' + rec.path + '#' + rec.anchor + ') [' + rec.locale + ']',
       evidence: 'linked from ' + rec.sources.join(', ') + ' — target ' + target + ' has ' +
         (isRoute ? 'no route' : 'no element with id "' + rec.anchor + '"'),
       where: target,
@@ -186,31 +186,38 @@ function linkFindings(snapshots, options) {
     }));
   }
 
-  for (const rec of unmeasured.values()) {
-    out.push(finding({
-      area: 'links',
-      id: 'links/route-not-visited',
-      severity: 'info',
-      title: 'Route exists in the site map but was not part of this crawl (' + rec.path + ')',
-      evidence: 'linked from ' + rec.sources.join(', ') + ' — route not in the crawled set',
-      where: ((opts.origins && opts.origins[rec.locale]) || '') + rec.path,
-      impact: 'Links into this route were not verified in this run; it is not evidence of a defect.',
-      fix: 'Add the route to --routes to have its anchors verified.'
-    }));
-  }
+  /* One finding per locale, not one per target: "94 routes were not rendered in
+   * this crawl" is the useful statement, and 94 separate info lines would bury
+   * the findings that matter. */
+  const summarise = (map, id, label, impact, fix) => {
+    const byLocale = new Map();
+    for (const rec of map.values()) {
+      if (!byLocale.has(rec.locale)) byLocale.set(rec.locale, []);
+      byLocale.get(rec.locale).push(rec);
+    }
+    for (const [locale, recs] of byLocale) {
+      const origin = (opts.origins && opts.origins[locale]) || '';
+      const sample = recs.slice(0, 8).map(r => r.path).join(', ');
+      out.push(finding({
+        area: 'links',
+        id,
+        severity: 'info',
+        title: recs.length + ' ' + label + ' [' + locale + ']',
+        evidence: 'examples: ' + sample + (recs.length > 8 ? ', …' : ''),
+        where: origin,
+        impact,
+        fix
+      }));
+    }
+  };
 
-  for (const rec of unverified.values()) {
-    out.push(finding({
-      area: 'links',
-      id: 'links/target-unverified',
-      severity: 'info',
-      title: 'Linked route was neither rendered nor status-checked (' + rec.path + ')',
-      evidence: 'linked from ' + rec.sources.join(', ') + ' — no rendered page and no HTTP status for this target',
-      where: ((opts.origins && opts.origins[rec.locale]) || '') + rec.path,
-      impact: 'Unknown, not broken. This run cannot say whether the target exists.',
-      fix: 'Nothing to fix here; widen --routes or re-run when the target responds.'
-    }));
-  }
+  summarise(unmeasured, 'links/route-not-visited', 'linked route(s) exist but were not part of this crawl',
+    'Links into these routes were not verified in this run; this is not evidence of a defect.',
+    'Add the routes to --routes to have their anchors verified.');
+
+  summarise(unverified, 'links/target-unverified', 'linked target(s) could not be resolved or status-checked',
+    'Unknown, not broken. This run cannot say whether these targets exist.',
+    'Nothing to fix here; re-run when the targets respond.');
 
   if (external > 0) {
     out.push(finding({
