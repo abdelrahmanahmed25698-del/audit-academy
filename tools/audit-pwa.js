@@ -20,8 +20,21 @@ const ROUTES = ["/", "/learn/", "/calculators/", "/standards/", "/videos/",
 const ASSETS = ["/assets/core.js", "/assets/enhance.css", "/media/icon-192.png",
   "/manifest.webmanifest"];
 
+/* Live pages run a boot script that can navigate while we are probing, which
+   destroys the execution context mid-evaluate. Retry instead of losing the run. */
+async function safeEval(page, fn, arg, tries = 4) {
+  for (let i = 0; i < tries; i++) {
+    try { return await page.evaluate(fn, arg); }
+    catch (e) {
+      if (!/context was destroyed|navigat/i.test(e.message) || i === tries - 1) throw e;
+      await page.waitForLoadState("domcontentloaded", { timeout: 10000 }).catch(() => {});
+      await page.waitForTimeout(400);
+    }
+  }
+}
+
 async function measureCaches(page) {
-  return page.evaluate(async () => {
+  return safeEval(page, async () => {
     const out = [];
     for (const name of await caches.keys()) {
       const cache = await caches.open(name);
@@ -48,11 +61,11 @@ async function audit(origin, label, browser) {
   page.on("pageerror", (e) => consoleErrors.push("pageerror: " + String(e).slice(0, 160)));
 
   await page.goto(origin + "/", { waitUntil: "domcontentloaded", timeout: 45000 });
-  result.sw.registered = await page.evaluate(async () => {
+  result.sw.registered = await safeEval(page, async () => {
     if (!("serviceWorker" in navigator)) return { supported: false };
     const reg = await Promise.race([
       navigator.serviceWorker.ready,
-      new Promise((r) => setTimeout(() => r(null), 20000))
+      new Promise((r) => setTimeout(() => r(null), 10000))
     ]);
     if (!reg) return { supported: true, ready: false };
     return {
@@ -62,7 +75,7 @@ async function audit(origin, label, browser) {
     };
   });
   await page.reload({ waitUntil: "domcontentloaded", timeout: 45000 });
-  result.sw.controller = await page.evaluate(() => !!navigator.serviceWorker.controller);
+  result.sw.controller = await safeEval(page, () => !!navigator.serviceWorker.controller);
 
   try { result.caches = await measureCaches(page); } catch (e) { result.errors.push("caches: " + e.message); }
 
@@ -93,7 +106,7 @@ async function audit(origin, label, browser) {
       const res = await page.goto(origin + path, { waitUntil: "domcontentloaded", timeout: 20000 });
       row.httpStatus = res ? res.status() : null;
       await page.waitForTimeout(250);
-      const snap = await page.evaluate(() => {
+      const snap = await safeEval(page, () => {
         const h1 = document.querySelector("h1");
         const body = document.body;
         const text = (body && body.innerText || "").replace(/\s+/g, " ").trim();
@@ -117,7 +130,7 @@ async function audit(origin, label, browser) {
   }
 
   /* Which assets resolve from cache while offline. */
-  result.assets = await page.evaluate(async (list) => {
+  result.assets = await safeEval(page, async (list) => {
     const out = [];
     for (const path of list) {
       try {
