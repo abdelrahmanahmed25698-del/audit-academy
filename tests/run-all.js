@@ -21,6 +21,7 @@ const suites = [
   ['portable progress restore code (round-trip, merge, corruption, both locales)', './suite-restore-code'],
   ['core interactions (browser, both locales)', './suite-core-interactions'],
   ['link integrity (browser, both locales)', './suite-links'],
+  ['live-audit rules (ranking, link/control/count/localisation rules, false-positive regressions)', './suite-live-audit'],
   ['accessibility (unlabelled controls, both locales)', './suite-a11y'],
   ['keyboard & focus (skip links, drawer and palette focus handling, SVG focus ring, both locales)', './suite-keyboard'],
   ['practice grading (browser, both locales)', './suite-progress-practice'],
