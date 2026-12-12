@@ -94,7 +94,8 @@
       total: "Total",
       minutesShort: "min",
       notAnsweredNote: "Unanswered questions count as incorrect.",
-      dateLocale: "en-GB"
+      dateLocale: "en-GB",
+      dateCol: "Date"
     },
     ar: {
       title: "اختبار تجريبي مؤقّت",
@@ -137,7 +138,8 @@
       total: "الإجمالي",
       minutesShort: "دقيقة",
       notAnsweredNote: "السؤال غير المُجاب يُحسب غير صحيح.",
-      dateLocale: "ar-SA"
+      dateLocale: "ar-SA",
+      dateCol: "التاريخ"
     }
   }[LANG];
 
@@ -277,7 +279,7 @@
       if (!rows.length) return '<div id="exam-history"><h3>' + esc(S.history) + '</h3><p class="muted">' + esc(S.historyEmpty) + '</p></div>';
       return '<div id="exam-history"><h3>' + esc(S.history) + '</h3>' +
         '<div class="table-wrap"><table><caption class="sr-only">' + esc(S.history) + '</caption>' +
-        '<thead><tr><th scope="col">' + esc(S.dateCol || "Date") + '</th><th scope="col">' + esc(S.topicCol) + '</th>' +
+        '<thead><tr><th scope="col">' + esc(S.dateCol) + '</th><th scope="col">' + esc(S.topicCol) + '</th>' +
         '<th scope="col">' + esc(S.score) + '</th><th scope="col">' + esc(S.clock) + '</th></tr></thead><tbody>' +
         rows.map(row => '<tr data-attempt="' + Number(row.at) + '"><td>' + esc(new Date(Number(row.at) || 0).toLocaleDateString(S.dateLocale)) + '</td>' +
           '<td>' + esc(row.topic ? topicTitle(row.topic) : S.allTopics) + '</td>' +
