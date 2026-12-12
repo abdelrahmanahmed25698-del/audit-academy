@@ -266,7 +266,8 @@ const readStoredPractice = page => page.evaluate(key => {
 const seedReal = (page, now) => page.evaluate(({ key, now }) => {
   const bank = [];
   try {
-    const content = window.Academy && window.Academy.content;
+    const academy = (typeof Academy !== 'undefined' ? Academy : window.Academy);
+    const content = academy && academy.content;
     (content && content.questions ? content.questions : []).forEach(q => {
       if (q && q.id !== undefined) bank.push({ id: String(q.id), topic: String(q.topic || '') });
     });
@@ -351,14 +352,15 @@ async function partB(browser, locale) {
     });
     await testAsync(locale + ': every topic row is the sum of its records', () => {
       eq(panel.table.length, expected.rows.length, 'one row per topic with records');
-      expected.rows.forEach(row => {
-        const rendered = panel.table.filter(tr => tr.cells[0] === String(row.answered))[0];
-        ok(rendered, 'no rendered row with ' + row.answered + ' answered for topic ' + row.topic);
-      });
+      const renderedAnswered = panel.table.map(tr => Number(tr.cells[0])).sort((a, b) => a - b);
+      const expectedAnswered = expected.rows.map(row => row.answered).sort((a, b) => a - b);
+      eq(renderedAnswered.join(','), expectedAnswered.join(','), 'the per-topic answered counts must match the recomputation');
       const totals = panel.table.reduce((sum, tr) => sum + Number(tr.cells[0]), 0);
       eq(totals, expected.answered, 'the topic rows must add up to the answered total, not double-count');
       const correctTotal = panel.table.reduce((sum, tr) => sum + Number(tr.cells[1].split('/')[0].trim()), 0);
       eq(correctTotal, expected.lastCorrect, 'the correct counts in the table add up to the summary');
+      const streakMax = Math.max.apply(null, panel.table.map(tr => Number(tr.cells[3])));
+      eq(streakMax, expected.longestStreak, 'no topic row may claim a longer streak than the stored data');
     });
     await testAsync(locale + ': the report states its limits instead of overclaiming', () => {
       ok(panel.limits.indexOf(LIMITS_TITLE[locale]) !== -1, 'the limits section must be present');
@@ -375,12 +377,15 @@ async function partB(browser, locale) {
       const file = await download.path();
       const text = fs.readFileSync(file, 'utf8');
       const lines = text.replace(/^\ufeff/, '').split('\r\n');
-      ok(lines.some(line => line === '""11""'.replace(/""/g, '"')), 'sanity: the CSV is comma quoted');
-      ok(lines.some(line => /^"[^"]*","11"$/.test(line)), 'the CSV states the same answered total as the panel');
-      ok(lines.some(line => /^"[^"]*","4"$/.test(line) || /^"[^"]*","[0-9]+"$/.test(line)), 'the CSV has numeric summary rows');
+      ok(text.startsWith('\ufeff'), 'the CSV must start with a BOM so a spreadsheet reads the Arabic');
       const answeredRow = lines.filter(line => /^"[^"]*","11"$/.test(line))[0];
       ok(answeredRow, 'the CSV must carry the answered total of 11, saw: ' + lines.slice(0, 6).join(' | '));
+      ok(lines.some(line => /^"[^"]*","4"$/.test(line)), 'the CSV must carry the due-now total of 4');
+      ok(lines.some(line => /^"[^"]*","3"$/.test(line)), 'the CSV must carry the longest-streak total of 3');
       eq(lines.length, 12 + expected.rows.length, 'CSV row count = summary block + one row per topic');
+      const topicRows = lines.slice(12);
+      const csvAnswered = topicRows.reduce((sum, line) => sum + Number(line.split('","')[1]), 0);
+      eq(csvAnswered, expected.answered, 'the CSV topic rows must add up to the same total as the panel');
     });
     await testAsync(locale + ': exported JSON reproduces the stored records', async () => {
       const [download] = await Promise.all([
