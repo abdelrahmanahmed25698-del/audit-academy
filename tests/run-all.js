@@ -39,7 +39,8 @@ const suites = [
   ['print experience (chrome, ink, answers and RTL on paper, both locales)', './suite-print'],
   ['mobile ergonomics (phone widths, drawer, touch targets, text scaling, both locales)', './suite-mobile'],
   ['resilience (corrupted, full and blocked storage, no-JS fallback, both locales)', './suite-resilience'],
-  ['lesson experience (position cue, completion, prev/next, deep links, both locales)', './suite-lessons']
+  ['lesson experience (position cue, completion, prev/next, deep links, both locales)', './suite-lessons'],
+  ['timed mock exam (countdown, auto-submit, grading, per-topic breakdown, answer secrecy, both locales)', './suite-exam']
 ];
 
 (async () => {
