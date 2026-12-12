@@ -212,10 +212,11 @@ module.exports = async function run() {
     /* content retention: the print layer must not hide teaching material */
     const hideRule = (block.match(/\/\* 1\. chrome[^]*?\{display:none!important\}/) || [''])[0];
     ok(hideRule.length > 0, `[${locale}] print layer has an explicit chrome hide list`);
-    for (const keep of ['.module-guide', '.thread', '.local-index', '.guide-main']) {
-      ok(!hideRule.includes(keep + ','), `[${locale}] print layer does not hide teaching content ${keep}`);
+    for (const keep of ['.module-guide', '.thread', '.guide-main']) {
+      ok(!hideRule.includes(keep), `[${locale}] print layer does not hide teaching content ${keep}`);
     }
     ok(!/[,{]\s*nav\s*[,}]/.test(hideRule), `[${locale}] print layer does not hide every <nav> (lesson lists live in one)`);
+    ok(hideRule.includes('.local-index'), `[${locale}] print layer still drops the duplicated per-module topic index`);
 
     ok(/@page\{size:A4 portrait/.test(block), `[${locale}] print layer sets an A4 page with margins`);
     ok(/footer/.test(block) && /\.mast/.test(block) && /\.rail/.test(block), `[${locale}] print layer hides mast, rail and footer`);
