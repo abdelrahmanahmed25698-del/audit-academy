@@ -483,12 +483,22 @@ async function main() {
   }
 
   /* ---- adapter areas: run each tool, translate its JSON ---- */
-  for (const area of model.AREAS) {
-    if (!selected.includes(area)) continue;
-    const adapter = TOOL_ADAPTERS[area];
-    if (!adapter) continue;
-    log('running ' + area + '…');
-    const result = await runTool(area, adapter.args(), opts);
+  /* The adapter tools are independent processes and mostly I/O bound, so they run
+   * concurrently — four at a time, to stay inside one core's worth of work. */
+  const adapterAreas = model.AREAS.filter(a => selected.includes(a) && TOOL_ADAPTERS[a]);
+  const adapterResults = [];
+  let adapterCursor = 0;
+  async function adapterWorker() {
+    while (adapterCursor < adapterAreas.length) {
+      const area = adapterAreas[adapterCursor++];
+      const adapter = TOOL_ADAPTERS[area];
+      log('running ' + area + '…');
+      adapterResults.push({ area, adapter, result: await runTool(area, adapter.args(), opts) });
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(4, adapterAreas.length) }, adapterWorker));
+
+  for (const { area, adapter, result } of adapterResults) {
     const json = readToolJson(result, area);
     if (!json) {
       toolNotes.push(area + ': produced no readable JSON (exit ' + result.code + ')' +
