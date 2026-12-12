@@ -183,6 +183,9 @@ const glossary = [
   { id: "noPair", title: "Only English", en: "Only English", text: "no arabic", ref: "" }
 ];
 
+/* Runs the checks and returns a process exit code; also exported so the
+   aggregate runner can execute this file as a suite. */
+function main() {
 console.log("term drill regression test\n");
 
 /* ---------------------------------------------------------------- drift guard */
@@ -534,10 +537,18 @@ for (const locale of ["ar", "en"]) {
 }
 
 /* --------------------------------------------------------------------- result */
-console.log("");
-if (failures.length) {
-  console.log(failures.length + " check(s) failed, " + passed + " passed");
-  for (const failure of failures) console.log("  - " + failure);
-  process.exit(1);
+  console.log("");
+  if (failures.length) {
+    console.log(failures.length + " check(s) failed, " + passed + " passed");
+    for (const failure of failures) console.log("  - " + failure);
+    return 1;
+  }
+  console.log("all " + passed + " checks passed");
+  return 0;
 }
-console.log("all " + passed + " checks passed");
+
+if (require.main === module) process.exit(main());
+
+module.exports = async () => {
+  if (main() !== 0) throw new Error("term drill checks failed");
+};
