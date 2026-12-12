@@ -204,3 +204,11 @@ mark{background:#f5d783;color:#25251b;border-radius:2px}
 /* phone ergonomics: footer contact link and calculator citation links measured
    17px and 20px tall — below the 24px minimum touch target. */
 @media(max-width:700px){.foot-contact a,.calc-assumptions p>a{display:inline-flex;align-items:center;min-height:24px}}
+
+/* Lesson orientation: position in the path + completion progress. Logical
+   properties keep the bar mirrored correctly under dir=rtl. */
+.lesson-position{margin-block:0 .75rem}
+.lesson-position p{margin-block:0 .35rem}
+.lesson-position progress{inline-size:100%;block-size:.5rem;border:0;border-radius:999px;background:#e5e7eb;accent-color:#0f766e}
+.lesson-position progress::-webkit-progress-bar{background:#e5e7eb;border-radius:999px}
+.lesson-position progress::-webkit-progress-value{background:#0f766e;border-radius:999px}
