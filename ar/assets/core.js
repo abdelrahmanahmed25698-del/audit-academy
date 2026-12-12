@@ -253,18 +253,20 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
   // search index, so the same links and the same search results exist — just not
   // on the critical path. Keys are module ids; values are [file, cache version].
   const manifest = {
-    standards:["standards.js","20261202-3"], itemexam:["itemexam.js","20261202-6"], oci:["oci.js","20261202-6"],
+    standards:["standards.js","20261202-3"], itemexam:["itemexam.js","20261130-3"], oci:["oci.js","20261202-2"],
     prolibrary:["prolibrary.js","20261202-3"], learn:["learning.js","20261202-5"], progress:["learning.js","20261202-5"],
     map:["learning.js","20261202-5"], glossary:["learning.js","20261202-5"], sources:["learning.js","20261202-5"],
     engagement:["engagement.js","20261202-6"], statements:["engagement.js","20261202-6"],
-    reporting:["reporting.js","20261202-3"], ifrs18:["reporting.js","20261202-3"], reportdoc:["reporting.js","20261202-3"],
-    calculators:["calculators.js","20261202-2"], sampling:["sampling.js","20261202-6"], quality:["quality.js","20261202-6"],
-    reviewroom:["review.js","20261201-2"], policyregister:["policies.js","20261130-3"], practicehub:["policies.js","20261130-3"],
+    ifrs18:["reporting.js","20261202-3"], reportdoc:["reporting.js","20261202-3"],
+    calculators:["calculators.js","20261202-2"], sampling:["sampling.js","20261130-3"], quality:["quality.js","20261202-5"],
+    reviewroom:["review.js","20261130-3"], policyregister:["policies.js","20261201-2"], practicehub:["policies.js","20261201-2"],
     revenuedesk:["revenue.js","20261202-3"], companies:["companies.js","20261202-3"], documents:["file-library.js","20261202-2"],
-    estimates:["estimates.js","20261130-3"], assertions:["assertions.js","20261130-1"], isa315:["isa315.js","20261202-2"],
+    isa315:["isa315.js","20261202-2"],
     judgement:["judgement.js","20261202-2"], home:["portal.js","20261202-3"], catalog:["portal.js","20261202-3"],
     roadmap:["portal.js","20261202-3"]
   };
+  // Files that register no module of their own but define data other modules read.
+  const support = [["estimates.js","20261202-2"], ["assertions.js","20261130-1"]];
   const fileLoads = new Map();
   const loadedFiles = new Set();
   let booted = false;
@@ -285,8 +287,12 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
     if (modules.has(id) || !manifest[id]) return Promise.resolve();
     return loadFile(manifest[id][0], manifest[id][1]);
   }
+  // Deduplicated by file: several ids share one file and a second evaluation would
+  // re-register its modules, so each file is fetched at most once.
   function ensureAll() {
-    return Promise.all(Object.keys(manifest).filter(id => !modules.has(id)).map(ensure));
+    const files = new Map(support);
+    Object.keys(manifest).forEach(id => { if (!modules.has(id)) files.set(manifest[id][0], manifest[id][1]); });
+    return Promise.all([...files].map(([file, version]) => loadFile(file, version)));
   }
   function paintNav() {
     const navigation = byId("navigation");
