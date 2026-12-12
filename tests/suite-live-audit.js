@@ -219,6 +219,10 @@ module.exports = async function run() {
 
   test('normalisePath strips the query and the fragment', () => {
     eq(checks.normalisePath('/learn/?topic=x#y'), '/learn/', 'query and hash removed');
+    eq(checks.normalisePath('/learn/'), '/learn/', 'a clean path is unchanged');
+    eq(checks.normalisePath('/learn#top'), '/learn/', 'a bare fragment still gets its slash');
+    eq(checks.normalisePath('/assets/core.js?v=2'), '/assets/core.js', 'a file keeps its extension, loses the query');
+    eq(checks.normalisePath(''), '/', 'empty is the root');
   });
 
   test('splitHashTarget separates the route from the anchor', () => {
@@ -291,10 +295,35 @@ module.exports = async function run() {
 
   section('localisation in live assets');
   test('a locale-blind formatter in shipped JavaScript is found', () => {
+    /* The detector flags an *explicit* locale pin, which is exactly what the
+     * live Arabic tree ships: toLocaleDateString('en-US') in ar/assets/core.js.
+     * A no-argument call follows the browser locale and is not a finding, so
+     * this test uses the real defect rather than an invented one. */
     const out = checks.l10nFindings([
-      { locale: 'ar', path: 'ar/assets/core.js', text: 'var d = new Date().toLocaleDateString();' }
+      { locale: 'ar', path: 'ar/assets/core.js', url: AR + '/assets/core.js', text: "var d = new Date().toLocaleDateString('en-US');" }
     ]);
-    ok(out.length >= 1, 'locale-blind call reported');
+    eq(out.length, 1, 'one finding');
+    eq(out[0].area, 'l10n', 'area');
+    eq(out[0].id, 'l10n/locale-blind-format', 'stable id');
+    eq(out[0].severity, 'major', 'Arabic page pinned to an English locale');
+    ok(out[0].title.includes('en-US'), 'the pinned locale is named');
+    ok(out[0].where.includes('core.js'), 'points at the asset');
+  });
+
+  test('an Arabic locale pin without latn numbering is minor, and a matching pin is silent', () => {
+    /* ar + 'ar-SA' is right for dates but renders Arabic-Indic digits unless
+     * numberingSystem:'latn' is requested — the audit treats that as minor. */
+    const minor = checks.l10nFindings([
+      { locale: 'ar', path: 'ar/assets/a.js', url: AR + '/assets/a.js', text: "new Intl.NumberFormat('ar-SA').format(1);" }
+    ]);
+    eq(minor.length, 1, 'Arabic digits warning');
+    eq(minor[0].severity, 'minor', 'severity');
+
+    const clean = checks.l10nFindings([
+      { locale: 'ar', path: 'ar/assets/b.js', url: AR + '/assets/b.js', text: "new Intl.NumberFormat('ar-SA', { numberingSystem: 'latn' }).format(1);" },
+      { locale: 'en', path: 'en/assets/c.js', url: EN + '/assets/c.js', text: "new Date().toLocaleDateString('en-US');" }
+    ]);
+    eq(clean.length, 0, 'a latn pin and a matching English pin are not findings');
   });
 
   test('clean JavaScript produces no localisation finding', () => {
