@@ -133,12 +133,14 @@ async function runLocale(browser, locale) {
       footer: await style('footer'),
       video: await style('video'),
       actions: await style('.actions'),
+      docActions: await style('.doc-row .actions'),
       num: await style('.num'),
       h1: await style('h1')
     };
     eq(std.footer.found && std.footer.painted, false, `[${locale}] standards: footer is not printed`);
     eq(std.video.found && std.video.painted, false, `[${locale}] standards: video embeds are not printed`);
     eq(std.actions.found && std.actions.painted, false, `[${locale}] standards: per-row action buttons are not printed`);
+    eq(std.docActions.found && std.docActions.painted, false, `[${locale}] standards: .doc-row actions (printed on purpose before) are not printed`);
     eq(std.h1.found && std.h1.painted, true, `[${locale}] standards: the page heading still prints`);
     if (std.num.found) {
       const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(std.num.bg) || [];
