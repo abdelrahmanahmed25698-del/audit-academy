@@ -32,7 +32,7 @@ function render(root,api){
 
   
   <section class="panel stack">
-  <div class="filter-row"><label>Search by the standard's number, name or topic<input type="search" data-q placeholder="e.g. 570, going concern, fair value, IFRS 15"></label><button type="button" class="filter-chip" data-fam="all" aria-pressed="true">All (${DATA.length})</button>${ORDER.map(k=>`<button type="button" class="filter-chip" data-fam="${k}" aria-pressed="false">${e(FAM[k])} <bdi>(${DATA.filter(d=>d.f===k).length})</bdi></button>`).join('')}</div>
+  <div class="filter-row" role="group" aria-label="Filter standards"><label>Search by the standard's number, name or topic<input type="search" data-q placeholder="e.g. 570, going concern, fair value, IFRS 15"></label><button type="button" class="filter-chip" data-fam="all" aria-pressed="true">All (${DATA.length})</button>${ORDER.map(k=>`<button type="button" class="filter-chip" data-fam="${k}" aria-pressed="false">${e(FAM[k])} <bdi>(${DATA.filter(d=>d.f===k).length})</bdi></button>`).join('')}</div>
   <div class="filter-row std-status-row" role="group" aria-label="Filter by status"><span class="std-status-label">Status:</span><button type="button" class="filter-chip" data-status="effective" aria-pressed="true">Current & recent <bdi>(${COUNT.effective})</bdi></button><button type="button" class="filter-chip" data-status="all" aria-pressed="false">All <bdi>(${DATA.length})</bdi></button>${STATUS_KEYS.map(k=>`<button type="button" class="filter-chip" data-status="${k}" aria-pressed="false">${BADGE[k]} <bdi>(${COUNT[k]||0})</bdi></button>`).join('')}</div>
   <p role="status"></p>
   <div data-list></div>
