@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "Audit Dose — Practical Audit & Accounting Training",
+  "short_name": "Audit Dose",
+  "description": "Free bilingual practice in audit, accounting and IFRS: lessons, standards, calculators, question bank and spaced review.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "any",
+  "theme_color": "#0a1a36",
+  "background_color": "#0a1a36",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "/media/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/media/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/media/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Lessons", "url": "/learn/", "description": "Continue the lesson track" },
+    { "name": "Calculators", "url": "/calculators/", "description": "Materiality, risk and sampling" },
+    { "name": "Question bank", "url": "/itemexam/", "description": "Practice and grade questions" }
+  ]
+}
