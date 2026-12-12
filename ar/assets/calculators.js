@@ -760,6 +760,125 @@
     }));
   }
 
+  // ------------------------------------------------------------- share links
+  // حالة الحاسبة تسافر في نص الاستعلام (query string) وليس في الجزء (fragment):
+  // core.js يملك location.hash لتوجيه الوحدات (يقسمها إلى وحدة/مرساة)، فكتابة الحالة
+  // هناك تتعارض مع الموجّه. المفاتيح مُنَطَّقة لكل أداة بالشكل `c-<toolId>.<fieldId>`
+  // حتى يحمل رابط واحد عدة حاسبات، ومفتاح أداة أخرى لا يخص هذه الأداة.
+  const SHARE_PREFIX = 'c-';
+  const SHARE_MAX_VALUE = 40; // القيمة المشروعة قصيرة؛ الأطول نفايات
+  const shareText = {
+    button: 'رابط المشاركة',
+    copied: 'تم نسخ الرابط. يفتح هذا الرابط الحاسبة بالمدخلات والنتائج نفسها.',
+    manual: 'انسخ هذا الرابط لمشاركة المدخلات والنتائج:',
+    label: 'رابط قابل للمشاركة لهذه الحاسبة',
+    restored: 'تم استرجاع المدخلات والنتائج من رابط تمت مشاركته.',
+    rejected: 'تم تجاهل قيم غير صالحة للحقول التالية:'
+  };
+
+  const shareOwnKey = tool => SHARE_PREFIX + tool.id + '.';
+  const shareAttr = text => String(text).replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
+
+  // تحليل يدوي: URLSearchParams كائن بيئة، وهذه الوحدة تعمل أيضاً في صندوق رمل
+  // لا يحتوي إلا على بدائيات اللغة. الترميز المشوّه يُنتج مفتاحاً فارغاً بدل أن يرمي.
+  function sharePairs(search) {
+    const raw = String(search || '').replace(/^\?/, '');
+    const pairs = [];
+    raw.split('&').forEach(part => {
+      if (!part) return;
+      const at = part.indexOf('=');
+      const keyPart = at === -1 ? part : part.slice(0, at);
+      const valuePart = at === -1 ? '' : part.slice(at + 1);
+      try {
+        pairs.push([decodeURIComponent(keyPart.replace(/\+/g, ' ')), decodeURIComponent(valuePart.replace(/\+/g, ' '))]);
+      } catch (error) {
+        pairs.push([null, null]);
+      }
+    });
+    return pairs;
+  }
+
+  // لا تُقبل القيمة المفكوكة إلا إذا كانت صالحة لذلك الحقل تحديداً: القوائم يجب أن
+  // تطابق أحد خياراتها، والأرقام يجب أن تكون منتهية وداخل المدى المعلن للخلف وعدداً
+  // صحيحاً حيث الخطوة 1. ما عدا ذلك يُرفض ويبقى الحقل على قيمته الافتراضية، فيتحوّل
+  // الرابط المشوّه إلى حاسبة تعمل بدل صفحة معطلة.
+  function shareAccept(field, raw) {
+    if (typeof raw !== 'string' || raw.length === 0 || raw.length > SHARE_MAX_VALUE) return null;
+    if (field.type === 'select') {
+      return (field.options || []).some(option => option[0] === raw) ? raw : null;
+    }
+    const text = raw.trim();
+    if (!/^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d{1,3})?$/.test(text)) return null;
+    const value = Number(text);
+    if (!Number.isFinite(value)) return null;
+    if (Number.isFinite(field.min) && value < field.min) return null;
+    if (Number.isFinite(field.max) && value > field.max) return null;
+    if (field.step === 1 && !Number.isInteger(value)) return null;
+    return value;
+  }
+
+  function shareEncode(tool, values) {
+    const parts = [];
+    (tool.fields || []).forEach(field => {
+      const value = values ? values[field.id] : undefined;
+      if (value === undefined || value === null || value === '') return;
+      parts.push(encodeURIComponent(shareOwnKey(tool) + field.id) + '=' + encodeURIComponent(String(value)));
+    });
+    return parts.join('&');
+  }
+
+  function shareDecode(tool, search) {
+    const own = shareOwnKey(tool);
+    const fields = new Map((tool.fields || []).map(field => [field.id, field]));
+    const values = Object.create(null); // بلا نموذج أولي: مفتاح __proto__ لا يلوّث
+    const rejected = [];
+    let ignored = 0;
+    sharePairs(search).forEach(pair => {
+      const [key, raw] = pair;
+      if (key === null || !key.startsWith(own)) return;
+      const field = fields.get(key.slice(own.length));
+      if (!field) { ignored++; return; }
+      const accepted = shareAccept(field, raw);
+      if (accepted === null) { rejected.push(field.id); return; }
+      values[field.id] = accepted;
+    });
+    return { values, rejected, ignored };
+  }
+
+  // كتابة الحالة المفكوكة في نموذج حي حتى تعيد الصفحة إنتاج المدخلات المشتركة،
+  // وإرجاع ما طُبِّق وما أُسقط حتى تكون الواجهة صادقة مع رابط صالح جزئياً.
+  function shareApply(tool, form, search) {
+    const decoded = shareDecode(tool, search);
+    let applied = 0;
+    (tool.fields || []).forEach(field => {
+      if (!(field.id in decoded.values)) return;
+      const control = form && form.elements ? form.elements.namedItem(field.id) : null;
+      if (!control) return;
+      control.value = String(decoded.values[field.id]);
+      applied++;
+    });
+    return { values: decoded.values, rejected: decoded.rejected, ignored: decoded.ignored, applied };
+  }
+
+  // رابط المشاركة الكامل: تُستبدل معاملات هذه الأداة وحدها، وتبقى المعاملات الأخرى
+  // (كلمة بحث، وسم حملة) كما هي، ويشير الجزء إلى بطاقة هذه الأداة فيفتح الرابط
+  // الحاسبة بدل أعلى المكتبة.
+  function shareLink(tool, values, base) {
+    const source = String(base || (typeof location !== 'undefined' ? location.href : ''));
+    const hashAt = source.indexOf('#');
+    const head = hashAt === -1 ? source : source.slice(0, hashAt);
+    const queryAt = head.indexOf('?');
+    const path = queryAt === -1 ? head : head.slice(0, queryAt);
+    const kept = sharePairs(queryAt === -1 ? '' : head.slice(queryAt + 1))
+      .filter(pair => pair[0] !== null && !pair[0].startsWith(SHARE_PREFIX))
+      .map(pair => encodeURIComponent(pair[0]) + '=' + encodeURIComponent(pair[1]));
+    const encoded = shareEncode(tool, values);
+    const query = kept.concat(encoded ? [encoded] : []).join('&');
+    return path + (query ? '?' + query : '') + '#calculators/calc-' + tool.id;
+  }
+
+  const share = { encode: shareEncode, decode: shareDecode, apply: shareApply, link: shareLink, prefix: SHARE_PREFIX };
+
   const calcCss=`
     .calc-library{display:grid;gap:2rem}
     .calc-library :is(h2,h3,p){margin-block-start:0}
@@ -779,6 +898,8 @@
     .calc-library .calc-field label{font-size:.86rem;font-weight:600}
     .calc-library .calc-field :is(select,input){width:100%;background:var(--surface,Canvas);color:inherit;border:1px solid var(--line,rgba(120,130,140,.55));border-radius:.55rem;padding:.55rem .65rem;min-height:2.55rem;font:inherit}
     .calc-library .calc-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-block-end:.9rem}
+    .calc-library .calc-share{display:grid;gap:.4rem;margin-block-end:.6rem}
+    .calc-library .calc-share-url{width:100%;font:inherit;font-size:.86rem;padding:.45rem .6rem;border:1px solid var(--line,rgba(120,130,140,.34));border-radius:.5rem;background:transparent;color:inherit;direction:ltr;text-align:start}
     .calc-library .calc-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.5rem;margin-block:.7rem}
     .calc-library .calc-metrics .metric{min-width:0;overflow-wrap:anywhere}
     .calc-library .calc-metrics strong{font-size:1.12rem;white-space:normal;display:block}
@@ -827,7 +948,8 @@
       return `<details class="calc-card" id="${prefix}" data-calc="${tool.id}"><summary><span class="calc-summary-title">${escape(tool.title)}</span><span class="pill">${escape(tool.tag)}</span><span class="calc-summary-note muted"><bdi dir="ltr">${escape(tool.en)}</bdi></span></summary>
       <div class="calc-body"><p>${escape(tool.description)}</p>${tool.prompt?`<p class="notice calc-prompt">${escape(tool.prompt)}</p>`:``}
       <form novalidate aria-label="${escape(tool.title)}"><div class="calc-fields">${fieldsMarkup(tool.fields,prefix,escape)}</div>
-      <div class="calc-actions"><button type="submit" class="button primary">احسب</button><button type="reset" class="button">استعد المثال</button><button type="button" class="button" data-calc-export>تصدير CSV</button></div></form>
+      <div class="calc-actions"><button type="submit" class="button primary">احسب</button><button type="reset" class="button">استعد المثال</button><button type="button" class="button" data-calc-export>تصدير CSV</button><button type="button" class="button" data-calc-share>رابط المشاركة</button></div></form>
+      <div class="calc-share" data-calc-share-out role="status" aria-live="polite"></div>
       <div data-calc-result role="status" aria-live="polite"></div><div data-calc-table></div>
       <div class="calc-assumptions"><p><strong>طريقة الاحتساب</strong> ${escape(tool.formula)}</p><p><strong>افتراضات وحدود الاستخدام</strong> ${escape(tool.scope)}</p><p>${source(tool.ref)}${altRef}</p>${extra}</div></div></details>`;
     };
@@ -866,6 +988,36 @@
         if(lastOutcome.table) rows.push([],lastOutcome.table.headers,...lastOutcome.table.rows);
         Practice.download(`calc-${tool.id}.csv`,rows);
       });
+      const shareOut=card.querySelector('[data-calc-share-out]');
+      const shareNotice=markup=>{if(shareOut) shareOut.innerHTML=markup;};
+      const shareField=url=>`<input class="calc-share-url" type="text" readonly value="${shareAttr(url)}" aria-label="${shareAttr(shareText.label)}">`;
+      const shareCurrent=()=>{
+        let url;
+        try { url=shareLink(tool,readFields(form,tool.fields),location.href); }
+        catch(error) { shareNotice(`<p class="notice calc-error">${escape(error.message)}</p>`); return; }
+        try { history.replaceState(null,'',url); } catch(error) {}
+        shareNotice(`<p class="notice">${escape(shareText.manual)}</p>${shareField(url)}`);
+        if(navigator.clipboard&&navigator.clipboard.writeText){
+          Promise.resolve(navigator.clipboard.writeText(url))
+            .then(()=>shareNotice(`<p class="notice">${escape(shareText.copied)}</p>${shareField(url)}`))
+            .catch(()=>{});
+        }
+      };
+      card.querySelector('[data-calc-share]').addEventListener('click',shareCurrent);
+      const shared=shareDecode(tool,location.search);
+      if(Object.keys(shared.values).length){
+        tool.fields.forEach(field=>{
+          if(!(field.id in shared.values)) return;
+          const control=form.elements.namedItem(field.id);
+          if(control) control.value=String(shared.values[field.id]);
+        });
+        card.open=true;
+        calculate();
+        const notes=[shareText.restored];
+        if(shared.rejected.length) notes.push(shareText.rejected+' '+shared.rejected.join(', ')+'.');
+        if(shared.ignored) notes.push(shareText.rejected+' '+shared.ignored+' معاملاً غير معروف.');
+        shareNotice(`<p class="notice">${escape(notes.join(' '))}</p>`);
+      }
       card.addEventListener('toggle',()=>{if(card.open&&!output.childElementCount) calculate();});
       form.addEventListener('input',calculate);
       form.addEventListener('submit',event=>{event.preventDefault();calculate();});
@@ -877,6 +1029,7 @@
     id:'calculators', title:'المحاكيات والحاسبات', label:'المحاكيات والحاسبات', description:'حاسبات مهنية تفاعلية للعينات والأهمية والمحاسبة والتمويل.',
     keywords:'محاكاة حاسبة حساب تمارين audit risk TOC TOD IPE sampling ECL مخصص التوحيد اختبار الرقابة خطر المعاينة تكلفة إلى تكلفة',
     render, onAnchor(anchor){const el=document.getElementById(anchor);if(el&&el.classList.contains('calc-card')) el.open=true;}, links:tools.map(tool=>({title:tool.title,text:`${tool.en} • ${tool.description} ${tool.formula} ${tool.ref[0]}`,tag:groupMap[tool.group],anchor:`calc-${tool.id}`})),questions,
+    share,
     models:tools
   });
 })();
