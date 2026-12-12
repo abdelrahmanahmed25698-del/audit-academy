@@ -152,8 +152,12 @@ function visibleText(text) {
  */
 function scanFormatting(source, meta) {
   const findings = [];
-  const bilingual = shipsBilingualTable(source);
-  const declaresDateOptions = /dateOptions\s*:/.test(source);
+  const arabicTree = meta.tree === 'ar';
+  // Options passed by reference cannot be read statically; accept them only if
+  // the file's own dateOptions declaration pins both calendar and digits.
+  const dateOptionsPinned =
+    /dateOptions\s*:\s*\{[^}]*calendar\s*:[^}]*numberingSystem\s*:/.test(source) ||
+    /dateOptions\s*:\s*\{[^}]*numberingSystem\s*:[^}]*calendar\s*:/.test(source);
 
   for (const formatter of FORMATTERS) {
     formatter.re.lastIndex = 0;
@@ -162,55 +166,60 @@ function scanFormatting(source, meta) {
       const openIndex = match.index + match[0].length - 1;
       const args = argsAt(source, openIndex);
       const line = lineOf(source, match.index);
-      const pinned = /numberingSystem\s*:/.test(args) || /calendar\s*:/.test(args);
+      const digits = /numberingSystem\s*:/.test(args);
+      const calendar = /calendar\s*:/.test(args);
       const locale = firstQuoted(args);
+      const family = localeFamily(locale);
       const hasSecondArg = args.includes(',');
 
-      if (pinned) continue; // explicit digits + calendar: correct by construction
+      // Fully pinned: correct by construction.
+      if (digits && (formatter.kind !== 'date' || calendar)) continue;
 
-      if (locale) {
-        const family = localeFamily(locale);
-        if (family && family !== meta.tree) {
-          findings.push({
-            level: 'ERROR',
-            code: 'foreign-locale',
-            file: meta.file,
-            line,
-            message: formatter.name + " pins '" + locale + "' inside the " + meta.tree +
-              ' tree and does not pin the numbering system or calendar'
-          });
-          continue;
-        }
-        if (formatter.kind === 'date') {
-          findings.push({
-            level: 'WARN',
-            code: 'unpinned-calendar',
-            file: meta.file,
-            line,
-            message: formatter.name + " names '" + locale +
-              "' but no calendar/numberingSystem, so the output follows the host"
-          });
-        }
+      if (locale && family && family !== meta.tree) {
+        findings.push({
+          level: 'ERROR',
+          code: 'foreign-locale',
+          file: meta.file,
+          line,
+          message: formatter.name + " pins '" + locale + "' inside the " + meta.tree + ' tree'
+        });
         continue;
       }
 
-      // No locale literal at all.
-      if (formatter.kind === 'date') {
-        if (hasSecondArg && declaresDateOptions) continue; // passed via S.dateOptions
+      if (!locale && hasSecondArg && dateOptionsPinned) continue;
+
+      // `ar` and `ar-SA` are the *right* family but default to Arabic-Indic
+      // digits, so a family match is not enough: the digits must be pinned.
+      const mayUseArabicDigits = arabicTree && (!locale || family === 'ar');
+      if (mayUseArabicDigits && !digits) {
         findings.push({
           level: 'ERROR',
-          code: 'bare-date-format',
+          code: 'arabic-indic-digits',
           file: meta.file,
           line,
-          message: formatter.name + ' is called without a pinned calendar or numbering system'
+          message: formatter.name +
+            ' can render Arabic-Indic digits in the Arabic tree because the numbering system is not pinned to latn'
         });
-      } else if (!bilingual) {
+        continue;
+      }
+      if (formatter.kind === 'date' && mayUseArabicDigits && !calendar) {
+        findings.push({
+          level: 'ERROR',
+          code: 'hijri-calendar',
+          file: meta.file,
+          line,
+          message: formatter.name +
+            ' can select a non-Gregorian calendar in the Arabic tree because the calendar is not pinned'
+        });
+        continue;
+      }
+      if (formatter.kind === 'date' && !calendar) {
         findings.push({
           level: 'WARN',
-          code: 'host-number-format',
+          code: 'unpinned-calendar',
           file: meta.file,
           line,
-          message: formatter.name + ' inherits its numbering system from the host machine'
+          message: formatter.name + ' follows the host calendar'
         });
       }
     }
