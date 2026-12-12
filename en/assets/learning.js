@@ -91,15 +91,49 @@
     const item = answers[question.id] || {};
     return { correct:item.correct === true, due:Number(item.due) || 0, seen:Number(item.seen) || 0, streak:Number(item.streak) || 0, wrong:Number(item.wrong) || 0 };
   }
+  /* Spaced-repetition queue. It reads only what the practice record already
+     stores (seen, due, streak, wrong, correct) — no new key, no backend — and
+     answers one question: what should I review next? Overdue questions come
+     first, the most overdue at the head; then questions never answered; then
+     questions already scheduled into the future, soonest first. */
+  function reviewQueue(api, bank, now) {
+    const at = Number(now) || Date.now();
+    const rows = bank.map((question, index) => ({question, index, state:activity(api,question)}));
+    const byDue = (a,b) => a.state.due - b.state.due || a.index - b.index;
+    const due = rows.filter(row => row.state.seen && row.state.due <= at).sort(byDue).map(row => row.question);
+    const fresh = rows.filter(row => !row.state.seen).map(row => row.question);
+    const later = rows.filter(row => row.state.seen && row.state.due > at).sort(byDue).map(row => row.question);
+    return {due, fresh, later, ordered:[...due, ...fresh, ...later]};
+  }
+  /* Which part of the queue a question currently sits in. */
+  function queueState(api, question, now) {
+    const state = activity(api,question), at = Number(now) || Date.now();
+    if (!state.seen) return "new";
+    return state.due <= at ? "due" : "scheduled";
+  }
+  /* A plain-language reading of the stored due date. */
+  function scheduleLabel(api, question, now) {
+    const state = activity(api,question), at = Number(now) || Date.now();
+    if (!state.seen) return "Not answered yet";
+    const left = state.due - at;
+    if (left <= 0) return "Due now";
+    const minutes = Math.ceil(left / 60_000);
+    return minutes < 60 ? "Due in " + minutes + " min" : "Due in " + Math.ceil(left / day) + " day(s)";
+  }
+  /* Relevance inside a queue group: your role's topics and your weak spots
+     first, so the order stays personal without ever overriding due order. */
   function reviewOrder(api, bank, role) {
+    const queue = reviewQueue(api, bank), groupOf = new Map();
+    queue.due.forEach(question => groupOf.set(question.id, 0));
+    queue.fresh.forEach(question => groupOf.set(question.id, 1));
+    queue.later.forEach(question => groupOf.set(question.id, 2));
     const score = question => {
       const item = activity(api,question);
-      return (item.seen && item.due <= Date.now() ? 14 : 0) + (!item.seen ? 6 : 0) + (role[3].includes(question.topic) ? 4 : 0) +
-        (question.difficulty === role[4] ? 3 : 0) + (item.seen && !item.correct ? 5 : 0) + Math.min(4,item.wrong) + (String(question.id).startsWith("q-") ? 8 : 0);
+      return (role[3].includes(question.topic) ? 4 : 0) + (question.difficulty === role[4] ? 3 : 0) +
+        (item.seen && !item.correct ? 5 : 0) + Math.min(4,item.wrong) + (String(question.id).startsWith("q-") ? 8 : 0) - (question.legacyAnchor ? 6 : 0);
     };
-    const ordered = [...bank].map(question => ({question, rank:score(question), random:Math.random()})).sort((a,b) => b.rank - a.rank || a.random - b.random).map(row => row.question);
-    const legacy = ordered.filter(question => question.legacyAnchor), fresh = ordered.filter(question => !question.legacyAnchor);
-    return [...fresh.slice(0,3), ...legacy.slice(0,1), ...fresh.slice(3), ...legacy.slice(1)];
+    return [...bank].map((question, index) => ({question, index, group:groupOf.get(question.id) ?? 1, rank:score(question), random:Math.random()}))
+      .sort((a,b) => a.group - b.group || b.rank - a.rank || a.random - b.random).map(row => row.question);
   }
   function saveAnswer(api, question, correct) {
     const old = activity(api,question), correctRun = correct ? old.streak + 1 : 0;
@@ -250,10 +284,11 @@
       const role = roleBy(api.get("role","senior"));
       const bank = api.questionBank();
       const tried = bank.filter(question => activity(api,question).seen);
-      const due = tried.filter(question => activity(api,question).due <= Date.now());
+      const queue = reviewQueue(api, bank);
+      const due = queue.due;
       const right = tried.filter(question => activity(api,question).correct);
       const least = [...new Set(tried.filter(question=>!activity(api,question).correct).map(question=>question.topic))];
-      const recommended = reviewOrder(api,due.length ? due : bank,role).slice(0,4);
+      const recommended = reviewOrder(api,queue.ordered,role).slice(0,4);
       // The question on this page is answered here with the same grader the
       // learning path uses, so an answer given on this page is stored exactly
       // like one given on /learn/ and counts in every number below.
@@ -273,7 +308,9 @@
           '<p class="muted">There are no questions available yet.</p>') +
         (rest.length ? '<ul>' + rest.map(item => '<li><a href="' + api.href("learn","q-anchor-"+item.id) + '">' + api.escape(item.prompt) + '</a></li>').join("") + '</ul>' : '') + '</section>' +
         '<section class="panel"><h2>Bookmarked topics</h2>' + (bookmarks.length ? '<ul>' + bookmarks.map(item => '<li><a href="' + api.href("learn","lesson-" + item.id) + '">' + api.escape(item.title) + '</a></li>').join("") + '</ul>' :
-        '<p class="muted">Bookmark a topic while reading it and it will appear here.</p>') + '</section></div><section class="panel"><h2>Competencies of the ' + api.escape(role[1]) + '</h2><div class="grid two">' +
+        '<p class="muted">Bookmark a topic while reading it and it will appear here.</p>') + '</section></div><section class="panel" id="review-queue"><div class="section-head"><div><h2>Review queue</h2><p class="muted" id="queue-summary" role="status">' + queue.due.length + ' due now · ' + queue.fresh.length + ' not yet answered · ' + queue.later.length + ' scheduled ahead</p></div></div>' +
+        (queue.ordered.length ? '<ol id="review-queue-list">' + queue.ordered.slice(0,6).map((item,index) => '<li data-question-id="' + api.escape(item.id) + '" data-state="' + queueState(api,item) + '"><a href="' + api.href("learn","q-anchor-"+item.id) + '">' + api.escape(item.prompt) + '</a> <span class="pill">' + api.escape(scheduleLabel(api,item)) + '</span>' + (index === 0 ? ' <strong>' + (queue.due.length ? "Review next" : "Start here") + '</strong>' : '') + '</li>').join("") + '</ol>' : '') +
+        '<p class="muted">The queue follows the schedule already saved in this browser: questions that are due come first, the most overdue at the top, then questions you have not answered yet, then questions scheduled into the future. Answering a question reschedules it.</p></section><section class="panel"><h2>Competencies of the ' + api.escape(role[1]) + '</h2><div class="grid two">' +
         role[3].map(topic=> {
           const authored = bank.filter(item=>String(item.id).startsWith("q-"));
           const total = authored.filter(item=>item.topic===topic).length, success = authored.filter(item=>item.topic===topic && activity(api,item).streak >= 2).length;
