@@ -275,7 +275,9 @@ topics.forEach(function(t){
   if(st.read[id]){bRd.className='on'; t.classList.add('is-read');}
   bRd.onclick=function(){ st.read[id]=!st.read[id]; if(!st.read[id]) delete st.read[id]; bRd.textContent=st.read[id]?'✓ Read':'Mark as read'; bRd.classList.toggle('on',!!st.read[id]); t.classList.toggle('is-read',!!st.read[id]); save(); stats(); };
   var bNt=document.createElement('button'); bNt.textContent='📝 Note';
+  var noteHead=t.querySelector('h3'), noteTitle=noteHead?noteHead.textContent.replace(/\s+/g,' ').trim():'';
   var ta=document.createElement('textarea'); ta.className='v3-note'; ta.placeholder='Your note on this topic… saved on your device'; ta.value=st.notes[id]||''; ta.style.display= st.notes[id]?'block':'none';
+  ta.setAttribute('aria-label',(noteTitle?'Note on '+noteTitle:'Note on this topic')+' (saved on your device)');
   if(st.notes[id]) bNt.className='on';
   bNt.onclick=function(){ ta.style.display= ta.style.display==='none'?'block':'none'; if(ta.style.display==='block') ta.focus(); };
   ta.addEventListener('input',function(){ var v=ta.value.trim(); if(v) st.notes[id]=ta.value; else delete st.notes[id]; bNt.classList.toggle('on',!!v); save(); stats(); });
@@ -283,6 +285,22 @@ topics.forEach(function(t){
   var h=t.querySelector('h3'); if(h&&h.parentNode) h.parentNode.insertBefore(box,h.nextSibling); else t.insertBefore(box,t.firstChild);
   t.appendChild(ta);
 });
+
+/* ---------- note labels ---------- */
+/* A placeholder is not an accessible name: it disappears as soon as the learner
+   types, and screen readers do not announce it as a label. Every note field is
+   named after the topic it belongs to, which also tells the learner which note
+   they are editing when several topics are open at once. */
+function labelNotes(){
+  [].forEach.call(document.querySelectorAll('textarea.v3-note'),function(ta){
+    if(ta.getAttribute('aria-label'))return;
+    var article=ta.closest?ta.closest('article.topic'):null;
+    var head=article?article.querySelector('h1,h2,h3,h4'):null;
+    var name=head?head.textContent.replace(/\s+/g,' ').trim():'';
+    ta.setAttribute('aria-label',(name?'Note on '+name:'Note on this topic')+' (saved on your device)');
+  });
+}
+labelNotes();
 
 /* ---------- stats ---------- */
 function tagQuestions(){
