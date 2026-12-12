@@ -81,7 +81,7 @@ async function run() {
       const state = await storageState(page);
       const keys = await page.evaluate(store => Object.keys(localStorage).filter(key => key.startsWith(store + '-corrupt') || key === store + '-unreadable'), STORE);
       check(`${locale}: corrupted payload is salvaged, not discarded`, state === 'corrupt-salvaged', `state=${state}`);
-      check(`${locale}: learner is told the saved progress was unreadable`, !!shown && shown.visible && /unreadable|تعذّرت قراءة/.test(shown.text), JSON.stringify(shown));
+      check(`${locale}: learner is told the saved progress was unreadable`, !!shown && shown.visible && /unreadable|غير مقروء|تعذّرت قراءة/.test(shown.text), JSON.stringify(shown));
       check(`${locale}: unreadable payload is kept under a stable key`, keys.includes(STORE + '-unreadable'), keys.join(','));
       await saveNote(page, 'Checking that my progress survived.');
       const afterSave = await banner(page);
