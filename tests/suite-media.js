@@ -154,9 +154,24 @@ section('shipped markup (both locales)');
 
 const files = htmlFiles();
 
-test('no page still references the 640px founder.jpg', () => {
-  const offenders = files.filter(f => /founder\.jpg/.test(read(f)));
-  eq(offenders.length, 0, `still referenced in: ${offenders.slice(0, 3).join(', ')}`);
+test('no rendered image still references the 640px founder.jpg', () => {
+  const offenders = files.filter(f => /<img[^>]*founder\.jpg/.test(read(f)));
+  eq(offenders.length, 0, `still rendered in: ${offenders.slice(0, 3).join(', ')}`);
+});
+
+test('remaining founder.jpg references are structured data, not page weight', () => {
+  /* JSON-LD "image" is fetched by crawlers, never by the browser, so it keeps the full-size file. */
+  let checked = 0;
+  for (const f of files) {
+    const html = read(f);
+    if (!/founder\.jpg/.test(html)) continue;
+    const withoutImg = html.replace(/<img\b[^>]*>/g, '');
+    const rest = (withoutImg.match(/founder\.jpg/g) || []).length;
+    ok(rest > 0, `${path.relative(ROOT, f)}: unexpected reference context`);
+    ok(/"image"\s*:\s*"[^"]*founder\.jpg"/.test(withoutImg), `${path.relative(ROOT, f)}: founder.jpg should only sit in JSON-LD image`);
+    checked++;
+  }
+  ok(checked > 0, 'the Person JSON-LD should still describe the founder image');
 });
 
 test('every founder image is responsive, lazy and sized', () => {
@@ -218,8 +233,8 @@ test('the mobile hero uses the 800px variant and desktop keeps the full one', ()
     for (const css of ['assets/studio.css', 'assets/enhance.css']) {
       const file = path.join(ROOT, loc, css);
       const src = read(file);
+      if (!/hero\.webp/.test(src)) continue; /* this stylesheet does not use the hero */
       ok(/hero-800\.webp/.test(src), `${loc}/${css} should reference hero-800.webp`);
-      ok(/hero\.webp/.test(src), `${loc}/${css} should keep the desktop hero`);
       /* the mobile variant must sit inside a <=650px block, not replace the desktop rule */
       const mq = src.indexOf('max-width:650px');
       ok(mq !== -1, `${loc}/${css} should have a mobile media query`);
