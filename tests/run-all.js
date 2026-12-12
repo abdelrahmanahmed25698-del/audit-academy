@@ -23,7 +23,8 @@ const suites = [
   ['spaced repetition (browser, both locales)', './suite-spaced-review'],
   ['lazy modules (route weight, browser, both locales)', './suite-lazy-js'],
   ['response headers (CSP + HSTS enforced locally, both locales)', './suite-headers'],
-  ['content parity (Arabic vs English, section by section)', './suite-parity']
+  ['content parity (Arabic vs English, section by section)', './suite-parity'],
+  ['truthfulness (404 entry points, resume strip, /videos/ headings + counts)', './suite-truthfulness']
 ];
 
 (async () => {
