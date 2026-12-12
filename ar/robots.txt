@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://abdelrahman-audit-academy.pages.dev/sitemap.xml
+Sitemap: https://auditdose.pages.dev/sitemap.xml
