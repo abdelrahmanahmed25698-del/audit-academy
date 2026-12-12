@@ -365,8 +365,25 @@ const Academy = (() => {
   }
   const escape = value => String(value ?? "").replace(/[&<>"']/g, character =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
-  const format = (value, digits = 2) => Number.isFinite(value) ?
-    new Intl.NumberFormat("en-US", { maximumFractionDigits: digits }).format(value) : "—";
+  /* One place decides how numbers and dates are rendered for this tree.
+     Digits stay Western (latn) on purpose: every other figure on the site is
+     Western, so letting the Arabic tree emit Arabic-Indic digits (١٢) beside
+     12 inside one table reads as a defect, not as localisation.
+     Dates pin the Gregorian calendar: ar-SA alone allows the Umm al-Qura
+     calendar, so an attempt dated 12/12/2026 could print as another year. */
+  const L10N = {
+    locale: "ar",
+    number: (value, digits = 2) => Number.isFinite(value)
+      ? new Intl.NumberFormat(L10N.locale, { maximumFractionDigits: digits, numberingSystem: "latn" }).format(value)
+      : "—",
+    date: (value, options) => {
+      const date = value instanceof Date ? value : new Date(Number(value) || 0);
+      return new Intl.DateTimeFormat(L10N.locale, Object.assign({
+        calendar: "gregory", numberingSystem: "latn", year: "numeric", month: "2-digit", day: "2-digit"
+      }, options)).format(date);
+    }
+  };
+  const format = (value, digits = 2) => L10N.number(value, digits);
   const get = (key, fallback) => Object.hasOwn(state, key) ? state[key] : fallback;
   const storageMessage = kind => ({
     "corrupt": "تعذّرت قراءة تقدّمك المحفوظ في هذا المتصفح، لذا لم يُحمَّل. أُبقيت نسخة على هذا الجهاز واستُعيد ما أمكن استعادته — صدّر ملف التقدم الآن للاحتفاظ بنسخة آمنة.",
@@ -1277,7 +1294,7 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
   }
   return { register, start, ensure, modules: () => [...modules.keys()], manifest: Object.keys(manifest), code: { pack: packCode, unpack: unpackCode, apply: applyCode }, handoff: { merge: mergeProgress, pack: packHandoff, unpack: unpackHandoff, key: handoffKey, max: handoffMax, lang: handoffLang },
     links: { owners: anchorOwners, target: linkTarget, records: () => searchRecords || (buildSearch(), searchRecords) || [] },
-    storage: () => storageState, unreadable: () => unreadable, isDurable: () => durable };
+    storage: () => storageState, unreadable: () => unreadable, isDurable: () => durable, l10n: L10N };
 })();
 
 /* PWA: register the worker, inject the manifest, and offer updates.
