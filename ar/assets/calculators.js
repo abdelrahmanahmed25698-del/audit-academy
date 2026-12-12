@@ -789,11 +789,12 @@
       const at = part.indexOf('=');
       const keyPart = at === -1 ? part : part.slice(0, at);
       const valuePart = at === -1 ? '' : part.slice(at + 1);
-      try {
-        pairs.push([decodeURIComponent(keyPart.replace(/\+/g, ' ')), decodeURIComponent(valuePart.replace(/\+/g, ' '))]);
-      } catch (error) {
-        pairs.push([null, null]);
-      }
+      // نفك المفتاح والقيمة كلًا على حدة: قيمة مشوّهة (`%ZZ`) يجب أن تُنسَب إلى حقلها
+      // حتى يُبلَّغ عنها، بينما مفتاح مشوّه يُهمَل ببساطة.
+      let key = null, value = null;
+      try { key = decodeURIComponent(keyPart.replace(/\+/g, ' ')); } catch (error) { key = null; }
+      try { value = decodeURIComponent(valuePart.replace(/\+/g, ' ')); } catch (error) { value = null; }
+      pairs.push([key, value]);
     });
     return pairs;
   }
@@ -870,7 +871,7 @@
     const queryAt = head.indexOf('?');
     const path = queryAt === -1 ? head : head.slice(0, queryAt);
     const kept = sharePairs(queryAt === -1 ? '' : head.slice(queryAt + 1))
-      .filter(pair => pair[0] !== null && !pair[0].startsWith(SHARE_PREFIX))
+      .filter(pair => pair[0] !== null && pair[1] !== null && !pair[0].startsWith(SHARE_PREFIX))
       .map(pair => encodeURIComponent(pair[0]) + '=' + encodeURIComponent(pair[1]));
     const encoded = shareEncode(tool, values);
     const query = kept.concat(encoded ? [encoded] : []).join('&');
