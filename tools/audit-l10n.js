@@ -22,10 +22,10 @@
  *     language — filenames, the other half of a LANG table, bilingual search
  *     synonyms, diacritic normalisation, glossary term pairs — so a checker
  *     that simply greps for Arabic drowns in false positives and gets ignored.
- *     This tool therefore reports a cross-tree defect only for strings that
- *     actually land on screen (a UI label, or an innerHTML/textContent sink),
- *     and only when they are outside the other language's own LANG block.
- *     Everything else is counted and classified, not flagged.
+ *     This tool therefore reports a cross-tree defect only for a string that
+ *     actually lands on screen (a UI label, or an innerHTML/textContent sink),
+ *     and only when it sits outside a comment and outside the other language's
+ *     own LANG block. Everything else is counted and classified, not flagged.
  */
 
 const fs = require('fs');
@@ -44,7 +44,7 @@ const FORMATTERS = [
   { name: 'toLocaleTimeString', kind: 'date', re: /\.toLocaleTimeString\s*\(/g }
 ];
 
-/* Strings that reach the learner's screen. */
+/* String literals that are assigned to a rendered slot. */
 const UI_PATTERNS = [
   /(?:label|title|text|note|message|msg|heading|placeholder|desc|description|summary|hint|error|status|caption|alt|ariaLabel|aria-label|value)\s*[:=]\s*(["'`])([\s\S]*?)\1/g,
   /(?:innerHTML|outerHTML|textContent|innerText|insertAdjacentHTML|alert|confirm|prompt)\s*(?:=|\()\s*(["'`])([\s\S]*?)\1/g
@@ -86,8 +86,23 @@ function shipsBilingualTable(source) {
 }
 
 /**
- * Character ranges of every `key: { ... }` block in a file, so strings that
- * belong to the *other* language's copy can be recognised as deliberate.
+ * Character ranges of every comment. Text inside a comment never reaches the
+ * learner, so a string quoted there is documentation, not a defect.
+ * `(?<!:)` keeps `https://` inside a string literal from opening a comment.
+ */
+function commentRanges(source) {
+  const ranges = [];
+  const pattern = /\/\*[\s\S]*?\*\/|(?<!:)\/\/[^\n]*/g;
+  let match;
+  while ((match = pattern.exec(source)) !== null) {
+    ranges.push([match.index, match.index + match[0].length]);
+  }
+  return ranges;
+}
+
+/**
+ * Character ranges of every `key: { ... }` block, so strings belonging to the
+ * *other* language's copy can be recognised as deliberate.
  */
 function blockRanges(source, key) {
   const ranges = [];
@@ -113,6 +128,19 @@ function blockRanges(source, key) {
 
 function within(ranges, index) {
   return ranges.some(([start, end]) => index >= start && index <= end);
+}
+
+/**
+ * What a rendered string actually says: drop HTML tags, entities and `${...}`
+ * holes so markup and interpolation cannot be mistaken for English prose.
+ */
+function visibleText(text) {
+  return text
+    .replace(/\$\{[\s\S]*?\}/g, ' ')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&[a-z]+;|&#\d+;/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 /* ------------------------------------------------- formatting analysis */
@@ -238,14 +266,14 @@ function scanCrossTree(source, meta) {
     tally[kind] = (tally[kind] || 0) + 1;
   });
 
-  // Strings in the other language that live in that language's own LANG block
-  // are deliberate: that block is never rendered in this tree.
   const otherLang = meta.tree === 'en' ? 'ar' : 'en';
   const foreignBlocks = bilingual ? blockRanges(source, otherLang) : [];
+  const comments = commentRanges(source);
 
   const findings = [];
   for (const ui of uiStrings(source)) {
-    if (within(foreignBlocks, ui.index)) continue;
+    if (within(foreignBlocks, ui.index)) continue; // the other language's own copy
+    if (within(comments, ui.index)) continue;      // documentation, never rendered
     const arabic = ARABIC_CHAR.test(ui.text);
 
     if (meta.tree === 'en' && arabic) {
@@ -254,20 +282,22 @@ function scanCrossTree(source, meta) {
         code: 'cross-tree-ui',
         file: meta.file,
         line: lineOf(source, ui.index),
-        message: 'Arabic text is rendered by the English tree: "' + ui.text.slice(0, 60) + '"'
+        message: 'Arabic text is rendered by the English tree: "' +
+          visibleText(ui.text).slice(0, 60) + '"'
       });
       continue;
     }
 
     if (meta.tree === 'ar' && !arabic) {
-      const words = (ui.text.match(/[A-Za-z][A-Za-z'’-]*/g) || []).length;
+      const prose = visibleText(ui.text);
+      const words = (prose.match(/[A-Za-z][A-Za-z'’-]*/g) || []).length;
       if (words >= 3) {
         findings.push({
           level: 'WARN',
           code: 'cross-tree-ui',
           file: meta.file,
           line: lineOf(source, ui.index),
-          message: 'English text is rendered by the Arabic tree: "' + ui.text.slice(0, 60) + '"'
+          message: 'English text is rendered by the Arabic tree: "' + prose.slice(0, 60) + '"'
         });
       }
     }
@@ -354,6 +384,8 @@ module.exports = {
   classifyLine,
   shipsBilingualTable,
   blockRanges,
+  commentRanges,
+  visibleText,
   uiStrings,
   argsAt,
   firstQuoted,
