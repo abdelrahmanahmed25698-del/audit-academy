@@ -27,6 +27,10 @@ function docFor(root, route) {
 
 const ROUTES = ['/', '/reference.html', '/standards/', '/glossary/', '/assertions/', '/learn/', '/calculators/', '/itemexam/'];
 
+// compareRoute applies defaults only in main(), so the thresholds are passed
+// explicitly here; an empty object would silently disable the thin check.
+const OPTS = { threshold: 0.8, relThreshold: 0.75, structThreshold: 0.75 };
+
 module.exports = async function run() {
   section('content parity (Arabic vs English, section by section)');
 
@@ -35,7 +39,7 @@ module.exports = async function run() {
   for (const route of ROUTES) {
     const arDoc = docFor('ar', route);
     const enDoc = docFor('en', route);
-    const result = compareRoute(route, arDoc, enDoc, {});
+    const result = compareRoute(route, arDoc, enDoc, OPTS);
 
     const missing = result.findings.filter(f => f.kind === 'missing');
     const empty = result.findings.filter(f => f.kind === 'empty');
@@ -85,7 +89,7 @@ module.exports = async function run() {
   const arHtml = `<main>
     <section id="s1"><h2>واحد</h2><p>الفقرة الأولى من القسم.</p></section>
   </main>`;
-  const control = compareRoute('/control', parseUnits(arHtml), parseUnits(enHtml), {});
+  const control = compareRoute('/control', parseUnits(arHtml), parseUnits(enHtml), OPTS);
 
   test('reports a section that exists only in English as missing', () => {
     const missing = control.findings.filter(f => f.kind === 'missing');
@@ -101,7 +105,7 @@ module.exports = async function run() {
   });
 
   test('does not invent findings when both locales are identical', () => {
-    const same = compareRoute('/same', parseUnits(enHtml), parseUnits(enHtml), {});
+    const same = compareRoute('/same', parseUnits(enHtml), parseUnits(enHtml), OPTS);
     eq(same.findings.length, 0, 'identical trees must produce no findings');
   });
 };
