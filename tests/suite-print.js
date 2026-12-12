@@ -61,7 +61,7 @@ const printBlock = css => {
 };
 
 /* Reads, in print media, the computed style + geometry of a selector. */
-const probe = `(sel) => {
+function probe(sel) {
   const el = document.querySelector(sel);
   if (!el) return { found: false };
   const cs = getComputedStyle(el);
@@ -76,7 +76,7 @@ const probe = `(sel) => {
     fontSize: cs.fontSize,
     painted: cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 && r.height > 0
   };
-}`;
+}
 
 async function runLocale(browser, locale) {
   const { server, url } = await startServer(path.join(ROOT, locale));
