@@ -189,6 +189,129 @@ const Academy = (() => {
     }
     return { state: merged, report };
   }
+  /* ---- portable restore code --------------------------------------------
+     A code carries the same progress fields as the exported file except the
+     free-text note: it is private and potentially long, and a code is meant to
+     be pasted into a chat or read over a phone. The payload is LZW-compressed
+     over UTF-8 bytes and written in Crockford base32 (no I, L, O or U), so a
+     code survives being retyped, and a 32-bit checksum is verified before any
+     decoding, so a truncated or edited code is rejected without touching the
+     saved progress. */
+  const codePrefix = "ACA1";
+  const codeAlphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+  const codeMaxLength = 24000;
+  function lzwEncode(bytes) {
+    const dictionary = new Map();
+    const codes = [];
+    let next = 256;
+    if (!bytes.length) return codes;
+    let current = String.fromCharCode(bytes[0]);
+    for (let index = 1; index < bytes.length; index++) {
+      const character = String.fromCharCode(bytes[index]);
+      const candidate = current + character;
+      if (dictionary.has(candidate)) { current = candidate; continue; }
+      codes.push(current.length === 1 ? current.charCodeAt(0) : dictionary.get(current));
+      if (next < 65536) dictionary.set(candidate, next++);
+      current = character;
+    }
+    codes.push(current.length === 1 ? current.charCodeAt(0) : dictionary.get(current));
+    return codes;
+  }
+  function lzwDecode(codes) {
+    const dictionary = [];
+    const bytes = [];
+    let next = 256, previous = null;
+    for (const code of codes) {
+      if (!Number.isInteger(code) || code < 0 || code > 65535) throw new Error("bad code");
+      let entry;
+      if (code < 256) entry = String.fromCharCode(code);
+      else if (dictionary[code - 256] !== undefined) entry = dictionary[code - 256];
+      else if (previous !== null) entry = previous + previous[0];
+      else throw new Error("bad code");
+      for (let index = 0; index < entry.length; index++) bytes.push(entry.charCodeAt(index));
+      if (previous !== null && next < 65536) { dictionary[next - 256] = previous + entry[0]; next++; }
+      previous = entry;
+    }
+    return bytes;
+  }
+  function base32Encode(bytes) {
+    let text = "", buffer = 0, bits = 0;
+    for (const byte of bytes) {
+      buffer = buffer << 8 | byte;
+      bits += 8;
+      while (bits >= 5) { text += codeAlphabet[buffer >>> bits - 5 & 31]; bits -= 5; }
+      buffer &= (1 << bits) - 1;
+    }
+    if (bits > 0) text += codeAlphabet[buffer << 5 - bits & 31];
+    return text;
+  }
+  function base32Decode(text) {
+    const bytes = [];
+    let buffer = 0, bits = 0;
+    for (const raw of String(text)) {
+      let character = raw.toUpperCase();
+      if (character === "I" || character === "L") character = "1";
+      else if (character === "O") character = "0";
+      const value = codeAlphabet.indexOf(character);
+      if (value < 0) throw new Error("bad alphabet");
+      buffer = buffer << 5 | value;
+      bits += 5;
+      if (bits >= 8) { bytes.push(buffer >>> bits - 8 & 255); bits -= 8; buffer &= (1 << bits) - 1; }
+    }
+    return bytes;
+  }
+  function codeChecksum(bytes) {
+    let hash = 0x811c9dc5;
+    for (const byte of bytes) { hash ^= byte; hash = Math.imul(hash, 0x01000193) >>> 0; }
+    return hash >>> 0;
+  }
+  /* Exactly the fields the progress file carries, minus the note. */
+  function carriedProgress() {
+    const carried = {};
+    for (const key of ["bookmarks","lessonDone","practice","ea-answers","ea-inputs","ifrs18-lab","studioRoadmap","theme","mode","role","lesson","lastActivity"])
+      if (state[key] !== undefined) carried[key] = state[key];
+    if (plainState(state.mockExams) && Array.isArray(state.mockExams.attempts)) carried.mockExams = { attempts: state.mockExams.attempts.slice(-25) };
+    return carried;
+  }
+  function packCode() {
+    const text = JSON.stringify({ type:"audit-academy-code", version:1, progress:carriedProgress() });
+    const packed = [];
+    for (const code of lzwEncode(bytesOf(text))) packed.push(code >> 8, code & 255);
+    const sum = codeChecksum(packed);
+    const sumText = base32Encode([sum >>> 24 & 255, sum >>> 16 & 255, sum >>> 8 & 255, sum & 255]);
+    return codePrefix + "-" + sumText + "-" + base32Encode(packed).replace(/(.{6})(?=.)/g, "$1-");
+  }
+  function unpackCode(value) {
+    const invalid = () => { throw new Error("رمز الاستعادة غير صالح — تأكد من نسخه كاملًا دون تغيير."); };
+    const raw = String(value ?? "").replace(/[\s\u200e\u200f\u2066-\u2069_-]+/g, "").toUpperCase();
+    if (!raw) throw new Error("الصق رمز استعادة أولًا.");
+    if (raw.length > codeMaxLength) throw new Error("هذا الرمز أطول من أي رمز تصدره هذه الأكاديمية.");
+    if (!raw.startsWith(codePrefix)) invalid();
+    const rest = raw.slice(codePrefix.length);
+    if (rest.length < 9) invalid();
+    let packed = [], sumBytes = [];
+    try { sumBytes = base32Decode(rest.slice(0, 7)); packed = base32Decode(rest.slice(7)); } catch { invalid(); }
+    if (sumBytes.length !== 4 || packed.length % 2) invalid();
+    const sum = (sumBytes[0] << 24 | sumBytes[1] << 16 | sumBytes[2] << 8 | sumBytes[3]) >>> 0;
+    if (sum !== codeChecksum(packed)) invalid();
+    const codes = [];
+    for (let index = 0; index < packed.length; index += 2) codes.push(packed[index] << 8 | packed[index + 1]);
+    let payload;
+    try { payload = JSON.parse(textOf(lzwDecode(codes))); } catch { invalid(); }
+    if (!payload || payload.type !== "audit-academy-code" || payload.version !== 1 || !isObject(payload.progress)) invalid();
+    return payload.progress;
+  }
+  /* Merge, never replace: the code adds what is missing here and keeps what is
+     already saved on this device, so restoring cannot overwrite newer work. */
+  function applyCode(value) {
+    const incoming = sanitizeProgress(unpackCode(value));
+    const merged = mergeProgress(state, incoming);
+    state = merged.state;
+    persist();
+    theme(get("theme","light"));
+    document.dispatchEvent(new CustomEvent("academy:update", { detail:{ key:"restore-code" } }));
+    return merged.report;
+  }
   (function receiveHandoff() {
     const hash = location.hash.slice(1);
     if (!hash.startsWith(handoffKey + "=")) return;
@@ -300,7 +423,7 @@ const Academy = (() => {
     }))),
     ...legacyData.quiz
   ];
-  const api = { format, escape, get, set, source, term, link, href, questionBank, navigate, backup, restore, isDurable: () => durable,
+  const api = { format, escape, get, set, source, term, link, href, questionBank, navigate, backup, restore, packCode, unpackCode, applyCode, isDurable: () => durable,
     storage: () => storageState, unreadable: () => unreadable, salvage: salvageJson, recoveryKey };
 const activityPages = ["learn","engagement","statements","ifrs18","calculators","practicehub","quality","sampling","reviewroom","revenuedesk"];
   const groups = [
@@ -1141,7 +1264,7 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
     else firstRoute();
     setTimeout(() => ensureAll(), 120);
   }
-  return { register, start, ensure, modules: () => [...modules.keys()], manifest: Object.keys(manifest), handoff: { merge: mergeProgress, pack: packHandoff, unpack: unpackHandoff, key: handoffKey, max: handoffMax, lang: handoffLang },
+  return { register, start, ensure, modules: () => [...modules.keys()], manifest: Object.keys(manifest), code: { pack: packCode, unpack: unpackCode, apply: applyCode }, handoff: { merge: mergeProgress, pack: packHandoff, unpack: unpackHandoff, key: handoffKey, max: handoffMax, lang: handoffLang },
     links: { owners: anchorOwners, target: linkTarget, records: () => searchRecords || (buildSearch(), searchRecords) || [] },
     storage: () => storageState, unreadable: () => unreadable, isDurable: () => durable };
 })();
