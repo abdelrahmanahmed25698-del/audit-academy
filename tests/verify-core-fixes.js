@@ -1,35 +1,40 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * Regression tests for three core.js defects, run against BOTH locale mirrors
- * (en/ and ar/), because the two core.js files are hand-maintained copies.
+ * Regression tests for the core.js fixes, run against BOTH locale mirrors
+ * (en/ and ar/), because en/assets/core.js and ar/assets/core.js are
+ * hand-maintained copies that drift apart.
  *
- *   1. show() — the home view rendered head="" so no #title-home element ever
- *      existed, yet the section still got aria-labelledby="title-home". That is
- *      an invalid IDREF: the home section had no accessible name.
+ *   1. search-categories build — was `byId("search-categories").innerHTML +=`
+ *      which re-serialises and re-parses existing children on every build.
+ *      Now guarded by a `data-built` marker and uses insertAdjacentHTML, so the
+ *      static <legend> survives and a second build cannot duplicate the radios.
+ *      NOTE: a literal second Academy.start() is not reachable — register()
+ *      throws "Duplicate academy module library" before the fieldset code — so
+ *      the guard is proven by its observable contract (unique radio values,
+ *      one legend, marker set) plus a source assertion that the destructive
+ *      pattern is gone.
  *
- *   2. start() — `byId("search-categories").innerHTML += ...` re-serialised and
- *      re-parsed the container and appended. A second boot produced duplicate
- *      radio groups and destroyed any state inside the fieldset.
+ *   2. print() details restore — the non-library branch opened every <details>
+ *      and relied solely on "afterprint" to put them back. A browser that
+ *      never fires afterprint (cancelled dialog, some mobile/embedded engines)
+ *      left every panel forced open. It now schedules the same 60s idempotent
+ *      fallback the library branch already had.
  *
- *   3. print() — the non-library branch restored <details> state from
- *      `afterprint` alone. The library branch already paired that with a
- *      setTimeout fallback because afterprint is not guaranteed. Without the
- *      fallback, a browser that never fires it leaves every <details> forced
- *      open and the reader's expand/collapse state is lost for good.
- *
- * Each assertion is written to pin the CAUSE, so it fails on the old code:
- *   - home view must have no aria-labelledby, and must resolve if present
- *   - radio count must be identical before/after a second Academy.start()
- *   - a 60000ms fallback timer must actually be registered by print(), and
- *     firing it must restore the pre-print open/closed state
+ *   3. home view aria-labelledby — an invariant guard, not a fix. The home view
+ *      is built with head="" but portal.js renders <h1 id="title-home"> inside
+ *      .view-body, so aria-labelledby="title-home" is valid and must keep
+ *      resolving to a heading INSIDE the view.
  */
-const http = require('http');
+
 const fs = require('fs');
 const path = require('path');
-const { chromium } = require('/opt/appjet/browser/node_modules/playwright');
+const http = require('http');
 
+const ROOT = path.resolve(__dirname, '..');
 const CHROME = '/opt/appjet/browser-binaries/chromium-1234/chrome-linux64/chrome';
+const PLAYWRIGHT = '/opt/appjet/browser/node_modules/playwright/index.js';
+
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -37,201 +42,231 @@ const TYPES = {
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
-  '.webp': 'image/webp',
   '.jpg': 'image/jpeg',
-  '.woff': 'font/woff',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
   '.woff2': 'font/woff2',
   '.ico': 'image/x-icon'
 };
 
-const LOCALES = [
-  { id: 'en', homeLabel: 'Home', routes: ['judgement', 'reporting', 'engagement', 'standards'] },
-  { id: 'ar', homeLabel: 'الرئيسية', routes: ['judgement', 'reporting', 'engagement', 'standards'] }
-];
-
-function serve(root) {
-  return new Promise((resolve, reject) => {
+function serve(rootDir) {
+  return new Promise(resolve => {
     const server = http.createServer((req, res) => {
-      let rel = decodeURIComponent(req.url.split('?')[0].split('#')[0]);
-      if (rel === '/' || rel === '') rel = '/index.html';
-      let file = path.join(root, rel);
-      if (!file.startsWith(root)) { res.writeHead(403); res.end(); return; }
+      let urlPath;
+      try { urlPath = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { urlPath = '/'; }
+      let file = path.join(rootDir, urlPath);
+      if (!file.startsWith(rootDir)) { res.writeHead(403); res.end(); return; }
       if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
       if (!fs.existsSync(file) && fs.existsSync(file + '.html')) file += '.html';
       if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
       res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
       fs.createReadStream(file).pipe(res);
     });
-    server.on('error', reject);
-    server.listen(0, '127.0.0.1', () => resolve(server));
+    server.listen(0, '127.0.0.1', () => resolve({ server, port: server.address().port }));
   });
 }
 
-const failures = [];
-function check(label, actual, expected) {
-  const ok = JSON.stringify(actual) === JSON.stringify(expected);
-  console.log(`${ok ? 'PASS' : 'FAIL'}  ${label}: ${JSON.stringify(actual)}${ok ? '' : ` (expected ${JSON.stringify(expected)})`}`);
-  if (!ok) failures.push(label);
+const results = [];
+function check(name, actual, expected) {
+  const pass = JSON.stringify(actual) === JSON.stringify(expected);
+  results.push({ name, pass, actual, expected });
+  const shown = typeof actual === 'object' ? JSON.stringify(actual) : String(actual);
+  console.log(`  ${pass ? 'PASS' : 'FAIL'}  ${name}` + (pass ? '' : `  (got ${shown}, expected ${JSON.stringify(expected)})`));
+  return pass;
+}
+function info(name, value) {
+  console.log(`  INFO  ${name}: ${JSON.stringify(value)}`);
 }
 
-// Reads the generated category radios plus the static legend of the fieldset.
-const readCategories = () => {
-  const slot = document.getElementById('search-categories');
-  if (!slot) return { missing: true };
-  return {
-    radios: slot.querySelectorAll('input[name="academy-category"]').length,
-    labels: slot.querySelectorAll('label').length,
-    checked: slot.querySelectorAll('input[name="academy-category"]:checked').length,
-    legends: slot.querySelectorAll('legend').length,
-    legendText: (slot.querySelector('legend') || {}).textContent || ''
-  };
-};
+// Routes that render <details>, ordered by how many they contain.
+const ROUTES = ['reporting', 'engagement', 'itemexam', 'revenue', 'standards', 'calculators', 'estimates', 'review', 'learning'];
+
+async function pickDetailsRoute(page) {
+  let best = null;
+  for (const route of ROUTES) {
+    await page.evaluate(r => { location.hash = '#' + r; }, route);
+    try {
+      await page.waitForSelector(`#view-${route} details`, { timeout: 5000 });
+    } catch {
+      continue;
+    }
+    // Some modules (judgement.js) deliberately re-close their <details> when a
+    // prerequisite textarea is empty. Only trust panels that stay open.
+    await page.evaluate(r => {
+      document.getElementById('view-' + r).querySelectorAll('details').forEach(d => { d.open = true; });
+    }, route);
+    await page.waitForTimeout(120);
+    const stayed = await page.evaluate(r =>
+      [...document.getElementById('view-' + r).querySelectorAll('details')].map(d => d.open), route);
+    const unguarded = stayed.map((open, i) => (open ? i : -1)).filter(i => i >= 0);
+    if (unguarded.length && (!best || unguarded.length > best.unguarded.length)) {
+      best = { route, unguarded };
+      if (unguarded.length >= 2) break;
+    }
+  }
+  return best;
+}
 
 async function runLocale(browser, locale) {
-  const root = path.join(__dirname, '..', locale.id);
-  const server = await serve(root);
-  const { port } = server.address();
+  console.log(`\n===== ${locale.code.toUpperCase()} =====`);
+  const { server, port } = await serve(locale.dir);
   const base = `http://127.0.0.1:${port}`;
-  const ctx = await browser.newContext();
-  const page = await ctx.newPage();
-  const pageErrors = [];
-  page.on('pageerror', e => pageErrors.push(String(e)));
-  page.on('console', m => { if (m.type() === 'error') console.log(`  [${locale.id}] CONSOLE ERROR:`, m.text()); });
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(String(e && e.message || e)));
 
   try {
-    console.log(`\n===== ${locale.id.toUpperCase()} =====`);
+    await page.goto(base + '/index.html#home', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#title-home', { timeout: 20000 });
 
-    // ---------- 1. aria-labelledby on the home view ----------
-    await page.goto(`${base}/index.html#home`, { waitUntil: 'load' });
-    await page.waitForSelector('#view-home', { timeout: 20000 });
-
-    const home = await page.evaluate(() => {
+    // ---------- 3. home view aria-labelledby invariant ----------
+    const a11y = await page.evaluate(() => {
       const view = document.getElementById('view-home');
       const labelledby = view.getAttribute('aria-labelledby');
+      const ref = labelledby ? document.getElementById(labelledby) : null;
       return {
+        duplicates: document.querySelectorAll('#view-home').length,
         labelledby,
-        label: view.getAttribute('aria-label'),
-        headingExists: !!document.getElementById('title-home'),
-        idrefResolves: labelledby ? !!document.getElementById(labelledby) : null
+        resolves: !!ref,
+        inside: !!(ref && view.contains(ref)),
+        tag: ref ? ref.tagName : null,
+        text: ref ? ref.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) : null
       };
     });
+    check('aria: home view is labelled', a11y.labelledby, 'title-home');
+    check('aria: IDREF resolves to an element', a11y.resolves, true);
+    check('aria: resolved heading lives inside the home view', a11y.inside, true);
+    check('aria: resolved element is the H1', a11y.tag, 'H1');
+    info('aria: heading used for the accessible name', a11y.text);
+    if (a11y.duplicates > 1) info('aria: WARNING duplicate #view-home elements', a11y.duplicates);
 
-    console.log(`  home view: ${JSON.stringify(home)}`);
-    check(`${locale.id}: home renders no #title-home heading`, home.headingExists, false);
-    check(`${locale.id}: home view has no dangling aria-labelledby`, home.labelledby, null);
-    check(`${locale.id}: home view has an aria-label fallback`, home.label, locale.homeLabel);
-
-    // A non-home view must keep its real heading reference.
-    await page.evaluate(() => { location.hash = '#progress'; });
-    await page.waitForSelector('#view-progress', { timeout: 20000 });
-    const progress = await page.evaluate(() => {
-      const view = document.getElementById('view-progress');
-      const labelledby = view && view.getAttribute('aria-labelledby');
-      return { labelledby, idrefResolves: labelledby ? !!document.getElementById(labelledby) : false };
+    // ---------- 1. search-categories build contract ----------
+    const cats = await page.evaluate(() => {
+      const field = document.getElementById('search-categories');
+      const radios = [...field.querySelectorAll('input[name="academy-category"]')];
+      return {
+        radios: radios.length,
+        labels: field.querySelectorAll('label').length,
+        uniqueValues: new Set(radios.map(r => r.value)).size,
+        checked: radios.filter(r => r.checked).length,
+        legends: field.querySelectorAll('legend').length,
+        marker: field.dataset.built || null
+      };
     });
-    check(`${locale.id}: progress view keeps aria-labelledby`, progress.labelledby, 'title-progress');
-    check(`${locale.id}: progress aria-labelledby resolves to a real element`, progress.idrefResolves, true);
+    check('categories: radios rendered', cats.radios >= 2, true);
+    check('categories: one label per radio', cats.labels, cats.radios);
+    check('categories: no duplicated radio values', cats.uniqueValues, cats.radios);
+    check('categories: exactly one preselected', cats.checked, 1);
+    check('categories: static <legend> preserved', cats.legends, 1);
+    check('categories: build marker set', cats.marker, '1');
 
-    // ---------- 2. search-categories idempotency ----------
-    const before = await page.evaluate(readCategories);
-    console.log(`  categories before 2nd boot: ${JSON.stringify(before)}`);
+    // ---------- 1b. the destructive pattern is gone from the source ----------
+    const src = fs.readFileSync(locale.core, 'utf8');
+    check('categories: destructive innerHTML += removed from source',
+      /search-categories"\)\.innerHTML\s*\+=/.test(src), false);
+    check('categories: guarded build present in source',
+      /categorySlot\.dataset\.built/.test(src), true);
 
-    // Second boot: every page calls Academy.start(), so a repeat is the real
-    // scenario in which the old innerHTML += duplicated the radio group.
-    const startResult = await page.evaluate(() => {
-      try { Academy.start(); return 'ok'; } catch (e) { return String(e); }
-    });
-    check(`${locale.id}: second Academy.start() did not throw`, startResult, 'ok');
+    // ---------- 2. print() details restore ----------
+    const target = await pickDetailsRoute(page);
+    check('print: found a route with unguarded <details>', !!target, true);
+    if (!target) return;
 
-    const after = await page.evaluate(readCategories);
-    console.log(`  categories after 2nd boot:  ${JSON.stringify(after)}`);
+    const { route, unguarded } = target;
+    info('print: route under test', route);
+    info('print: unguarded <details> indices', unguarded);
 
-    check(`${locale.id}: radio count unchanged after second boot`, after.radios, before.radios);
-    check(`${locale.id}: label count unchanged after second boot`, after.labels, before.labels);
-    check(`${locale.id}: exactly one category stays selected`, after.checked, 1);
-    check(`${locale.id}: static <legend> preserved`, after.legends, 1);
-    check(`${locale.id}: <legend> text preserved`, after.legendText, before.legendText);
-    check(`${locale.id}: no duplicate radios were appended`, after.radios > 0 && after.radios === before.radios, true);
+    // Snapshot a mixed open/closed state across the unguarded panels.
+    await page.evaluate(({ r, idx }) => {
+      const ds = [...document.getElementById('view-' + r).querySelectorAll('details')];
+      ds.forEach((d, i) => { d.open = idx.includes(i) ? (idx.indexOf(i) % 2 === 0) : false; });
+    }, { r: route, idx: unguarded });
+    await page.waitForTimeout(120);
+    const readState = () => page.evaluate(r =>
+      [...document.getElementById('view-' + r).querySelectorAll('details')].map(d => d.open), route);
+    const before = await readState();
+    info('print: state before printing', before);
 
-    // ---------- 3. print() details-restore fallback ----------
-    let route = null;
-    for (const candidate of locale.routes) {
-      await page.evaluate(id => { location.hash = '#' + id; }, candidate);
-      try {
-        await page.waitForSelector(`#view-${candidate} details`, { timeout: 8000 });
-        route = candidate;
-        break;
-      } catch { /* try the next route that renders <details> */ }
-    }
-    check(`${locale.id}: found a route rendering <details>`, !!route, true);
-
-    if (route) {
-      // Record the actual timers the app registers, so the 60000ms fallback can
-      // be detected and fired deterministically instead of waiting a minute.
-      await page.evaluate(() => {
-        window.__appTimers = [];
-        const original = window.setTimeout;
-        window.setTimeout = function (fn, delay) {
-          window.__appTimers.push({ delay, fn });
-          return original.apply(window, arguments);
-        };
-        window.print = () => {}; // simulate a browser that never fires afterprint
+    // Instrument window.print and capture scheduled timers so the fallback can
+    // be fired deterministically instead of waiting a real 60 seconds.
+    await page.evaluate(() => {
+      window.__printed = 0;
+      window.__timers = [];
+      const realSetTimeout = window.setTimeout;
+      window.setTimeout = function (fn, ms) {
+        window.__timers.push({ ms, fn });
+        return realSetTimeout.call(window, fn, ms);
+      };
+      Object.defineProperty(window, 'print', {
+        configurable: true,
+        writable: true,
+        value: () => { window.__printed++; }
       });
+    });
 
-      const snapshot = await page.evaluate(r => {
-        const view = document.getElementById('view-' + r);
-        const details = [...view.querySelectorAll('details')];
-        details.forEach((d, i) => { d.open = i % 2 === 0; }); // mixed open/closed
-        return details.map(d => d.open);
-      }, route);
-      console.log(`  [${route}] details before print: ${JSON.stringify(snapshot)}`);
+    await page.evaluate(() => document.getElementById('print-view').click());
+    await page.waitForTimeout(150);
 
-      await page.click('#print-view');
+    const printed = await page.evaluate(() => window.__printed);
+    const fallbackTimers = await page.evaluate(() => window.__timers.filter(t => t.ms === 60000).length);
+    const during = await readState();
 
-      const during = await page.evaluate(r =>
-        [...document.getElementById('view-' + r).querySelectorAll('details')].map(d => d.open), route);
-      check(`${locale.id}: all <details> open for printing`, during.every(Boolean), true);
-      check(`${locale.id}: details count unchanged during print`, during.length, snapshot.length);
+    check('print: window.print() invoked once', printed, 1);
+    check('print: a 60s restore fallback was scheduled', fallbackTimers >= 1, true);
+    check('print: unguarded <details> are open while printing',
+      unguarded.every(i => during[i] === true), true);
 
-      // The fix registers a fallback timer; the old code registered none.
-      const scheduled = await page.evaluate(() =>
-        window.__appTimers.filter(t => t.delay === 60000).length);
-      check(`${locale.id}: print() registered a 60000ms restore fallback`, scheduled, 1);
+    // Fire the fallback as a browser that never fires afterprint would.
+    await page.evaluate(() => {
+      window.__timers.filter(t => t.ms === 60000).forEach(t => t.fn());
+    });
+    await page.waitForTimeout(50);
+    const afterFallback = await readState();
+    info('print: state after fallback', afterFallback);
+    check('print: fallback restored each <details> to its prior state',
+      afterFallback, before);
 
-      // Fire it, exactly as the browser would if afterprint never arrives.
-      const restored = await page.evaluate(r => {
-        window.__appTimers.filter(t => t.delay === 60000).forEach(t => t.fn());
-        return [...document.getElementById('view-' + r).querySelectorAll('details')].map(d => d.open);
-      }, route);
-      console.log(`  [${route}] details after fallback: ${JSON.stringify(restored)}`);
-      check(`${locale.id}: fallback restored each <details> to its own prior state`, restored, snapshot);
+    // A real afterprint arriving afterwards must not disturb the restored state.
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    await page.waitForTimeout(50);
+    const afterEvent = await readState();
+    check('print: restore is idempotent when afterprint also fires',
+      afterEvent, before);
 
-      // afterprint may still arrive afterwards; the restore must stay idempotent.
-      const afterBoth = await page.evaluate(r => {
-        window.dispatchEvent(new Event('afterprint'));
-        return [...document.getElementById('view-' + r).querySelectorAll('details')].map(d => d.open);
-      }, route);
-      check(`${locale.id}: restore is idempotent when afterprint also fires`, afterBoth, snapshot);
-    }
-
-    check(`${locale.id}: no uncaught page errors`, pageErrors.length, 0);
-    if (pageErrors.length) console.log(`  page errors: ${JSON.stringify(pageErrors)}`);
+    check('no uncaught page errors', errors, []);
   } finally {
-    await ctx.close();
-    server.close();
+    await context.close();
+    await new Promise(r => server.close(r));
   }
 }
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
+  if (!fs.existsSync(CHROME)) {
+    console.error('Chromium not found at ' + CHROME);
+    process.exit(1);
+  }
+  const { chromium } = require(PLAYWRIGHT);
+  const browser = await chromium.launch({
+    executablePath: CHROME,
+    args: ['--no-sandbox', '--disable-dev-shm-usage']
+  });
   try {
-    for (const locale of LOCALES) await runLocale(browser, locale);
+    await runLocale(browser, { code: 'en', dir: path.join(ROOT, 'en'), core: path.join(ROOT, 'en/assets/core.js') });
+    await runLocale(browser, { code: 'ar', dir: path.join(ROOT, 'ar'), core: path.join(ROOT, 'ar/assets/core.js') });
   } finally {
     await browser.close();
   }
-  console.log(`\n${failures.length === 0 ? 'ALL CHECKS PASSED' : `FAILED (${failures.length}): ${failures.join(', ')}`}`);
-  process.exit(failures.length === 0 ? 0 : 1);
+
+  const failed = results.filter(r => !r.pass);
+  console.log(`\n${results.length - failed.length}/${results.length} checks passed`);
+  if (failed.length) {
+    console.log('FAILED:');
+    failed.forEach(f => console.log('  - ' + f.name));
+    process.exit(1);
+  }
+  console.log('All core.js regression checks passed.');
 })().catch(err => {
-  console.error('ERROR', err);
+  console.error(err);
   process.exit(1);
 });
