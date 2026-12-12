@@ -505,6 +505,9 @@
         '<input type="file" id="progress-file" accept=".json,application/json" aria-label="اختيار ملف تقدم" hidden></div><p id="backup-status" class="muted" role="status"></p><p class="muted">يُحفظ التقدم منفصلًا في النسختين العربية والإنجليزية. لنقله، احفظ ملف التقدم من هذه الصفحة ثم استعده من صفحة التقدم في النسخة الأخرى.</p></section>' +
         '<p class="notice">يعتمد التقدم على آخر إجابة لكل سؤال. تُعاد جدولة الخطأ بعد 10 دقائق، وتُباعد الإجابات الصحيحة المتتالية إلى 1 و3 و7 و14 و30 يومًا. يُحفظ تقدمك تلقائيًا في هذا المتصفح على هذا الجهاز.</p>';
       root.insertAdjacentHTML("afterbegin",'<section><h2>تدريبك العملي</h2><div data-studio-progress></div></section>');
+      root.insertAdjacentHTML("beforeend",'<section class="panel" data-progress-report></section>');
+      if (window.ProgressReport) window.ProgressReport.mount(root, api);
+      else { var rs = document.createElement("script"); rs.src = "/assets/report.js?v=20261212-1"; rs.async = true; rs.onload = function(){ if (window.ProgressReport && root.isConnected) window.ProgressReport.mount(root, api); }; document.head.appendChild(rs); }
       studioStats();
       const practiceForm = root.querySelector("#progress-practice");
       if (practiceForm) practiceForm.addEventListener("submit", event => {
