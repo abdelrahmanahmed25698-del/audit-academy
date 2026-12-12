@@ -161,18 +161,35 @@ function collectRefs(loc) {
       if (st.isDirectory()) { if (name !== 'media') walk(p); continue; }
       if (!/\.(html|js)$/.test(name)) continue;
       const text = fs.readFileSync(p, 'utf8');
-      const re = /(?:href\s*=\s*["']|["'])((?:\.\.?\/|\/)?(?:standards\/)?#std-[A-Za-z0-9_.-]+)/g;
+      const rel = path.relative(ROOT, p);
+      const anchorRe = /<a\b[^>]*href\s*=\s*["']([^"']*#std-[^"']+)["'][^>]*>([\s\S]*?)<\/a>/g;
       let m;
-      while ((m = re.exec(text))) {
-        refs.push({
-          file: path.relative(ROOT, p),
-          target: m[1].slice(m[1].indexOf('#') + 1),
-        });
+      const seen = new Set();
+      while ((m = anchorRe.exec(text))) {
+        const target = m[1].slice(m[1].indexOf('#') + 1);
+        const linkText = m[2].replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+        seen.add(target);
+        refs.push({ file: rel, target, linkText });
+      }
+      // Bare JS/data references (router targets, generated hrefs) without link text.
+      const bareRe = /["']([^"']*#std-[A-Za-z0-9_.-]+)["']/g;
+      while ((m = bareRe.exec(text))) {
+        const target = m[1].slice(m[1].indexOf('#') + 1);
+        if (!seen.has(target)) refs.push({ file: rel, target, linkText: '' });
       }
     }
   };
   walk(path.join(ROOT, loc));
   return refs;
+}
+
+// Codes quoted in link text, e.g. "ISA 570" / "IFRS for SMEs".
+function codesInText(text) {
+  const out = [];
+  const re = /\b(ISA|IAS|IFRS|IFRIC|SIC|ISQM|ISRE|ISAE|ISRS|ISSA)\s*(\d+[A-Za-z]*)\b/g;
+  let m;
+  while ((m = re.exec(text))) out.push(m[1] + ' ' + m[2]);
+  return out;
 }
 
 function auditLocale(loc) {
@@ -243,7 +260,15 @@ function auditLocale(loc) {
   const refs = collectRefs(loc);
   const dead = [];
   const hidden = [];
+  const wrong = [];
   for (const r of refs) {
+    const quoted = codesInText(r.linkText);
+    if (quoted.length && r.target.startsWith('std-row-')) {
+      const wanted = quoted.map(q => 'std-row-' + slug(q));
+      if (!wanted.includes(r.target)) {
+        wrong.push({ file: r.file, target: r.target, quoted: quoted.join(', ') });
+      }
+    }
     if (anchors.has(r.target)) continue;
     const isRow = r.target.startsWith('std-row-');
     const hiddenByFilter = data.some(d => d.b !== 'current' && d.b !== 'recent' &&
@@ -252,6 +277,11 @@ function auditLocale(loc) {
     if (hiddenByFilter) hidden.push(rec);
     else dead.push(rec);
   }
+  wrong.forEach(w => errors.push({
+    code: 'WRONG_TARGET',
+    msg: `${w.file}: link text names ${w.quoted} but points at #${w.target}`,
+    entry: w.target,
+  }));
   hidden.forEach(h => errors.push({
     code: 'HIDDEN_REF',
     msg: `${h.file} -> #${h.target}: target exists in the catalogue but is hidden by the default "Current & recent" filter`,
@@ -278,7 +308,7 @@ function auditLocale(loc) {
     renderedFamilies: model.families.length,
     anchors: [...anchors.keys()],
     duplicates: dupes,
-    refs: { total: refs.length, dead, hidden },
+    refs: { total: refs.length, dead, hidden, wrong },
     claims,
     errors,
     warns,
