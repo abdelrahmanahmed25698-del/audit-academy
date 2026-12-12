@@ -554,6 +554,28 @@ resilience` silently ran nothing and exited 0. A selection that matches no suite
 Dependency scan: **not_applicable** (no manifest, no lockfile — this is a static site), which says
 nothing about source-level security; that is covered by `tests/security-xss.js`.
 
+### Reproducing the §14 numbers
+
+Every live figure in §14 comes from two commands, and both write the artifacts committed under
+`reports/`. Run them to regenerate the evidence rather than trusting this document:
+
+```
+node tools/audit-live.js --sitemap \
+  --json reports/live-gate-sitemap.json --md reports/live-gate-sitemap.md
+
+node tools/audit-external-links.js \
+  --json reports/external-links.json --md reports/external-links.md
+```
+
+`--sitemap` is the difference between the 234-route crawl and the older curated 14-route baseline in
+`reports/live-gate-baseline.json`; the sitemap run is what §14 reports. The external probe is
+GET-only, sends no request body and submits no form, so re-running it is safe — it observes the
+external sites and never writes to them.
+
+Read the timestamp in each report header before comparing anything. The live site is edited between
+runs, so a diff between two reports measures the site and not the tooling; a finding that disappears
+may have been fixed, and one that appears may be new content rather than a regression.
+
 ---
 
 ## 13. What is worth doing next — and what is not
