@@ -141,7 +141,7 @@ const Academy = (() => {
   // learner cannot lose work by switching.
   function mergeProgress(localState, incoming) {
     const merged = Object.assign({}, localState);
-    const report = { practice: 0, bookmarks: 0, lessons: 0, noteKept: false };
+    const report = { practice: 0, bookmarks: 0, lessons: 0, exams: 0, noteKept: false };
     const plain = value => value !== null && typeof value === "object" && !Array.isArray(value);
     for (const key of ["bookmarks", "lessonDone"]) {
       const local = Array.isArray(localState[key]) ? localState[key] : [];
@@ -160,6 +160,16 @@ const Academy = (() => {
         if (seen > localSeen || (seen === localSeen && (Number(item.streak) || 0) > (Number(existing.streak) || 0))) practice[id] = item;
       }
       merged.practice = practice;
+    }
+    /* Exam history is a log, so the merge keeps every attempt from both sides
+       and only drops duplicates of the same paper. */
+    if (plain(incoming.mockExams) && Array.isArray(incoming.mockExams.attempts)) {
+      const localAttempts = plain(localState.mockExams) && Array.isArray(localState.mockExams.attempts) ? localState.mockExams.attempts : [];
+      const identity = row => [Number(row.at) || 0, row.topic ?? "", Number(row.count) || 0, Number(row.score) || 0, Number(row.minutes) || 0].join("|");
+      const known = new Set(localAttempts.map(identity));
+      const extra = incoming.mockExams.attempts.filter(row => plain(row) && !known.has(identity(row)));
+      if (extra.length) merged.mockExams = { attempts: localAttempts.concat(extra).sort((a, b) => (Number(a.at) || 0) - (Number(b.at) || 0)).slice(-25) };
+      report.exams = extra.length;
     }
     if (plain(incoming["ea-answers"])) {
       const answers = Object.assign({}, plain(localState["ea-answers"]) ? localState["ea-answers"] : {});
@@ -393,14 +403,10 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
     anchor.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  async function restore(file) {
-    if (!file || file.size > 5_000_000) throw new Error("حجم ملف التقدم غير صالح.");
-    const invalid = () => { throw new Error("اختر ملف تقدم JSON محفوظًا من هذه الأكاديمية."); };
-    let payload;
-    try { payload = JSON.parse(await file.text()); } catch { invalid(); }
-    const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
-    if (payload?.type !== backupType || payload.version !== 1 || !isObject(payload.progress)) invalid();
-    const progress = payload.progress;
+  const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
+  /* One schema gate for every way progress arrives — the progress file and the
+     restore code — so a code can never carry a field the file import rejects. */
+  function sanitizeProgress(progress) {
     const finite = (value,min,max) => Number.isFinite(value) && value>=min && value<=max;
     const allowed = {
       role:["junior","experienced","senior","assistant","manager","partner"], mode:["quick","deep","practice"],
@@ -459,7 +465,15 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
     for (const mod of modules.values()) for (const [key, sanitize] of Object.entries(mod.backupState || {})) {
       const value = sanitize(progress[key]); if (value !== undefined) next[key] = value;
     }
-    state = next;
+    return next;
+  }
+  async function restore(file) {
+    if (!file || file.size > 5_000_000) throw new Error("حجم ملف التقدم غير صالح.");
+    const invalid = () => { throw new Error("اختر ملف تقدم JSON محفوظًا من هذه الأكاديمية."); };
+    let payload;
+    try { payload = JSON.parse(await file.text()); } catch { invalid(); }
+    if (payload?.type !== backupType || payload.version !== 1 || !isObject(payload.progress)) invalid();
+    state = sanitizeProgress(payload.progress);
     persist();
     theme(get("theme","light"));
     for (const id of [...mounted.keys()]) {
