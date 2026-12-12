@@ -335,6 +335,9 @@
         '<input type="file" id="progress-file" accept=".json,application/json" aria-label="Choose a progress file" hidden></div><p id="backup-status" class="muted" role="status"></p><p class="muted">Progress is saved separately in the English and Arabic versions. To move it, use "Save the progress file" here, then "Restore a progress file" on the other version.</p></section>' +
         '<p class="notice">Progress is based on the last answer to each question. A wrong answer is rescheduled after 10 minutes, and consecutive correct answers are spaced out to 1, 3, 7, 14 and 30 days. Your progress is saved automatically in this browser on this device.</p>';
       root.insertAdjacentHTML("afterbegin",'<section><h2>Your practical training</h2><div data-studio-progress></div></section>');
+      root.insertAdjacentHTML("beforeend",'<section class="panel" data-progress-report></section>');
+      if (window.ProgressReport) window.ProgressReport.mount(root, api);
+      else { var rs = document.createElement("script"); rs.src = "/assets/report.js?v=20261212-1"; rs.async = true; rs.onload = function(){ if (window.ProgressReport && root.isConnected) window.ProgressReport.mount(root, api); }; document.head.appendChild(rs); }
       studioStats();
       const practiceForm = root.querySelector("#progress-practice");
       if (practiceForm) practiceForm.addEventListener("submit", event => {
