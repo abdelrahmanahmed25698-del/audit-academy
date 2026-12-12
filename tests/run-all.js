@@ -67,12 +67,23 @@ if (only) {
   }
 }
 
-const from = Number(argValue('--from'));
-const to = Number(argValue('--to'));
+// Number(null) is 0, so an absent flag must stay NaN rather than become 0.
+const numericArg = (flag) => {
+  const raw = argValue(flag);
+  return raw === null ? NaN : Number(raw);
+};
+const from = numericArg('--from');
+const to = numericArg('--to');
 if (Number.isFinite(from) || Number.isFinite(to)) {
   const a = Number.isFinite(from) ? from : 0;
   const b = Number.isFinite(to) ? to : suites.length;
   selected = (only ? selected : suites).slice(a, b);
+}
+
+if (!selected.length) {
+  // Never report success for a selection that ran nothing.
+  console.error('Suite selection is empty: nothing would run. Check --only/--from/--to.');
+  process.exit(1);
 }
 
 if (selected.length !== suites.length) {
