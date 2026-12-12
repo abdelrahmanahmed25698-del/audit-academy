@@ -118,7 +118,7 @@ const RESULTS = () => {
     totalRow: totalRow ? [...totalRow.querySelectorAll('th, td')].map(cell => cell.textContent.trim()) : null,
     review,
     reviewCount: document.querySelectorAll('#exam-review [data-q]').length,
-    timeNote: (document.querySelector('#exam-time-note') || {}).textContent,
+    timeNote: (document.querySelector('#exam-auto-note') || {}).textContent,
     hasClock: !!document.querySelector('#exam-clock'),
     attempts: (() => {
       try {
