@@ -47,8 +47,40 @@ const suites = [
   ['localisation completeness (l10n contract, cross-tree leaks, locale-blind formatting)', './suite-l10n']
 ];
 
+// Optional selection so the browser-heavy suites can be run in slices.
+//   node tests/run-all.js --only resilience   (substring match on the suite name)
+//   node tests/run-all.js --from 16 --to 24   (index range)
+const argv = process.argv.slice(2);
+const argValue = (flag) => {
+  const i = argv.indexOf(flag);
+  return i >= 0 && argv[i + 1] !== undefined ? argv[i + 1] : null;
+};
+
+let selected = suites;
+const only = argValue('--only');
+if (only) {
+  const needle = only.toLowerCase();
+  selected = suites.filter(([name]) => name.toLowerCase().includes(needle));
+  if (!selected.length) {
+    console.error('No suite name matches --only ' + JSON.stringify(only));
+    process.exit(1);
+  }
+}
+
+const from = Number(argValue('--from'));
+const to = Number(argValue('--to'));
+if (Number.isFinite(from) || Number.isFinite(to)) {
+  const a = Number.isFinite(from) ? from : 0;
+  const b = Number.isFinite(to) ? to : suites.length;
+  selected = (only ? selected : suites).slice(a, b);
+}
+
+if (selected.length !== suites.length) {
+  console.log('Running ' + selected.length + ' of ' + suites.length + ' suites');
+}
+
 (async () => {
-  for (const [name, modulePath] of suites) {
+  for (const [name, modulePath] of selected) {
     console.log('\n' + '='.repeat(64));
     console.log('SUITE: ' + name);
     console.log('='.repeat(64));
