@@ -128,7 +128,11 @@
   const standardCodes = /\b(?:ifrs|ias|isa|ifric) \d+\b/g;
 
   const estimatedRevenue = cost => caseData.price * caseData.incurred / cost;
-  const number = value => value.toLocaleString('en', { maximumFractionDigits: 2 });
+  /* Locale comes from core.js (Academy.l10n) so this tree cannot drift from
+     the rest of the site; the fallback keeps the module usable standalone. */
+  const l10n = (typeof Academy !== 'undefined' && Academy.l10n) ||
+    { number: (value, digits = 2) => new Intl.NumberFormat('ar', { maximumFractionDigits: digits, numberingSystem: 'latn' }).format(value) };
+  const number = value => l10n.number(value, 2);
   const signed = value => Math.abs(value) < 0.005 ? '0' : (value < 0 ? '−' : '+') + number(Math.abs(value));
   const anchor = key => 'est-' + key;
   let revealFilteredCard;
