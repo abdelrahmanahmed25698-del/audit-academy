@@ -115,15 +115,40 @@ function renderedAnchors(data) {
   return { visible, rows, families };
 }
 
-// Static ids written literally in the standards source/page (comparison section,
-// hand-written sections such as ISA for LCE / IESBA code).
-function staticAnchors(src, html) {
+function idsOf(text) {
   const ids = [];
   const re = /\bid="(std-[^"]+)"/g;
   let m;
-  while ((m = re.exec(src))) ids.push(m[1]);
-  while ((m = re.exec(html))) ids.push(m[1]);
-  return [...new Set(ids)];
+  while ((m = re.exec(text))) ids.push(m[1]);
+  return ids;
+}
+
+// The prerendered page carries the whole list inside the [data-list] element and
+// standards.js replaces that element's innerHTML on boot. Ids inside it are the
+// no-JS fallback, not extra anchors in the live DOM; ids outside it belong to the
+// hand-written sections that stay in place.
+function splitListContainer(html) {
+  const attr = html.search(/\bdata-list\b/);
+  if (attr < 0) return { inside: '', outside: html };
+  const tagStart = html.lastIndexOf('<', attr);
+  const openEnd = html.indexOf('>', attr) + 1;
+  const tag = (html.slice(tagStart + 1).match(/^[a-zA-Z0-9-]+/) || ['div'])[0];
+  const re = new RegExp('<' + tag + '\\b|</' + tag + '>', 'gi');
+  re.lastIndex = openEnd;
+  let depth = 1;
+  let m;
+  let closeStart = html.length;
+  while ((m = re.exec(html))) {
+    if (m[0][1] === '/') {
+      depth--;
+      if (depth === 0) { closeStart = m.index; break; }
+    } else depth++;
+  }
+  const closeEnd = html.indexOf('>', closeStart) + 1;
+  return {
+    inside: html.slice(openEnd, closeStart),
+    outside: html.slice(0, tagStart) + html.slice(closeEnd),
+  };
 }
 
 // Every internal reference to the standards library in a locale tree.
@@ -159,7 +184,9 @@ function auditLocale(loc) {
 
   const counts = badgeCounts(data);
   const model = renderedAnchors(data);
-  const statics = staticAnchors(src, html);
+  const page = splitListContainer(html);
+  const prerender = idsOf(page.inside);
+  const statics = [...new Set(idsOf(page.outside).concat(idsOf(src).filter(id => !id.includes('${'))))];
   const anchors = new Map(); // id -> kind
   const dupes = [];
 
@@ -188,7 +215,24 @@ function auditLocale(loc) {
     if (!Array.isArray(d.l) || d.l.length === 0) warns.push({ code: 'NO_SOURCE_LINK', msg: `"${d.c}" has no official source link`, entry: d.c });
   });
 
+  // Two different codes can normalise to the same row id: the second card then
+  // steals the first card's deep link.
+  const slugSeen = new Map();
+  data.forEach(d => {
+    const s = slug(d.c);
+    if (slugSeen.has(s)) {
+      errors.push({ code: 'SLUG_COLLISION', msg: `"${d.c}" and "${slugSeen.get(s)}" both render the anchor std-row-${s}`, entry: d.c });
+    } else slugSeen.set(s, d.c);
+  });
+
   // ---- anchors
+  const expectedPrerender = data.length + model.families.length;
+  if (prerender.length && prerender.length !== expectedPrerender) {
+    warns.push({
+      code: 'PRERENDER_STALE',
+      msg: `no-JS prerender has ${prerender.length} ids inside [data-list], the renderer emits ${expectedPrerender}`,
+    });
+  }
   dupes.forEach(d => errors.push({
     code: 'DUPLICATE_ANCHOR',
     msg: `id "${d.id}" is emitted twice (${d.kinds.join(' + ')})`,
@@ -434,7 +478,7 @@ async function main() {
   process.exitCode = allErrors ? 1 : 0;
 }
 
-module.exports = { parseData, parseOverride, badgeOf, slug, badgeCounts, renderedAnchors, staticAnchors, collectRefs, auditLocale, extractClaims, checkClaims, LOCALES };
+module.exports = { parseData, parseOverride, badgeOf, slug, badgeCounts, renderedAnchors, idsOf, splitListContainer, collectRefs, auditLocale, extractClaims, checkClaims, LOCALES };
 
 if (require.main === module) {
   main().catch(e => { console.error(e); process.exit(1); });
