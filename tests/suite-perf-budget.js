@@ -14,7 +14,7 @@
  *   3. the CLI really exits non-zero — the tool is spawned twice, once with
  *      budgets tightened below what the pages weigh (must exit 1 and name the
  *      breach) and once with generous budgets (must exit 0). That is the property
- *      the task asks for, and it is the one a unit test alone cannot prove.
+ *      the task asks for, and the one a unit test alone cannot prove.
  *
  * The baseline below is the live measurement this tool was calibrated against,
  * kept here so the justification stays checkable if someone edits the budgets.
@@ -24,10 +24,12 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { ROOT, section, testAsync, eq, ok } = require('./lib/harness');
+const { ROOT, section, test, summary } = require('./lib/harness');
 
 const TOOL = path.join(ROOT, 'tools', 'perf-budget.js');
 const perf = require('../tools/perf-budget');
+
+const METRICS = ['html', 'js', 'css', 'img', 'font', 'total', 'req'];
 
 /* Measured live baseline, compressed KB, max of the ar/en pair per route. */
 const BASELINE = {
@@ -54,123 +56,196 @@ function runTool(args) {
     });
     return { status: 0, stdout };
   } catch (error) {
-    return { status: error.status === undefined ? -1 : error.status, stdout: (error.stdout || '') + (error.stderr || '') };
+    return {
+      status: error.status === undefined || error.status === null ? -1 : error.status,
+      stdout: (error.stdout || '') + (error.stderr || '')
+    };
   }
 }
 
-module.exports = async function () {
+function run() {
   /* ---------------------------------------------------------- 1. coverage */
   section('budget tables cover every measured route');
-  for (const route of Object.keys(BASELINE)) {
-    ok(`[${route}] is in the measured route list`, perf.ROUTES.includes(route));
-    const budget = perf.budgetFor(route);
-    const target = perf.targetFor(route);
-    ok(`[${route}] has all seven budget metrics`,
-      ['html', 'js', 'css', 'img', 'font', 'total', 'req'].every(k => typeof budget[k] === 'number'));
-    ok(`[${route}] has a js and total target`, typeof target.js === 'number' && typeof target.total === 'number');
-  }
+  test('every measured route is in the tool route list', () => {
+    const missing = Object.keys(BASELINE).filter(route => !perf.ROUTES.includes(route));
+    if (missing.length) throw new Error('routes missing from ROUTES: ' + missing.join(', '));
+  });
+
+  test('every measured route has all seven budget metrics and both targets', () => {
+    for (const route of Object.keys(BASELINE)) {
+      const budget = perf.budgetFor(route);
+      const target = perf.targetFor(route);
+      for (const metric of METRICS) {
+        if (typeof budget[metric] !== 'number') throw new Error(route + ' budget.' + metric + ' is not a number');
+      }
+      if (typeof target.js !== 'number' || typeof target.total !== 'number') {
+        throw new Error(route + ' is missing a js/total target');
+      }
+    }
+  });
 
   /* ------------------------------------------------------ 2. justification */
   section('every budget is justified by the live baseline it was set from');
-  for (const [route, base] of Object.entries(BASELINE)) {
-    const budget = perf.budgetFor(route);
-    for (const metric of ['html', 'js', 'css', 'img', 'font', 'total', 'req']) {
-      const headroom = budget[metric] / (base[metric] || 1);
-      ok(`[${route}] ${metric} budget ${budget[metric]} is not below the measured ${base[metric]}`,
-        budget[metric] >= base[metric]);
-      /* Between "fails immediately" and "enforces nothing". Tiny baselines get a
-         flat allowance instead, so a 0 KB font count is not held to a ratio. */
-      const withinRatio = headroom <= 1.6;
-      const withinFlat = budget[metric] - base[metric] <= 30;
-      ok(`[${route}] ${metric} headroom is deliberate (${Math.round((headroom - 1) * 100)}% over baseline)`,
-        withinRatio || withinFlat);
+  test('no budget is set below the weight the live site already has', () => {
+    for (const [route, base] of Object.entries(BASELINE)) {
+      const budget = perf.budgetFor(route);
+      for (const metric of METRICS) {
+        if (budget[metric] < base[metric]) {
+          throw new Error(route + ' ' + metric + ' budget ' + budget[metric] + ' is below measured ' + base[metric]);
+        }
+      }
     }
-  }
+  });
 
-  section('targets are stricter than budgets, so debt is visible before a breach');
-  for (const route of Object.keys(BASELINE)) {
-    const budget = perf.budgetFor(route);
-    const target = perf.targetFor(route);
-    ok(`[${route}] js target ${target.js} <= budget ${budget.js}`, target.js <= budget.js);
-    ok(`[${route}] total target ${target.total} <= budget ${budget.total}`, target.total <= budget.total);
-  }
+  test('no budget is so loose that it would enforce nothing', () => {
+    for (const [route, base] of Object.entries(BASELINE)) {
+      const budget = perf.budgetFor(route);
+      for (const metric of METRICS) {
+        const headroom = budget[metric] / (base[metric] || 1);
+        /* Either a sane ratio, or a small flat allowance for tiny baselines
+           (a 0 KB font count cannot be held to a percentage). */
+        const okRatio = headroom <= 1.6;
+        const okFlat = budget[metric] - base[metric] <= 30;
+        if (!okRatio && !okFlat) {
+          throw new Error(route + ' ' + metric + ' budget ' + budget[metric] +
+            ' is ' + Math.round((headroom - 1) * 100) + '% over measured ' + base[metric]);
+        }
+      }
+    }
+  });
+
+  test('targets are stricter than budgets, so debt is visible before a breach', () => {
+    for (const route of Object.keys(BASELINE)) {
+      const budget = perf.budgetFor(route);
+      const target = perf.targetFor(route);
+      if (target.js > budget.js) throw new Error(route + ' js target exceeds its budget');
+      if (target.total > budget.total) throw new Error(route + ' total target exceeds its budget');
+    }
+  });
 
   /* ------------------------------------------------------ 3. compare logic */
   section('comparison logic reports the exact breach');
   const under = { html: 10, js: 50, css: 20, img: 10, font: 10, total: 100, req: 10 };
   const budget = { html: 100, js: 100, css: 100, img: 100, font: 100, total: 100, req: 100 };
-  eq('a route inside budget produces no breach', perf.evaluate(under, budget).length, 0);
 
-  const exactly = { html: 100, js: 100, css: 100, img: 100, font: 100, total: 100, req: 100 };
-  eq('a route exactly at budget is not a breach', perf.evaluate(exactly, budget).length, 0);
+  test('a route inside budget produces no breach', () => {
+    if (perf.evaluate(under, budget).length !== 0) throw new Error('unexpected breach for an under-budget route');
+  });
 
-  const overJs = Object.assign({}, under, { js: 130 });
-  const jsBreach = perf.evaluate(overJs, budget);
-  eq('one over-budget metric reports one breach', jsBreach.length, 1);
-  eq('the breach names the metric', jsBreach[0].metric, 'js');
-  eq('the breach reports the measured value', jsBreach[0].measured, 130);
-  eq('the breach reports the budget', jsBreach[0].budget, 100);
-  eq('the breach reports the excess', jsBreach[0].excess, 30);
+  test('a route exactly at budget is not a breach (boundary is inclusive)', () => {
+    const exactly = { html: 100, js: 100, css: 100, img: 100, font: 100, total: 100, req: 100 };
+    if (perf.evaluate(exactly, budget).length !== 0) throw new Error('budget boundary should be inclusive');
+  });
 
-  const overMany = { html: 150, js: 150, css: 150, img: 150, font: 150, total: 150, req: 150 };
-  eq('every over-budget metric is reported', perf.evaluate(overMany, budget).length, 7);
+  test('one over-budget metric reports exactly that metric, value and excess', () => {
+    const breaches = perf.evaluate(Object.assign({}, under, { js: 130 }), budget);
+    if (breaches.length !== 1) throw new Error('expected 1 breach, got ' + breaches.length);
+    const b = breaches[0];
+    if (b.metric !== 'js' || b.measured !== 130 || b.budget !== 100 || b.excess !== 30) {
+      throw new Error('breach detail wrong: ' + JSON.stringify(b));
+    }
+  });
 
-  section('a request-count breach carries no KB unit');
-  const overReq = perf.evaluate(Object.assign({}, under, { req: 120 }), budget);
-  eq('request breach is reported', overReq.length, 1);
-  eq('request breach has an empty unit', overReq[0].unit, '');
-  eq('request breach excess is a plain count', overReq[0].excess, 20);
+  test('every over-budget metric is reported, not just the first', () => {
+    const breaches = perf.evaluate({ html: 150, js: 150, css: 150, img: 150, font: 150, total: 150, req: 150 }, budget);
+    if (breaches.length !== 7) throw new Error('expected 7 breaches, got ' + breaches.length);
+  });
+
+  test('a request-count breach carries no KB unit', () => {
+    const breaches = perf.evaluate(Object.assign({}, under, { req: 120 }), budget);
+    if (breaches.length !== 1) throw new Error('expected a request breach');
+    if (breaches[0].unit !== '') throw new Error('request breach should have an empty unit, got ' + breaches[0].unit);
+    if (breaches[0].excess !== 20) throw new Error('request excess should be a plain count');
+  });
 
   section('target debt never blocks a passing budget');
-  const heavyButLegal = { html: 10, js: 250, css: 20, img: 10, font: 10, total: 300, req: 10 };
-  eq('inside budget, so no breach', perf.evaluate(heavyButLegal, budget).length, 0);
-  const debt = perf.evaluateTargets(heavyButLegal, { js: 200, total: 450 });
-  eq('but it is reported as debt', debt.length, 1);
-  eq('the debt names js', debt[0].metric, 'js');
-  eq('the debt reports the excess', debt[0].excess, 50);
-  eq('total inside target is not debt', perf.evaluateTargets({ total: 400 }, { js: 200, total: 450 }).length, 0);
+  test('a heavy but in-budget route reports debt and no breach', () => {
+    const heavy = { html: 10, js: 250, css: 20, img: 10, font: 10, total: 300, req: 10 };
+    if (perf.evaluate(heavy, budget).length !== 0) throw new Error('an in-budget route must not breach');
+    const debt = perf.evaluateTargets(heavy, { js: 200, total: 450 });
+    if (debt.length !== 1 || debt[0].metric !== 'js' || debt[0].excess !== 50) {
+      throw new Error('debt detail wrong: ' + JSON.stringify(debt));
+    }
+  });
+
+  test('a route inside its target reports no debt', () => {
+    if (perf.evaluateTargets({ js: 100, total: 400 }, { js: 200, total: 450 }).length !== 0) {
+      throw new Error('in-target route should report no debt');
+    }
+  });
 
   /* ------------------------------------------------------------ 4. the CLI */
   section('the CLI exits non-zero when a route exceeds budget');
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'perf-budget-'));
-
   const tight = path.join(tmp, 'tight.json');
-  fs.writeFileSync(tight, JSON.stringify({ default: { html: 1, js: 1, css: 1, img: 1, font: 1, total: 1, req: 1 } }));
-  const failing = runTool(['--budgets', tight]);
-  eq('tight budgets make the tool fail', failing.status, 1);
-  ok('the failure output says FAIL', /FAIL/.test(failing.stdout));
-  ok('the failure output names a metric and the excess', /js\s+\d+.*>\s+1/.test(failing.stdout));
-  ok('the failure output counts the breaching pairs', /exceed budget/.test(failing.stdout));
-
   const loose = path.join(tmp, 'loose.json');
-  fs.writeFileSync(loose, JSON.stringify({
-    default: { html: 9999, js: 9999, css: 9999, img: 9999, font: 9999, total: 9999, req: 9999 }
-  }));
-  const passing = runTool(['--budgets', loose]);
-  eq('generous budgets make the tool pass', passing.status, 0);
-  ok('the passing output says PASS', /PASS/.test(passing.stdout));
+  fs.writeFileSync(tight, JSON.stringify({ default: { html: 1, js: 1, css: 1, img: 1, font: 1, total: 1, req: 1 } }));
+  fs.writeFileSync(loose, JSON.stringify({ default: { html: 9999, js: 9999, css: 9999, img: 9999, font: 9999, total: 9999, req: 9999 } }));
 
-  section('baseline mode measures without ever failing');
-  const baselineRun = runTool(['--budgets', tight, '--baseline']);
-  eq('baseline mode exits 0 even under impossible budgets', baselineRun.status, 0);
-  ok('baseline mode says it is not enforcing', /BASELINE MODE/.test(baselineRun.stdout));
+  try {
+    test('impossible budgets make the tool exit 1', () => {
+      const result = runTool(['--budgets', tight]);
+      if (result.status !== 1) throw new Error('expected exit 1, got ' + result.status + '\n' + result.stdout);
+    });
+
+    test('the failure output says FAIL, names a metric and counts the breaches', () => {
+      const { stdout } = runTool(['--budgets', tight]);
+      if (!/FAIL/.test(stdout)) throw new Error('no FAIL in output');
+      if (!/js\s+\d+(\.\d+)?\s*>\s*1/.test(stdout)) throw new Error('no metric/measured/budget line in output');
+      if (!/exceed budget/.test(stdout)) throw new Error('no breach count in output');
+    });
+
+    test('generous budgets make the tool exit 0 and report PASS', () => {
+      const result = runTool(['--budgets', loose]);
+      if (result.status !== 0) throw new Error('expected exit 0, got ' + result.status + '\n' + result.stdout);
+      if (!/PASS/.test(result.stdout)) throw new Error('no PASS in output');
+    });
+
+    test('baseline mode measures without ever failing', () => {
+      const result = runTool(['--budgets', tight, '--baseline']);
+      if (result.status !== 0) throw new Error('baseline mode must exit 0, got ' + result.status);
+      if (!/BASELINE MODE/.test(result.stdout)) throw new Error('baseline mode did not announce itself');
+    });
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 
   section('the shipped budgets pass against the repo tree');
-  const shipped = runTool([]);
-  eq('repo-tree run with shipped budgets exits 0', shipped.status, 0);
-  ok('and reports PASS', /PASS/.test(shipped.stdout));
+  test('repo-tree run with shipped budgets exits 0 and reports PASS', () => {
+    const result = runTool([]);
+    if (result.status !== 0) throw new Error('expected exit 0, got ' + result.status + '\n' + result.stdout);
+    if (!/PASS/.test(result.stdout)) throw new Error('no PASS in output');
+  });
 
   section('repo measurement resolves the awkward routes');
-  const jsonRun = runTool(['--json']);
-  const parsed = JSON.parse(jsonRun.stdout.slice(jsonRun.stdout.indexOf('{')));
-  const byRoute = route => parsed.rows.find(r => r.route === route);
-  const ref = byRoute('/reference/');
-  ok('/reference/ resolves via the .html file', ref && !ref.missing);
-  ok('/reference/ counts its own HTML weight', ref && ref.measured && ref.measured.html > 0);
-  ok('/reference/ counts the images it embeds', ref && ref.measured.img > 0);
-  const learn = byRoute('/learn/');
-  ok('/learn/ counts its scripts', learn && learn.measured.js > 0);
-  ok('/learn/ counts its stylesheet', learn && learn.measured.css > 0);
+  test('/reference/ resolves via its .html file and counts its own weight', () => {
+    const { stdout } = runTool(['--json']);
+    const parsed = JSON.parse(stdout.slice(stdout.indexOf('{')));
+    const ref = parsed.rows.find(row => row.route === '/reference/');
+    if (!ref) throw new Error('/reference/ missing from the report');
+    if (ref.missing) throw new Error('/reference/ was reported missing in the repo tree');
+    if (!(ref.measured.html > 0)) throw new Error('/reference/ html weight was not counted');
+    if (!(ref.measured.img > 0)) throw new Error('/reference/ image weight was not counted');
+  });
 
-  fs.rmSync(tmp, { recursive: true, force: true });
+  test('/learn/ counts its scripts and stylesheet', () => {
+    const { stdout } = runTool(['--json']);
+    const parsed = JSON.parse(stdout.slice(stdout.indexOf('{')));
+    const learn = parsed.rows.find(row => row.route === '/learn/');
+    if (!learn || learn.missing) throw new Error('/learn/ missing from the report');
+    if (!(learn.measured.js > 0)) throw new Error('/learn/ scripts were not counted');
+    if (!(learn.measured.css > 0)) throw new Error('/learn/ stylesheet was not counted');
+  });
+
+  return summary();
+}
+
+module.exports = async function () {
+  return run();
 };
+
+if (require.main === module) {
+  Promise.resolve(run())
+    .then(code => process.exit(code))
+    .catch(error => { console.error(error); process.exit(1); });
+}
