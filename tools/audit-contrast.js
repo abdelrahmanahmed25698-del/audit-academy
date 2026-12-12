@@ -134,12 +134,16 @@ const PAIRS = [
   ["alert text on soft fill", "--alert", "--soft"],
   ["gold badge label", "#3d2f06", "--gold"],
   ["line against page (non-text 3:1)", "--line", "--bg"],
+  ["control boundary against page (non-text 3:1)", "--line-strong", "--bg"],
+  ["control boundary against panel (non-text 3:1)", "--line-strong", "--surface"],
   ["focus ring on page (non-text 3:1)", "--primary", "--bg"],
   ["focus ring on panel (non-text 3:1)", "--primary", "--surface"]
 ];
 
 const NON_TEXT = new Set([
   "line against page (non-text 3:1)",
+  "control boundary against page (non-text 3:1)",
+  "control boundary against panel (non-text 3:1)",
   "focus ring on page (non-text 3:1)",
   "focus ring on panel (non-text 3:1)"
 ]);
@@ -322,7 +326,7 @@ async function auditLive(locale, route) {
     findings.tokens = await page.evaluate(() => {
       const cs = getComputedStyle(document.documentElement);
       const out = {};
-      for (const k of ["--bg", "--surface", "--soft", "--line", "--ink", "--muted", "--primary", "--primary-strong", "--accent", "--gold", "--alert"]) {
+      for (const k of ["--bg", "--surface", "--soft", "--line", "--line-strong", "--ink", "--muted", "--primary", "--primary-strong", "--accent", "--gold", "--alert"]) {
         out[k] = cs.getPropertyValue(k).trim();
       }
       return out;
