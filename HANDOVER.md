@@ -136,7 +136,7 @@ Suites are wired into `tests/run-all.js` (25 suites). Contract: each suite modul
 
 ---
 
-## 7. What is *not* proven
+## 9. What is *not* proven
 
 - Every branch result comes from locally served trees **without** the production CSP. Header work
   is validated against the branch's own pages only.
@@ -157,7 +157,7 @@ Suites are wired into `tests/run-all.js` (25 suites). Contract: each suite modul
 
 ---
 
-## 9. Verification
+## 10. Verification
 
 ```
 node tests/run-all.js                     # all 32 suites, 670 checks
@@ -181,7 +181,7 @@ nothing about source-level security; that is covered by `tests/security-xss.js`.
 
 ---
 
-## 10. What is worth doing next — and what is not
+## 11. What is worth doing next — and what is not
 
 **Still genuinely useful, in this order.**
 
