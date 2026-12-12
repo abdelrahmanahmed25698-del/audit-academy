@@ -16,7 +16,28 @@ html{scroll-behavior:smooth;scroll-padding-top:12px;-webkit-text-size-adjust:100
 @media(max-width:800px){html{scroll-padding-top:65px}.mobile-tools{position:sticky;top:0;z-index:20;display:flex;justify-content:space-around;gap:5px;background:#102a3b;padding:8px 6px;box-shadow:0 3px 9px #102a3b25}.mobile-tools a{color:#fff;text-decoration:none;font-size:13px;padding:9px 5px;min-height:40px}.shell{display:block;padding:10px}.side{max-height:none}.toc nav{display:block!important}.toc .nav-phase{font-size:12px}.toc a{padding:8px 6px}.module-guide{margin-bottom:16px}.guide-main{padding:13px}.guide-main h3{font-size:18px}.thread{padding:12px}.topic h3{font-size:19px}.topic{padding:18px 0}.intro,.lesson,.resources{padding:15px}.chapter .muted{font-size:14px}.definition-desc{line-height:1.8}.chapter h2{font-size:23px}.standard-grid{grid-template-columns:1fr}header.hero{padding:24px 17px}.hero .hero-top{font-size:11px}.hero h1[dir=ltr]{font-size:30px}.hero .arabic-title{font-size:21px!important}}
 @media print{.mobile-tools,.local-index,.bridge,.hero-top,.standard-grid{display:none!important}.module-guide{break-inside:avoid}.guide-main,.thread{background:white}.hero{background:white!important;color:black!important}.hero p{color:black!important}.topic{scroll-margin:0}.recap-body{padding:0}}
 
-.case-profile{border:1px solid var(--line);border-radius:14px;background:#f5f9f9;padding:18px;margin:18px 0}.case-profile h3{margin:5px 0 8px}.profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.profile-grid>div{background:white;border:1px solid var(--line);border-radius:9px;padding:12px}.profile-grid b,.profile-grid span{display:block}.profile-grid span{font-size:14px;line-height:1.8}@media(max-width:520px){.profile-grid{grid-template-columns:1fr}.case-profile{padding:13px}}</style>
+.case-profile{border:1px solid var(--line);border-radius:14px;background:#f5f9f9;padding:18px;margin:18px 0}.case-profile h3{margin:5px 0 8px}.profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.profile-grid>div{background:white;border:1px solid var(--line);border-radius:9px;padding:12px}.profile-grid b,.profile-grid span{display:block}.profile-grid span{font-size:14px;line-height:1.8}@media(max-width:520px){.profile-grid{grid-template-columns:1fr}.case-profile{padding:13px}}</style><style media="print">
+/* print layer: reference page (this page loads no external stylesheet) */
+@page{size:A4 portrait;margin:14mm 12mm}
+html,body{background:#fff!important;color:#000!important}
+body{font-size:11pt;line-height:1.5}
+*,*::before,*::after{box-shadow:none!important;text-shadow:none!important}
+.shell{display:block!important;max-width:none!important;padding:0!important;gap:0!important}
+.side,.toolbar,.search,.progress,.fields,footer,.ref-topbar,.skip,input,select,textarea{display:none!important}
+.intro,.lesson,.resources,.q,.lab,.metric,.note,.example,.case,.case-profile,.guide-main,.matrix,.tags,.opt{background:#fff!important;color:#000!important;border-color:#9aa9ad!important}
+.tag,.num,.kicker,.eyebrow{background:#fff!important;color:#000!important;border:1px solid #9aa9ad!important}
+.num{display:inline-block;font-size:16pt;min-width:0;height:auto;padding:0 4px}
+a{color:#000!important;text-decoration:none}
+a[href^="http"]::after{content:" (" attr(href) ")";font-size:8.5pt;word-break:break-all}
+.q,.lesson,.topic,.metric,.note,.example,details,table,tr{break-inside:avoid;page-break-inside:avoid}
+h1,h2,h3,h4,summary{break-after:avoid;page-break-after:avoid}
+h1{font-size:18pt}h2{font-size:14pt}h3{font-size:12pt}
+.answer,.feedback{display:none!important}
+details:not([open])>*:not(summary){display:none!important}
+html[dir="rtl"] body{direction:rtl;text-align:right}
+html[dir="rtl"] .ref,html[dir="rtl"] .sub,html[dir="rtl"] .muted{direction:rtl!important;text-align:right!important}
+html[dir="rtl"] .en-term,html[dir="rtl"] bdi[dir="ltr"],html[dir="rtl"] code,html[dir="rtl"] a[href^="http"]{direction:ltr;unicode-bidi:isolate;text-align:left}
+</style>
 <style id="v3css">
 /* ===== V3 interactive layer ===== */
 :root{--v3acc:#087f79}
