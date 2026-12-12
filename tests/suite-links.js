@@ -128,8 +128,7 @@ async function anchorsFor(page, route) {
    the route's own onAnchor hook, which is what a learner's click does. */
 async function materialises(page, route, anchor) {
   await page.evaluate(({ r, a }) => { location.hash = '#' + r + '/' + a; }, { r: route, a: anchor });
-  await page.waitForTimeout(400);
-  return page.evaluate(a => {
+  const present = a => {
     if (document.getElementById(a)) return true;
     for (const frame of document.querySelectorAll('iframe')) {
       try {
@@ -137,7 +136,15 @@ async function materialises(page, route, anchor) {
       } catch { /* cross-origin frame: not ours to read */ }
     }
     return false;
-  }, anchor);
+  };
+  // A route that embeds a document (library shows the reference) needs that frame
+  // to load before the anchor exists, so wait for the element instead of guessing.
+  try {
+    await page.waitForFunction(present, anchor, { timeout: 6000, polling: 100 });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /* Hand-written links in the HTML: #route/anchor and /page/#anchor. */
