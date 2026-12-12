@@ -79,6 +79,9 @@ const MEASURE = (opts) => {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const out = { vw, vh };
+  /* Measurement must not race a smooth scroll or a drawer transition. */
+  const prevBehaviour = document.documentElement.style.scrollBehavior;
+  document.documentElement.style.scrollBehavior = 'auto';
 
   const describe = el => {
     let sig = el.tagName.toLowerCase();
@@ -142,10 +145,22 @@ const MEASURE = (opts) => {
     targets.push({ el, r, sig: describe(el), text: textOf(el), w: Math.round(r.width), h: Math.round(r.height) });
   }
   const small = targets.filter(t => t.w < 24 || t.h < 24);
+  /* WCAG 2.5.8 has an explicit exception for links sitting inline in a sentence:
+     their box is small but the surrounding text is the real target. */
+  const inlineInText = t => {
+    if (t.el.tagName !== 'A') return false;
+    const cs = getComputedStyle(t.el);
+    if (!/inline/.test(cs.display)) return false;
+    const parent = t.el.parentElement;
+    if (!parent) return false;
+    const parentText = (parent.textContent || '').trim().length;
+    return parentText > (t.text || '').length * 1.5 + 10;
+  };
   /* WCAG 2.5.8 spacing exception: an undersized target passes if a 24x24 box
      centred on it does not intersect another target's box. */
   const intersects = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
   const violations = small.filter(t => {
+    if (inlineInText(t)) return false;
     const cx = t.r.left + t.r.width / 2;
     const cy = t.r.top + t.r.height / 2;
     const box = { left: cx - 12, right: cx + 12, top: cy - 12, bottom: cy + 12 };
@@ -153,6 +168,7 @@ const MEASURE = (opts) => {
   });
   out.targets = targets.length;
   out.small = small.length;
+  out.inlineExempt = small.filter(inlineInText).length;
   out.smallViolations = violations.length;
   out.under44 = targets.filter(t => t.w < 44 || t.h < 44).length;
   const bySig = {};
@@ -193,8 +209,12 @@ const MEASURE = (opts) => {
   }
 
   /* At maximum scroll, how much of the final content sits under a fixed bar and
-     can therefore never be read? */
-  window.scrollTo(0, docEl.scrollHeight);
+     can therefore never be read? Only elements actually inside the viewport at
+     that scroll position count — anything still below the fold is not covered. */
+  const maxScroll = Math.max(0, docEl.scrollHeight - vh);
+  window.scrollTo(0, maxScroll);
+  const atMax = Math.abs(window.scrollY - maxScroll) < 4;
+  out.scrolledToMax = atMax;
   const bottomBars = fixedBars.filter(b => {
     const r = b.el.getBoundingClientRect();
     return r.bottom >= vh - 4 && r.top > vh / 2;
@@ -212,7 +232,9 @@ const MEASURE = (opts) => {
     let worst = null;
     for (const el of leaves) {
       const r = el.getBoundingClientRect();
-      if (r.bottom > barTop + 1) {
+      /* inside the viewport, and its lower edge is behind the bar */
+      if (r.top >= vh || r.bottom <= 0) continue;
+      if (r.bottom > barTop + 1 && r.top < vh - 1) {
         covered += 1;
         const px = Math.round(Math.min(r.bottom, vh) - barTop);
         if (!worst || px > worst.px) worst = { sig: describe(el), px, text: textOf(el) };
@@ -240,6 +262,21 @@ const MEASURE = (opts) => {
   out.pxLockedShare = sample.length ? Math.round((locked / sample.length) * 100) : 0;
   /* Reflow at 200% text: horizontal overflow and clipped text. */
   out.overflow200 = Math.max(0, docEl.scrollWidth - vw);
+  const offenders200 = [];
+  if (out.overflow200 > 1) {
+    for (const el of document.querySelectorAll('body *')) {
+      if (!visible(el) || offcanvas(el)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width === 0) continue;
+      const over = Math.max(r.right - vw, -r.left);
+      if (over > 1 && !scrollAncestor(el)) offenders200.push({ sig: describe(el), over: Math.round(over), w: Math.round(r.width), text: textOf(el) });
+    }
+    offenders200.sort((a, b) => b.over - a.over);
+  }
+  out.offenders200 = offenders200.slice(0, 6);
+  /* Visually-hidden helpers (skip links, .sr-only) are clipped on purpose. */
+  const srOnly = el => el.closest('.sr-only, .skip, [clip-path*="inset(50%)"], [hidden]') ||
+    (() => { const cs = getComputedStyle(el); return parseFloat(cs.width) <= 2 && parseFloat(cs.height) <= 2; })();
   const clipped = [];
   for (const el of document.querySelectorAll('body *')) {
     if (!visible(el)) continue;
@@ -247,6 +284,7 @@ const MEASURE = (opts) => {
     if (!/(hidden|clip)/.test(cs.overflowX) && !/(hidden|clip)/.test(cs.overflowY)) continue;
     if (el.children.length) continue;
     if (!(el.textContent || '').trim()) continue;
+    if (srOnly(el)) continue;
     if (el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2) {
       clipped.push({ sig: describe(el), text: textOf(el), by: el.scrollHeight - el.clientHeight });
     }
@@ -254,6 +292,7 @@ const MEASURE = (opts) => {
   out.clipped200 = clipped.slice(0, 8);
   out.clipped200Count = clipped.length;
   docEl.style.fontSize = '';
+  document.documentElement.style.scrollBehavior = prevBehaviour;
 
   /* iOS zooms the page when a field smaller than 16px receives focus. */
   const fields = [...document.querySelectorAll('input:not([type="hidden"]), select, textarea')].filter(visible);
@@ -269,12 +308,24 @@ const MEASURE = (opts) => {
   }).length;
 
   /* --- 5. field geometry --------------------------------------------------- */
-  const geo = fields.map(el => {
-    const r = el.getBoundingClientRect();
-    return { sig: describe(el), w: Math.round(r.width), h: Math.round(r.height), size: parseFloat(getComputedStyle(el).fontSize) };
-  });
+  /* Checkboxes and radios are 16px boxes by design; their label is the target. */
+  const geo = fields
+    .filter(el => !['checkbox', 'radio', 'file', 'range', 'color'].includes((el.type || '').toLowerCase()))
+    .map(el => {
+      const r = el.getBoundingClientRect();
+      return { sig: describe(el), w: Math.round(r.width), h: Math.round(r.height), size: parseFloat(getComputedStyle(el).fontSize) };
+    });
   out.narrowFields = geo.filter(g => g.w < 80 || g.h < 24).slice(0, 8);
   out.narrowFieldCount = geo.filter(g => g.w < 80 || g.h < 24).length;
+  /* Small checkboxes still need a label that is itself a comfortable target. */
+  out.smallCheckboxLabels = [...document.querySelectorAll('input[type="checkbox"], input[type="radio"]')]
+    .filter(visible)
+    .filter(el => {
+      const label = el.closest('label') || (el.id ? document.querySelector('label[for="' + CSS.escape(el.id) + '"]') : null);
+      if (!label) return true;
+      const r = label.getBoundingClientRect();
+      return r.width < 24 || r.height < 24;
+    }).length;
 
   return out;
 };
