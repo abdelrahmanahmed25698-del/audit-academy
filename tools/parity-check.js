@@ -383,6 +383,22 @@ function compareRoute(route, arDoc, enDoc, opts) {
   const routeMedian = median(matched.map(unit => unit.ratio));
   const findings = [];
 
+  const worstUnits = matched
+    .slice()
+    .sort((a, b) => a.ratio - b.ratio || b.en.chars - a.en.chars)
+    .slice(0, 10)
+    .map(unit => ({
+      key: unit.key,
+      heading: unit.heading,
+      en: unit.en.chars,
+      ar: unit.ar.chars,
+      ratio: unit.ratio,
+      blocksEn: unit.en.blocks,
+      blocksAr: unit.ar.blocks,
+      blockRatio: unit.blockRatio
+    }));
+  const blockMismatches = matched.filter(unit => unit.blockRatio < 1);
+
   for (const unit of matched) {
     const untranslated = unit.ar.latinShare >= 0.6 && unit.ar.arabic < 40 && unit.en.arabic < 40;
     const structural = unit.en.blocks >= 3 && unit.blockRatio < opts.structThreshold;
@@ -438,6 +454,8 @@ function compareRoute(route, arDoc, enDoc, opts) {
     matchedUnits: matched.length,
     missingUnits: missing.length,
     extraUnits: extra.length,
+    blockMismatches: blockMismatches.length,
+    worstUnits,
     findings
   };
 }
@@ -505,8 +523,6 @@ function markdown(results, findings, opts) {
   lines.push('');
 
   lines.push('## Ranked findings', '');
-  lines.push('Ranked by missing content volume: structural blocks first (weighted by kind), then characters.');
-  lines.push('');
   lines.push('| # | Kind | Severity | Route | Section | Blocks EN/AR | Text EN/AR | Text ratio |');
   lines.push('| ---: | --- | --- | --- | --- | ---: | ---: | ---: |');
   findings.slice(0, 40).forEach((finding, index) => {
