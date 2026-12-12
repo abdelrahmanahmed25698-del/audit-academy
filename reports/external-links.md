@@ -1,4 +1,4 @@
-# External link health — 2026-12-12 23:14:26 UTC
+# External link health — 2026-12-12 23:16:23 UTC
 
 | | |
 |---|---|
@@ -7,9 +7,9 @@
 | Link instances | 11486 |
 | Distinct external targets | 262 |
 | Probed | 262 |
-| OK / dead / wrong place / redirect / blocked / unverified | 164 / 1 / 1 / 5 / 2 / 89 |
+| OK / dead / wrong place / redirect / blocked / unverified | 164 / 1 / 0 / 6 / 2 / 89 |
 
-Findings: **14** (critical 0, major 2, minor 5, info 7)
+Findings: **14** (critical 0, major 1, minor 6, info 7)
 
 ## [MAJOR] Dead external link: https://www.ifrs.org/issued-standards/list-of-standards/$%7Bname%7D/
 
@@ -17,13 +17,6 @@ Findings: **14** (critical 0, major 2, minor 5, info 7)
 - **evidence**: HTTP 404 — linked from ar:https://auditdose.pages.dev/assets/engagement.js?v=20261211-filler-batch5
 - **impact**: A learner who follows this link reaches a dead end and has to back out of the page.
 - **fix**: Replace the target with a live page, or remove the link if the source is gone.
-
-## [MAJOR] External link points at the wrong place: https://launch.kpmg.com/content/dam/kpmgsites/xx/pdf/ifrg/2026/isg-2025-ifs-funds.pdf.coredownload.inline.pdf
-
-- **where**: https://launch.kpmg.com/content/dam/kpmgsites/xx/pdf/ifrg/2026/isg-2025-ifs-funds.pdf.coredownload.inline.pdf
-- **evidence**: 301→200 permanent cross-domain redirect to assets-launch.kpmg.com (https://assets-launch.kpmg.com/content/dam/kpmgsites/xx/pdf/ifrg/2026/isg-2025-ifs-funds.pdf.coredownload.inline.pdf) — link text: "فتح الإفصاحات PDF", "Open the disclosures (PDF)" — linked from ar:/documents/, en:/documents/, ar:https://auditdose.pages.dev/assets/file-library.js?v=20261212-comp2a1
-- **impact**: The link works but goes somewhere other than where it says, so a reference or a video appears broken while looking fine to a link checker.
-- **fix**: Point the link at the resource it names, or drop it if that resource no longer exists.
 
 ## [MINOR] 1 external link(s) to accaglobal.com redirect
 
@@ -43,6 +36,13 @@ Findings: **14** (critical 0, major 2, minor 5, info 7)
 
 - **where**: https://kpmg.com/ifrs
 - **evidence**: https://kpmg.com/ifrs → https://kpmg.com/xx/en/what-we-do/services/audit/corporate-reporting-institute.html — linked from ar:/documents/, ar:/prolibrary/, en:/documents/, en:/prolibrary/
+- **impact**: None directly — the target still resolves, but every learner pays the extra hop.
+- **fix**: Point the link at the redirect destination so the learner skips the hop.
+
+## [MINOR] 1 external link(s) to launch.kpmg.com redirect
+
+- **where**: https://launch.kpmg.com/content/dam/kpmgsites/xx/pdf/ifrg/2026/isg-2025-ifs-funds.pdf.coredownload.inline.pdf
+- **evidence**: https://launch.kpmg.com/content/dam/kpmgsites/xx/pdf/ifrg/2026/isg-2025-ifs-funds.pdf.coredownload.inline.pdf → https://assets-launch.kpmg.com/content/dam/kpmgsites/xx/pdf/ifrg/2026/isg-2025-ifs-funds.pdf.coredownload.inline.pdf — linked from ar:/documents/, en:/documents/, ar:https://auditdose.pages.dev/assets/file-library.js?v=20261212-comp2a1
 - **impact**: None directly — the target still resolves, but every learner pays the extra hop.
 - **fix**: Point the link at the redirect destination so the learner skips the hop.
 
