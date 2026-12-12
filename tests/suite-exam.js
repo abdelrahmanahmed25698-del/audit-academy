@@ -185,7 +185,18 @@ async function runLocale(browser, locale) {
     /* --- the route exists and offers the choice the task asked for --- */
     const setup = await page.evaluate(SETUP);
     ok(setup.bank > 0, `[${locale}] the exam has questions to draw from (${setup.bank})`);
-    eq(setup.bank, setup.academyBank, `[${locale}] the exam uses the site's own question bank (${setup.academyBank})`);
+
+    /* Provenance: every question the exam serves must come from the site's own
+       shipped data files, not from a private list bundled with the exam module. */
+    const bank = await page.evaluate(() => window.MockExam.bank());
+    const shipped = fs.readdirSync(path.join(ROOT, locale, 'assets'))
+      .filter(name => name.endsWith('.js'))
+      .map(name => fs.readFileSync(path.join(ROOT, locale, 'assets', name), 'utf8'))
+      .join('\n');
+    const notShipped = bank.filter(item => !shipped.includes('"' + item.id + '"')).map(item => item.id);
+    eq(notShipped.length, 0, `[${locale}] all ${bank.length} exam questions come from the site's own bank` + (notShipped.length ? ' — unknown ids: ' + notShipped.slice(0, 5).join(', ') : ''));
+    const malformed = bank.filter(item => !item.id || !item.prompt || !Array.isArray(item.choices) || item.choices.length < 2);
+    eq(malformed.length, 0, `[${locale}] every bank question is usable (id, prompt, at least two choices)`);
     eq(setup.setupVisible, true, `[${locale}] the setup screen is shown first`);
     eq(setup.hasStart, true, `[${locale}] the setup screen offers a start control`);
     ok(setup.topics > 1, `[${locale}] a topic can be chosen (${setup.topics} options)`);
@@ -194,7 +205,6 @@ async function runLocale(browser, locale) {
     ok(setup.navLinks > 0, `[${locale}] the route is reachable from the navigation`);
 
     /* --- start a deterministic paper --- */
-    const bank = await page.evaluate(() => window.MockExam.bank());
     const started = await page.evaluate(() => !!window.MockExam.start({ count: 5, length: 5, minutes: 3, duration: 3, seed: 7 }));
     eq(started, true, `[${locale}] the exam starts`);
     await page.waitForSelector('#exam-running', { timeout: 15000 });
