@@ -16,7 +16,8 @@ const suites = [
   ['calculators (numeric logic)', './suite-calculators'],
   ['sampling (domain logic)', './suite-sampling'],
   ['language hand-off (progress across origins)', './suite-handoff'],
-  ['core interactions (browser, both locales)', './suite-core-interactions']
+  ['core interactions (browser, both locales)', './suite-core-interactions'],
+  ['link integrity (browser, both locales)', './suite-links']
 ];
 
 (async () => {
