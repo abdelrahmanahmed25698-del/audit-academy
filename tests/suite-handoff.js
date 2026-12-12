@@ -136,7 +136,8 @@ module.exports = async function run() {
 
   test('a 12,000-character Arabic note still fits the hand-off limit', () => {
     const { api } = loadCore('ar');
-    const note = 'ملاحظة '.repeat(1500).slice(0, 12000);
+    const note = 'ملاحظة '.repeat(2000).slice(0, 12000);
+    eq(note.length, 12000, 'fixture is exactly the 12,000-character note cap');
     const encoded = api.handoff.pack('', { personalNote: note });
     ok(encoded.length < api.handoff.max,
       'payload ' + encoded.length + 'B must stay under the ' + api.handoff.max + 'B cap');
