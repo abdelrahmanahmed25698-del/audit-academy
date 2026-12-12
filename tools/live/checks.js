@@ -163,10 +163,23 @@ function linkFindings(snapshots, options) {
     }
   }
 
+  /* Hundreds of dead anchors from one generated link list are one defect, not
+   * hundreds. They are bucketed per target page so the report names the cause. */
+  const anchorBuckets = new Map();
   for (const rec of dead.values()) {
     const origin = (opts.origins && opts.origins[rec.locale]) || '';
     const target = origin + rec.path + (rec.anchor ? '#' + rec.anchor : '');
     const isRoute = !rec.anchor;
+    if (!isRoute) {
+      const key = rec.locale + '|' + rec.path;
+      if (!anchorBuckets.has(key)) {
+        anchorBuckets.set(key, { locale: rec.locale, path: rec.path, anchors: [], sources: new Set() });
+      }
+      const bucket = anchorBuckets.get(key);
+      if (bucket.anchors.length < 400 && !bucket.anchors.includes(rec.anchor)) bucket.anchors.push(rec.anchor);
+      for (const s of rec.sources) bucket.sources.add(s);
+      continue;
+    }
     out.push(finding({
       area: 'links',
       id: isRoute ? 'links/dead-route' : 'links/dead-anchor',
@@ -183,6 +196,22 @@ function linkFindings(snapshots, options) {
       fix: isRoute
         ? 'Point the link at an existing route, or restore the missing page.'
         : 'Point the link at an id the route actually renders (or add that id to the section it means).'
+    }));
+  }
+
+  for (const bucket of anchorBuckets.values()) {
+    const origin = (opts.origins && opts.origins[bucket.locale]) || '';
+    const sample = bucket.anchors.slice(0, 6).map(a => '#' + a).join(', ');
+    out.push(finding({
+      area: 'links',
+      id: 'links/dead-anchor',
+      severity: 'major',
+      title: bucket.anchors.length + ' deep link(s) target anchors that ' + bucket.path + ' does not render [' + bucket.locale + ']',
+      evidence: 'examples: ' + sample + (bucket.anchors.length > 6 ? ', …' : '') +
+        ' — linked from ' + [...bucket.sources].slice(0, 5).join(', '),
+      where: origin + bucket.path,
+      impact: 'A learner following these lands on the page but not at the section, so a cross-reference or search result appears broken.',
+      fix: 'Point the links at ids the page actually renders, or render the rows so the anchors exist.'
     }));
   }
 
@@ -338,6 +367,17 @@ function countFindings(snapshots) {
       const actual = measured[unit];
       if (actual == null) {
         const key = snap.locale + '|' + unit;
+        if (!unverifiable.has(key)) unverifiable.set(key, { locale: snap.locale, unit, count: 0, routes: new Set(), raw: claim.raw });
+        const u = unverifiable.get(key);
+        u.count += 1;
+        u.routes.add(snap.route);
+        continue;
+      }
+      /* actual === 0 almost always means this page exposes no countable element
+       * for this unit, not that the page renders nothing. Calling that a false
+       * claim would be a lie about the site. */
+      if (actual === 0) {
+        const key = snap.locale + '|' + unit + '|zero';
         if (!unverifiable.has(key)) unverifiable.set(key, { locale: snap.locale, unit, count: 0, routes: new Set(), raw: claim.raw });
         const u = unverifiable.get(key);
         u.count += 1;
