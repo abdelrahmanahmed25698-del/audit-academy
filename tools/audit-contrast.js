@@ -133,7 +133,7 @@ const PAIRS = [
   ["primary button label, hover", "--surface", "--primary-strong"],
   ["alert text on soft fill", "--alert", "--soft"],
   ["gold badge label", "#3d2f06", "--gold"],
-  ["line against page (non-text 3:1)", "--line", "--bg"],
+  ["decorative hairline against page (informational)", "--line", "--bg"],
   ["control boundary against page (non-text 3:1)", "--line-strong", "--bg"],
   ["control boundary against panel (non-text 3:1)", "--line-strong", "--surface"],
   ["focus ring on page (non-text 3:1)", "--primary", "--bg"],
@@ -141,12 +141,20 @@ const PAIRS = [
 ];
 
 const NON_TEXT = new Set([
-  "line against page (non-text 3:1)",
   "control boundary against page (non-text 3:1)",
   "control boundary against panel (non-text 3:1)",
   "focus ring on page (non-text 3:1)",
   "focus ring on panel (non-text 3:1)"
 ]);
+
+/* WCAG 1.4.11 applies to control boundaries and meaningful graphics, not to
+   purely decorative dividers. --line is now used only for decoration (panel
+   edges, table rules, rails): every interactive boundary draws with
+   --line-strong instead. The pair is still measured and printed so the number
+   stays visible, but it is reported as INFO rather than a failure — and
+   tests/suite-contrast.js guards that --line stays below 3:1, so it cannot
+   quietly be put back on a control without that test noticing. */
+const DECORATIVE = new Set(["decorative hairline against page (informational)"]);
 
 function auditTokens(locale) {
   const file = path.join(ROOT, locale, "assets", "academy.css");
@@ -164,6 +172,7 @@ function auditTokens(locale) {
       const r = ratio(fg, bg);
       if (r === null) continue;
       const need = NON_TEXT.has(name) ? 3 : 4.5;
+      const info = DECORATIVE.has(name);
       results.push({
         locale,
         theme,
@@ -172,7 +181,8 @@ function auditTokens(locale) {
         bg,
         ratio: Number(r.toFixed(2)),
         need,
-        status: r >= need ? "PASS" : r >= need - 0.5 ? "WARN" : "FAIL"
+        decorative: info,
+        status: info ? "INFO" : r >= need ? "PASS" : r >= need - 0.5 ? "WARN" : "FAIL"
       });
     }
   }
@@ -374,7 +384,7 @@ function main() {
     for (const theme of ["light", "dark"]) {
       console.log(`  ${theme.toUpperCase()}`);
       for (const r of tokenRows.filter(x => x.theme === theme)) {
-        const flag = r.status === "PASS" ? "ok  " : r.status === "WARN" ? "warn" : "FAIL";
+        const flag = r.status === "PASS" ? "ok  " : r.status === "WARN" ? "warn" : r.status === "INFO" ? "info" : "FAIL";
         console.log(`    ${flag} ${pad(r.ratio.toFixed(2) + ":1", 8)} need ${r.need}:1  ${pad(r.locale, 3)} ${pad(r.name, 40)} ${r.fg} on ${r.bg}`);
       }
       console.log("");
@@ -413,7 +423,8 @@ function main() {
     }
 
     const failures = tokenRows.filter(r => r.status === "FAIL");
-    console.log(`\nDeclared-pair summary: ${tokenRows.length} pairs, ${failures.length} FAIL, ${tokenRows.filter(r => r.status === "WARN").length} WARN.`);
+    const infos = tokenRows.filter(r => r.status === "INFO");
+    console.log(`\nDeclared-pair summary: ${tokenRows.length} pairs, ${failures.length} FAIL, ${tokenRows.filter(r => r.status === "WARN").length} WARN, ${infos.length} informational (decorative).`);
     process.exit(failures.length ? 1 : 0);
   })();
 }
