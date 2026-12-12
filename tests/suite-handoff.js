@@ -42,6 +42,11 @@ function loadCore(lang, options) {
   // core.js assigns its API to a lexical const, so capture it for assertions.
   const source = fs.readFileSync(file, 'utf8') + '\n;globalThis.__academyApi = Academy;';
   const sandbox = buildSandbox({ lang, storage: opts.storage || {} });
+  // Browsers provide btoa/atob; the vm sandbox does not. Match browser
+  // semantics exactly (latin1 binary string <-> base64) so the payload code is
+  // exercised unmodified rather than stubbed out.
+  sandbox.btoa = value => Buffer.from(value, 'latin1').toString('base64');
+  sandbox.atob = value => Buffer.from(value, 'base64').toString('latin1');
   sandbox.location = {
     hash: opts.hash || '',
     href: 'http://localhost/',
