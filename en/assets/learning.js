@@ -294,6 +294,11 @@
       const tried = bank.filter(question => activity(api,question).seen);
       const queue = reviewQueue(api, bank);
       const due = queue.due;
+      // Terms are scheduled in the same record under the "term:" prefix, so they
+      // are counted here next to the question reviews.
+      const practiceAll = api.get("practice", {});
+      const termDue = Object.entries(practiceAll && typeof practiceAll === "object" ? practiceAll : {})
+        .filter(([key, record]) => key.startsWith("term:") && record && typeof record === "object" && Number(record.due) <= Date.now()).length;
       const right = tried.filter(question => activity(api,question).correct);
       const least = [...new Set(tried.filter(question=>!activity(api,question).correct).map(question=>question.topic))];
       const recommended = reviewOrder(api,queue.ordered,role).slice(0,4);
@@ -316,7 +321,7 @@
           '<p class="muted">There are no questions available yet.</p>') +
         (rest.length ? '<ul>' + rest.map(item => '<li><a href="' + api.href("learn","q-anchor-"+item.id) + '">' + api.escape(item.prompt) + '</a></li>').join("") + '</ul>' : '') + '</section>' +
         '<section class="panel"><h2>Bookmarked topics</h2>' + (bookmarks.length ? '<ul>' + bookmarks.map(item => '<li><a href="' + api.href("learn","lesson-" + item.id) + '">' + api.escape(item.title) + '</a></li>').join("") + '</ul>' :
-        '<p class="muted">Bookmark a topic while reading it and it will appear here.</p>') + '</section></div><section class="panel" id="review-queue"><div class="section-head"><div><h2>Review queue</h2><p class="muted" id="queue-summary" role="status">' + queue.due.length + ' due now · ' + queue.fresh.length + ' not yet answered · ' + queue.later.length + ' scheduled ahead</p></div></div>' +
+        '<p class="muted">Bookmark a topic while reading it and it will appear here.</p>') + '</section></div><section class="panel" id="review-queue"><div class="section-head"><div><h2>Review queue</h2><p class="muted" id="queue-summary" role="status">' + queue.due.length + ' due now · ' + queue.fresh.length + ' not yet answered · ' + queue.later.length + ' scheduled ahead · ' + termDue + ' term' + (termDue === 1 ? "" : "s") + ' due</p></div><div class="actions"><a class="button" href="' + api.href("termdrill") + '">' + (termDue ? "Review your due terms" : "Term drill") + '</a></div></div>' +
         (queue.ordered.length ? '<ol id="review-queue-list">' + queue.ordered.slice(0,6).map((item,index) => '<li data-question-id="' + api.escape(item.id) + '" data-state="' + queueState(api,item) + '"><a href="' + api.href("learn","q-anchor-"+item.id) + '">' + api.escape(item.prompt) + '</a> <span class="pill">' + api.escape(scheduleLabel(api,item)) + '</span>' + (index === 0 ? ' <strong>' + (queue.due.length ? "Review next" : "Start here") + '</strong>' : '') + '</li>').join("") + '</ol>' : '') +
         '<p class="muted">The queue follows the schedule already saved in this browser: questions that are due come first, the most overdue at the top, then questions you have not answered yet, then questions scheduled into the future. Answering a question reschedules it.</p></section><section class="panel"><h2>Competencies of the ' + api.escape(role[1]) + '</h2><div class="grid two">' +
         role[3].map(topic=> {
