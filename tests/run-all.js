@@ -15,6 +15,7 @@ const { summary, recordFail } = require('./lib/harness');
 const suites = [
   ['calculators (numeric logic)', './suite-calculators'],
   ['sampling (domain logic)', './suite-sampling'],
+  ['language hand-off (progress across origins)', './suite-handoff'],
   ['core interactions (browser, both locales)', './suite-core-interactions']
 ];
 
