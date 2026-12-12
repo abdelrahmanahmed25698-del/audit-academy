@@ -219,7 +219,7 @@ const Academy = (() => {
     }))),
     ...legacyData.quiz
   ];
-  const api = { format, escape, get, set, source, term, link, href, questionBank, navigate, backup, restore, isDurable: () => durable, handoff: { merge: mergeProgress, pack: packHandoff, unpack: unpackHandoff, key: handoffKey, max: handoffMax, lang: handoffLang } };
+  const api = { format, escape, get, set, source, term, link, href, questionBank, navigate, backup, restore, isDurable: () => durable };
 const activityPages = ["learn","engagement","statements","ifrs18","calculators","practicehub","quality","sampling","reviewroom","revenuedesk"];
   const groups = [
     ["التعلم", ["home","catalog","roadmap","learn","progress"]],
@@ -787,5 +787,5 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
     if (handoffNotice) showHandoffNotice(handoffNotice);
     document.querySelector("[data-home-placeholder]")?.remove();
   }
-  return { register, start };
+  return { register, start, handoff: { merge: mergeProgress, pack: packHandoff, unpack: unpackHandoff, key: handoffKey, max: handoffMax, lang: handoffLang } };
 })();
