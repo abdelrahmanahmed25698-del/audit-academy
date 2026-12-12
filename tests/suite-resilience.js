@@ -228,7 +228,6 @@ async function run() {
 /* run-all loads each suite as a function: `await require(path)()`. */
 module.exports = async function () { return run(); };
 module.exports.run = run;
-module.exports.name = 'resilience';
 
 if (require.main === module) {
   run().then(ok => process.exit(ok ? 0 : 1)).catch(error => { console.error(error); process.exit(1); });
