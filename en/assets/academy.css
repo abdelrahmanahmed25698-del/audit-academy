@@ -261,7 +261,7 @@ textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
 
 /* Hero secondary / ghost links measured 2.95:1 on navy -> gold at 8.2:1. */
 .hero .action-ghost,.hero .hero-secondary,.hero-links .action-ghost,
-.hero-links .hero-secondary,.hero .hero-links a:not(.button-primary){
+.hero-links .hero-secondary{
   color:var(--hero-link);
   border-color:var(--hero-link);
 }
