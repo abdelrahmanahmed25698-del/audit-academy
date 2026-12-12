@@ -88,26 +88,45 @@ async function run() {
     const page = await browser.newPage();
     const errors = [];
     page.on("pageerror", error => errors.push(String(error)));
-    await page.goto(origin, { waitUntil: "domcontentloaded", timeout: 45000 });
-    await page.waitForFunction(() => typeof window.Academy === "object" || document.querySelector("#open-search"), null, { timeout: 45000 });
-    await page.click("#open-search");
-    await page.waitForSelector("#academy-query", { state: "visible", timeout: 20000 });
+    await page.goto(origin, { waitUntil: "load", timeout: 45000 });
+    /* Two palette shapes exist: this snapshot's #search-dialog (opened from
+       #open-search) and the deployed .ad-pal overlay, which has no ids and is
+       opened with Ctrl/Cmd+K. Support both rather than pinning to one build. */
+    if (await page.$("#open-search")) {
+      await page.click("#open-search");
+      await page.waitForSelector("#academy-query", { state: "visible", timeout: 20000 });
+    } else {
+      await page.keyboard.press("Control+k");
+      await page.waitForSelector(".ad-pal-overlay.open input", { state: "visible", timeout: 20000 });
+    }
 
     report[locale] = { origin, errors, queries: {} };
     for (const [setName, queries] of sets) {
       for (const query of queries) {
         const result = await page.evaluate(async text => {
-          const input = document.getElementById("academy-query");
+          const input = document.querySelector("#academy-query") || document.querySelector(".ad-pal-overlay.open input");
           input.value = text;
           input.dispatchEvent(new Event("input", { bubbles: true }));
-          await new Promise(resolve => setTimeout(resolve, 220));
-          const status = (document.getElementById("academy-search-status")?.textContent || "").trim();
-          const rows = [...document.querySelectorAll("#academy-results .search-result")].slice(0, 6).map(anchor => ({
-            title: (anchor.querySelector("strong")?.textContent || "").trim().replace(/\s+/g, " "),
-            pill: (anchor.querySelector(".pill")?.textContent || "").trim(),
-            href: anchor.getAttribute("href") || ""
-          }));
-          return { status, count: /^(\d+)/.test(status) ? Number(status.match(/^(\d+)/)[1]) : 0, rows };
+          await new Promise(resolve => setTimeout(resolve, 280));
+          const list = document.querySelector(".ad-pal-list");
+          const live = document.querySelector(".ad-pal-live");
+          const status = (document.getElementById("academy-search-status")?.textContent || live?.textContent || "").trim();
+          const nodes = list ? [...list.children] : [...document.querySelectorAll("#academy-results .search-result")];
+          const rows = nodes.slice(0, 6).map(node => {
+            const anchor = node.matches("a") ? node : node.querySelector("a");
+            const pill = node.querySelector(".pill, [class*=pill], [class*=tag], small");
+            const strong = node.querySelector("strong, b, h3, h4");
+            const flat = (node.textContent || "").trim().replace(/\s+/g, " ");
+            return {
+              title: (strong?.textContent || flat).trim().replace(/\s+/g, " ").slice(0, 110),
+              pill: (pill?.textContent || "").trim().slice(0, 30),
+              href: anchor?.getAttribute("href") || node.getAttribute("href") || ""
+            };
+          });
+          const empty = /no results|nothing|لا توجد|لا نتائج|لا شيء/i.test(status);
+          const digits = status.match(/(\d+)\s*(?:results|result|نتيج)/i);
+          const count = empty ? 0 : digits ? Number(digits[1]) : rows.length;
+          return { status, count, rows };
         }, query);
         report[locale].queries[query] = { set: setName, ...result };
       }
