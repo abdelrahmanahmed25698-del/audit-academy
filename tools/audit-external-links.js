@@ -835,7 +835,7 @@ if (require.main === module) {
 
 module.exports = {
   decodeEntities, plainText, attrValue, extractLinks, extractUrlsFromJs,
-  targetKey, hostOf, classifyLink, collectTargets,
+  targetKey, hostOf, baseDomain, classifyLink, collectTargets,
   describeError, probe, classifyProbe, sniffMarkers, findingsFrom,
   renderText, renderMarkdown, parseArgs, mapLimit, main, UA, DEFAULT_TIMEOUT
 };
