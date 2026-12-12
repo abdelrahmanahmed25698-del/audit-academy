@@ -354,6 +354,20 @@ function describeControl(c) {
  * guess: a claim whose counterpart cannot be counted in the DOM is reported as
  * unverifiable rather than passed.
  */
+/* A number near a unit word is not automatically a claim about that unit.
+ * "IAS 39", "ISRS 4400", "2026–2029" and "IAASB 2026" all sit next to unit
+ * words and none of them is a count. This predicate is the single place that
+ * decides, so the rule is testable instead of buried in a browser closure. */
+function isPlausibleClaim(claim) {
+  const value = claim && claim.value;
+  if (!Number.isFinite(value) || value <= 0 || value > 5000) return false;
+  const raw = String((claim && claim.raw) || '');
+  if (/(?:IAS|IFRS|ISA|ISRS|ISQM|ISAE|IFRIC|SIC|IFR)\s*\d{1,4}/i.test(raw)) return false;
+  if (/\d{4}\s*[–—-]\s*\d{4}/.test(raw)) return false;
+  if (value >= 1990 && value <= 2100) return false;   // a year is not an inventory count
+  return true;
+}
+
 function countFindings(snapshots) {
   const out = [];
   const mismatches = new Map();
@@ -362,6 +376,7 @@ function countFindings(snapshots) {
   for (const snap of snapshots) {
     const measured = snap.measured || {};
     for (const claim of snap.claims || []) {
+      if (!isPlausibleClaim(claim)) continue;
       const unit = claim.unit;
       if (!unit) continue;
       const actual = measured[unit];
@@ -670,6 +685,7 @@ module.exports = {
   linkFindings,
   controlFindings,
   countFindings,
+  isPlausibleClaim,
   l10nFindings,
   adapterFindings,
   fromVideos,
