@@ -104,8 +104,20 @@ module.exports = async function run() {
     ok(thin[0].ar.blocks < thin[0].en.blocks, 'Arabic block count should be lower');
   });
 
-  test('does not invent findings when both locales are identical', () => {
-    const same = compareRoute('/same', parseUnits(enHtml), parseUnits(enHtml), OPTS);
+  test('flags a section whose Arabic side is still English as untranslated', () => {
+    // Comparing English HTML against itself is exactly the "English copied into
+    // the Arabic tree" case, so the detector must flag it, not ignore it.
+    const copied = compareRoute('/copied', parseUnits(enHtml), parseUnits(enHtml), OPTS);
+    const untranslated = copied.findings.filter(f => f.kind === 'untranslated');
+    eq(untranslated.length, 2, 'expected both sections to be flagged as untranslated');
+  });
+
+  test('does not invent findings when both locales carry identical Arabic text', () => {
+    const arBoth = `<main>
+      <section id="s1"><h2>واحد</h2><p>الفقرة الأولى من القسم، وهي جملة عربية كاملة.</p><p>فقرة ثانية.</p><ul><li>أ</li><li>ب</li></ul></section>
+      <section id="s2"><h2>اثنان</h2><p>هذا القسم موجود في اللغتين بنفس النص العربي تمامًا.</p></section>
+    </main>`;
+    const same = compareRoute('/same', parseUnits(arBoth), parseUnits(arBoth), OPTS);
     eq(same.findings.length, 0, 'identical trees must produce no findings');
   });
 };
