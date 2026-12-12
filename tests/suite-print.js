@@ -122,11 +122,16 @@ async function runLocale(browser, locale) {
     eq(ref.localIndex.found && ref.localIndex.painted, false, `[${locale}] reference: the per-module topic index (duplicates the headings) is not printed`);
 
     /* heading parity: print keeps every section heading the screen shows */
-    const countVisible = sel => page.evaluate(s => [...document.querySelectorAll(s)].filter(e => {
-      const cs = getComputedStyle(e);
-      const r = e.getBoundingClientRect();
-      return cs.display !== 'none' && cs.visibility !== 'hidden' && r.height > 1;
-    }).length, sel);
+    /* Heading parity: print keeps every teaching heading. Excluded from the baseline:
+       (a) empty-text headings used as layout hooks, (b) headings inside interactive tool hubs
+       (#v3hub/#v4hub), which the page itself has always dropped on paper. */
+    const countVisible = sel => page.evaluate(s => [...document.querySelectorAll(s)]
+      .filter(e => !e.closest('.tool-hub') && (e.innerText || '').trim().length > 0)
+      .filter(e => {
+        const cs = getComputedStyle(e);
+        const r = e.getBoundingClientRect();
+        return cs.display !== 'none' && cs.visibility !== 'hidden' && r.height > 1;
+      }).length, sel);
     const headingParity = async (p, label) => {
       await page.goto(url + p, { waitUntil: 'domcontentloaded' });
       await page.waitForTimeout(350);
