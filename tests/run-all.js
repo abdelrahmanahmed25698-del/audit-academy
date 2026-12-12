@@ -23,6 +23,7 @@ const suites = [
   ['accessibility (unlabelled controls, both locales)', './suite-a11y'],
   ['practice grading (browser, both locales)', './suite-progress-practice'],
   ['spaced repetition (browser, both locales)', './suite-spaced-review'],
+  ['term drill (shared practice schedule, both locales)', './verify-termdrill'],
   ['lazy modules (route weight, browser, both locales)', './suite-lazy-js'],
   ['response headers (CSP + HSTS enforced locally, both locales)', './suite-headers'],
   ['content parity (Arabic vs English, section by section)', './suite-parity'],
