@@ -833,6 +833,15 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
       main.focus({ preventScroll:true });
     });
     byId("open-search").addEventListener("click", openSearch);
+    // The 404 page submits its search box to /?q=…, so a search started there
+    // opens the palette with the query already applied instead of doing nothing.
+    const bootQuery = new URLSearchParams(location.search).get("q");
+    if (bootQuery) {
+      openSearch();
+      const field = byId("academy-query");
+      if (field) { field.value = bootQuery; renderSearch(); }
+      try { history.replaceState(null, "", location.pathname + location.hash); } catch { /* history unavailable */ }
+    }
     byId("menu").addEventListener("click", toggleMenu);
     for(const el of document.querySelectorAll("[data-dismiss-menu]")) el.addEventListener("click",()=>closeMenu(true));
     byId("theme").addEventListener("click", () => {
