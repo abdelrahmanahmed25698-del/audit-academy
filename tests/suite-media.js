@@ -138,14 +138,23 @@ test('both locales ship the same variant set', () => {
 });
 
 test('every generated variant is referenced by the pattern', () => {
-  const referenced = new Set();
+  const inSrcset = new Set();
   for (const spec of Object.values(RESPONSIVE)) {
-    for (const part of spec.srcset.split(',')) referenced.add(part.trim().split(/\s+/)[0].split('/').pop());
-    referenced.add(spec.src.split('/').pop());
+    for (const part of spec.srcset.split(',')) inSrcset.add(part.trim().split(/\s+/)[0].split('/').pop());
+    inSrcset.add(spec.src.split('/').pop());
+  }
+  /* the hero is a CSS background, so its variant is referenced from a stylesheet, not a srcset */
+  const inCss = new Set();
+  for (const loc of LOCALES) {
+    for (const css of ['assets/studio.css', 'assets/enhance.css']) {
+      for (const m of read(path.join(ROOT, loc, css)).match(/hero-800\.webp/g) || []) inCss.add(m);
+    }
   }
   for (const v of VARIANTS) {
-    ok(referenced.has(path.basename(v.out)), `${v.out} should appear in a srcset`);
+    const name = path.basename(v.out);
+    ok(inSrcset.has(name) || inCss.has(name), `${name} should be referenced by a srcset or a stylesheet`);
   }
+  ok(inCss.has('hero-800.webp'), 'the mobile hero variant must be referenced from CSS');
 });
 
 /* ------------------------------------------------------------- the shipped tree */
