@@ -175,7 +175,9 @@ const Academy = (() => {
       if (!localNote) merged.personalNote = incoming.personalNote;
       else if (localNote !== incoming.personalNote.trim()) report.noteKept = true;
     }
-    for (const key of ["theme", "mode", "role", "lesson", "lastActivity"]) if (merged[key] === undefined && incoming[key] !== undefined) merged[key] = incoming[key];
+    for (const key of ["theme", "mode", "role", "lesson", "lastActivity"]) {
+      if (merged[key] === undefined && typeof incoming[key] === "string" && incoming[key].length <= 120) merged[key] = incoming[key];
+    }
     return { state: merged, report };
   }
   (function receiveHandoff() {
