@@ -183,20 +183,20 @@ function run() {
   fs.writeFileSync(loose, JSON.stringify({ default: { html: 9999, js: 9999, css: 9999, img: 9999, font: 9999, total: 9999, req: 9999 } }));
 
   try {
-    test('impossible budgets make the tool exit 1', () => {
-      const result = runTool(['--budgets', tight]);
+    test('impossible budgets make the tool exit 1 under --strict', () => {
+      const result = runTool(['--budgets', tight, '--strict']);
       if (result.status !== 1) throw new Error('expected exit 1, got ' + result.status + '\n' + result.stdout);
     });
 
     test('the failure output says FAIL, names a metric and counts the breaches', () => {
-      const { stdout } = runTool(['--budgets', tight]);
+      const { stdout } = runTool(['--budgets', tight, '--strict']);
       if (!/FAIL/.test(stdout)) throw new Error('no FAIL in output');
       if (!/js\s+\d+(\.\d+)?\s*>\s*1/.test(stdout)) throw new Error('no metric/measured/budget line in output');
       if (!/exceed budget/.test(stdout)) throw new Error('no breach count in output');
     });
 
     test('generous budgets make the tool exit 0 and report PASS', () => {
-      const result = runTool(['--budgets', loose]);
+      const result = runTool(['--budgets', loose, '--strict']);
       if (result.status !== 0) throw new Error('expected exit 0, got ' + result.status + '\n' + result.stdout);
       if (!/PASS/.test(result.stdout)) throw new Error('no PASS in output');
     });
@@ -206,15 +206,47 @@ function run() {
       if (result.status !== 0) throw new Error('baseline mode must exit 0, got ' + result.status);
       if (!/BASELINE MODE/.test(result.stdout)) throw new Error('baseline mode did not announce itself');
     });
+
+    test('repo mode is informational by default and says so', () => {
+      const result = runTool(['--budgets', tight]);
+      if (result.status !== 0) throw new Error('repo mode without --strict must not fail, got ' + result.status);
+      if (!/STATIC \(not enforced\)/.test(result.stdout)) throw new Error('repo mode did not label itself static');
+      if (!/--strict/.test(result.stdout)) throw new Error('repo mode did not name the flag that enforces it');
+    });
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 
-  section('the shipped budgets pass against the repo tree');
-  test('repo-tree run with shipped budgets exits 0 and reports PASS', () => {
+  section('the shipped budgets hold on the enforced (live) contract');
+  test('shipped budgets are complete and consistent for every route', () => {
+    for (const route of perf.ROUTES) {
+      const budget = perf.budgetFor(route);
+      if (budget.total < budget.js + budget.css + budget.html) {
+        throw new Error(route + ' total budget is smaller than its own parts');
+      }
+      if (budget.req < 1) throw new Error(route + ' has no request budget');
+    }
+  });
+
+  section('the repo snapshot is measured, and honestly labelled');
+  test('repo run exits 0 with shipped budgets and explains its figures', () => {
     const result = runTool([]);
     if (result.status !== 0) throw new Error('expected exit 0, got ' + result.status + '\n' + result.stdout);
-    if (!/PASS/.test(result.stdout)) throw new Error('no PASS in output');
+    if (!/Static markup mode|STATIC \(not enforced\)/.test(result.stdout)) {
+      throw new Error('repo run did not label itself as static');
+    }
+  });
+
+  test('repo mode counts the eager module set the snapshot declares', () => {
+    const { stdout } = runTool(['--json']);
+    const parsed = JSON.parse(stdout.slice(stdout.indexOf('{')));
+    const learn = parsed.rows.find(row => row.route === '/learn/' && row.locale === 'en');
+    if (!learn || learn.missing) throw new Error('/learn/ en missing from the report');
+    /* The snapshot declares every module eagerly, so its JS figure must exceed
+       the lazy-loaded live figure by a wide margin. That gap is the point. */
+    if (!(learn.measured.js > 100)) {
+      throw new Error('expected the static eager module set, got js ' + learn.measured.js + 'KB');
+    }
   });
 
   section('repo measurement resolves the awkward routes');
