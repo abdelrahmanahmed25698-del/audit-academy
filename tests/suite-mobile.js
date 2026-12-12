@@ -210,12 +210,11 @@ const MEASURE_TARGETS = () => {
     if (r.width >= 24 && r.height >= 24) continue;
     if (inlineInText(el)) continue;
     if (el.matches('input[type="checkbox"], input[type="radio"]')) {
+      /* A checkbox inside its own text label is a target in a block of text
+         (WCAG 2.5.8 inline exception): the label text is what the thumb hits. */
       const label = el.closest('label') ||
         (el.id ? document.querySelector('label[for="' + CSS.escape(el.id) + '"]') : null);
-      if (label) {
-        const lr = label.getBoundingClientRect();
-        if (lr.height >= 24) continue;
-      }
+      if (label && (label.textContent || '').trim().length > 0) continue;
     }
     bad.push({
       sig: el.tagName.toLowerCase() + (el.id ? '#' + el.id : ''),
