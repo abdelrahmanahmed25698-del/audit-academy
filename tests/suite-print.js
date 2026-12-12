@@ -145,6 +145,22 @@ async function runLocale(browser, locale) {
     await headingParity('/reference.html', 'reference');
     await headingParity('/standards/', 'standards');
 
+    /* no interactive control survives on paper, on the list-heavy routes */
+    const noControls = async (p, label) => {
+      await page.goto(url + p, { waitUntil: 'domcontentloaded' });
+      await page.waitForTimeout(350);
+      await page.emulateMedia({ media: 'print' });
+      await page.waitForTimeout(200);
+      const n = await page.evaluate(() => [...document.querySelectorAll('button,input,select,textarea')].filter(e => {
+        const cs = getComputedStyle(e);
+        const r = e.getBoundingClientRect();
+        return cs.display !== 'none' && cs.visibility !== 'hidden' && r.height > 1;
+      }).length);
+      eq(n, 0, `[${locale}] ${label}: no form control prints`);
+    };
+    await noControls('/learn/', 'lesson list');
+    await noControls('/standards/', 'standards list');
+
     /* ---- lesson hub: chrome and quiz feedback ---- */
     await load('/learn/');
     const learn = {
