@@ -18,7 +18,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-const { section, test, eq, ok } = require('./lib/harness');
+const { section, test, eq, ok, summary } = require('./lib/harness');
 const { buildSandbox } = require('./lib/harness');
 const l10n = require('../tools/audit-l10n');
 
@@ -213,3 +213,13 @@ module.exports = async function run() {
     ok(!tally.leak, 'unclassified Arabic remains in en/: ' + (tally.leak || 0) + ' line(s)');
   });
 };
+
+/* Standalone: `node tests/suite-l10n.js` (run-all calls the export instead). */
+if (require.main === module) {
+  module.exports().then(() => {
+    process.exit(summary());
+  }, error => {
+    console.error(error);
+    process.exit(1);
+  });
+}
