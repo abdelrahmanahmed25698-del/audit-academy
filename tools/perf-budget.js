@@ -333,8 +333,10 @@ function evaluateTargets(measured, target) {
           continue;
         }
         const budget = budgetFor(route);
+        const target = targetFor(route);
         const over = FLAGS.baseline ? [] : evaluate(measured, budget);
-        rows.push({ locale, route, measured, budget, over });
+        const debt = FLAGS.baseline ? [] : evaluateTargets(measured, target);
+        rows.push({ locale, route, measured, budget, target, over, debt });
       }
     }
   } finally {
@@ -386,6 +388,22 @@ function evaluateTargets(measured, target) {
         .sort((a, b) => b.measured.total - a.measured.total).slice(0, 3);
       console.log(`PASS — all ${rows.length} route/locale pairs within budget.`);
       console.log("Heaviest: " + heaviest.map(r => `${r.locale} ${r.route} ${r.measured.total}KB`).join(", "));
+    }
+
+    /* Debt: inside the regression budget, but still over what the route should
+       weigh. Never fatal — this is the part that says where the real work is. */
+    if (!FLAGS.baseline) {
+      const inDebt = rows.filter(r => r.debt && r.debt.length)
+        .sort((a, b) => (b.debt[0].excess || 0) - (a.debt[0].excess || 0));
+      if (inDebt.length) {
+        console.log(`\nOVER TARGET (not fatal) — ${inDebt.length} of ${rows.length} pairs are heavier than their target:`);
+        for (const r of inDebt) {
+          console.log(`  ${r.locale} ${r.route.padEnd(14)} ` +
+            r.debt.map(d => `${d.metric} ${d.measured}KB vs ${d.target}KB target (+${d.excess})`).join(", "));
+        }
+      } else {
+        console.log("\nOVER TARGET: none — every route is inside its aspirational target too.");
+      }
     }
   }
 
