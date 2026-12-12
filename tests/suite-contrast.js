@@ -131,8 +131,11 @@ async function run() {
     for (const locale of ['ar', 'en']) {
       const css = fs.readFileSync(path.join(ROOT, locale, 'assets', 'academy.css'), 'utf8');
       const screenCss = stripPrint(css);
-      const light = readBlock(screenCss, ':root');
-      const dark = readBlock(screenCss, '[data-theme=dark]');
+      /* Comments must go before declaration splitting: a `:` inside a comment
+         otherwise becomes a token key and swallows the next declaration. */
+      const parseCss = screenCss.replace(/\/\*[\s\S]*?\*\//g, '');
+      const light = readBlock(parseCss, ':root');
+      const dark = readBlock(parseCss, '[data-theme=dark]');
 
       /* ---- the new tokens exist and are the navy/gold identity ---- */
       check(`[${locale}] focus tokens defined`, !!light['--focus'] && !!light['--focus-on-dark'],
@@ -191,7 +194,7 @@ async function run() {
         guardHero !== null && guardHero < 3, `--line ${light['--line']} on ${light['--bg']} = ${guardHero && guardHero.toFixed(2)}`);
 
       /* ---- no blanket focus suppression outside print ---- */
-      const screen = screenCss;
+      const screen = parseCss;
       const killed = /(^|[\s,{])[^,{}]*:focus[^{}]*\{[^}]*outline\s*:\s*(none|0)\b/i.test(screen);
       check(`[${locale}] focus is not suppressed outside @media print`, !killed,
         'a screen rule sets outline:none on :focus');
