@@ -621,5 +621,7 @@ html[data-theme="dark"] #view-documents .ref-card{box-shadow:0 1px 6px rgba(0,0,
   /* 5. Arabic RTL on paper */
   html[dir="rtl"] body{direction:rtl;text-align:right}
   html[dir="rtl"] .ref,html[dir="rtl"] .sub,html[dir="rtl"] .muted,html[dir="rtl"] .num{direction:rtl!important;text-align:right!important}
-  html[dir="rtl"] .en-term,html[dir="rtl"] bdi[dir="ltr"],html[dir="rtl"] code,html[dir="rtl"] a[href^="http"]{direction:ltr;unicode-bidi:isolate;text-align:left}
+  html[dir="rtl"] .en-term,html[dir="rtl"] code,html[dir="rtl"] a[href^="http"]{direction:ltr;unicode-bidi:isolate;text-align:left}
+  /* bdi[dir="ltr"] is deliberately NOT forced to text-align:left: the attribute already isolates
+     it, and some Arabic headings wrap a mixed Arabic/English phrase in one bdi. */
 }
