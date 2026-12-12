@@ -43,6 +43,7 @@ const DEFAULTS = {
   en: 'https://auditdose-en.pages.dev',
   threshold: 0.8,
   relThreshold: 0.75,   // unit must also be this far below its route median
+  structThreshold: 0.75, // Arabic/English block-count ratio below which a unit is thin
   delay: 150,
   limit: 0,
   routes: null,
@@ -73,6 +74,7 @@ function parseArgs(argv) {
       case '--en': opts.en = next(); break;
       case '--threshold': opts.threshold = Number(next()); break;
       case '--rel-threshold': opts.relThreshold = Number(next()); break;
+      case '--struct-threshold': opts.structThreshold = Number(next()); break;
       case '--delay': opts.delay = Number(next()); break;
       case '--limit': opts.limit = Number(next()); break;
       case '--json': opts.json = next(); break;
@@ -95,6 +97,7 @@ function usage() {
     `  --limit N             first N routes only\n` +
     `  --threshold 0.8       flag a unit below this Arabic/English ratio\n` +
     `  --rel-threshold 0.75  ...and below this fraction of its route median\n` +
+    `  --struct-threshold 0.75  flag a unit whose paragraph/list/row count is below this ratio\n` +
     `  --delay 150           ms between requests (be polite to the origin)\n` +
     `  --json <file>         write machine-readable results\n` +
     `  --md <file>           write the ranked markdown report\n` +
@@ -365,10 +368,12 @@ function compareRoute(route, arDoc, enDoc, opts) {
       key,
       heading: enUnit.heading || arUnit.heading,
       arHeading: arUnit.heading,
-      en: enM,
-      ar: arM,
+      en: Object.assign({}, enM, { blocks: enUnit.blocks.blocks, parts: enUnit.blocks }),
+      ar: Object.assign({}, arM, { blocks: arUnit.blocks.blocks, parts: arUnit.blocks }),
       ratio: Number((arM.chars / enM.chars).toFixed(3)),
-      deficit: enM.chars - arM.chars
+      blockRatio: enUnit.blocks.blocks ? Number((arUnit.blocks.blocks / enUnit.blocks.blocks).toFixed(3)) : 1,
+      deficit: enM.chars - arM.chars,
+      blockDeficit: Math.max(0, enUnit.blocks.blocks - arUnit.blocks.blocks)
     });
   }
   for (const key of arByKey.keys()) {
@@ -380,16 +385,18 @@ function compareRoute(route, arDoc, enDoc, opts) {
 
   for (const unit of matched) {
     const untranslated = unit.ar.latinShare >= 0.6 && unit.ar.arabic < 40 && unit.en.arabic < 40;
-    const thin = unit.ratio < opts.threshold && unit.ratio < routeMedian * opts.relThreshold;
+    const structural = unit.en.blocks >= 3 && unit.blockRatio < opts.structThreshold;
+    const charThin = unit.en.chars > 400 && unit.ratio < opts.threshold / 2;
     const empty = unit.ar.chars === 0 || unit.ar.words === 0;
     if (empty) {
       findings.push(Object.assign({}, unit, { kind: 'empty', severity: 'critical', route, routeMedian }));
     } else if (untranslated) {
       findings.push(Object.assign({}, unit, { kind: 'untranslated', severity: 'critical', route, routeMedian }));
-    } else if (thin) {
+    } else if (structural || charThin) {
+      const major = unit.blockRatio < 0.5 || unit.ratio < opts.threshold / 2;
       findings.push(Object.assign({}, unit, {
-        kind: 'thin',
-        severity: unit.ratio < opts.threshold / 2 ? 'major' : 'minor',
+        kind: structural ? 'thin' : 'thin-text',
+        severity: major ? 'major' : 'minor',
         route,
         routeMedian
       }));
@@ -401,10 +408,12 @@ function compareRoute(route, arDoc, enDoc, opts) {
       key: item.key,
       heading: item.enUnit.heading,
       arHeading: '',
-      en: enM,
-      ar: metrics(''),
+      en: Object.assign({}, enM, { blocks: item.enUnit.blocks.blocks, parts: item.enUnit.blocks }),
+      ar: Object.assign({}, metrics(''), { blocks: 0, parts: {} }),
       ratio: 0,
+      blockRatio: 0,
       deficit: enM.chars,
+      blockDeficit: item.enUnit.blocks.blocks,
       kind: 'missing',
       severity: 'critical',
       route,
@@ -414,13 +423,17 @@ function compareRoute(route, arDoc, enDoc, opts) {
 
   const enTotal = metrics(enDoc.mainText);
   const arTotal = metrics(arDoc.mainText);
+  const sumBlocks = units => units.reduce((sum, unit) => sum + unit.blocks.blocks, 0);
+  const enBlocks = sumBlocks(enDoc.units);
+  const arBlocks = sumBlocks(arDoc.units);
 
   return {
     route,
-    en: { chars: enTotal.chars, words: enTotal.words, units: enDoc.units.length },
-    ar: { chars: arTotal.chars, words: arTotal.words, units: arDoc.units.length, arabic: arTotal.arabic, latinShare: arTotal.latinShare },
+    en: { chars: enTotal.chars, words: enTotal.words, units: enDoc.units.length, blocks: enBlocks },
+    ar: { chars: arTotal.chars, words: arTotal.words, units: arDoc.units.length, arabic: arTotal.arabic, latinShare: arTotal.latinShare, blocks: arBlocks },
     ratio: enTotal.chars ? Number((arTotal.chars / enTotal.chars).toFixed(3)) : 0,
     wordRatio: enTotal.words ? Number((arTotal.words / enTotal.words).toFixed(3)) : 0,
+    blockRatio: enBlocks ? Number((arBlocks / enBlocks).toFixed(3)) : 0,
     routeMedian: Number(routeMedian.toFixed(3)),
     matchedUnits: matched.length,
     missingUnits: missing.length,
