@@ -46,7 +46,11 @@ const argv = process.argv.slice(2);
 const FLAGS = {
   live: argv.includes("--live"),
   baseline: argv.includes("--baseline"),
-  json: argv.includes("--json")
+  json: argv.includes("--json"),
+  budgets: (() => {
+    const i = argv.indexOf("--budgets");
+    return i >= 0 ? argv[i + 1] : null;
+  })()
 };
 
 /* ---------------------------------------------------------------- budgets
@@ -120,6 +124,19 @@ const TARGETS = {
 
 const budgetFor = route => Object.assign({}, DEFAULT, BUDGETS[route] || {});
 const targetFor = route => Object.assign({}, DEFAULT_TARGET, TARGETS[route] || {});
+
+/* Optional override, so a stricter (or looser) set can be enforced per
+ * environment without editing this file: --budgets path/to/budgets.json holding
+ * either {"/route/": {...}} or {"default": {...}, "routes": {...}}. */
+let OVERRIDE = null;
+if (FLAGS.budgets) {
+  const raw = JSON.parse(fs.readFileSync(FLAGS.budgets, "utf8"));
+  OVERRIDE = raw.routes || raw;
+}
+const effectiveBudget = route => {
+  if (!OVERRIDE) return budgetFor(route);
+  return Object.assign({}, OVERRIDE.default || DEFAULT, OVERRIDE[route] || {});
+};
 
 /* ---------------------------------------------------------------- helpers */
 const kb = n => Math.round((n / 1024) * 10) / 10;
@@ -307,7 +324,7 @@ function evaluateTargets(measured, target) {
 }
 
 /* ------------------------------------------------------------------ main */
-(async () => {
+async function main() {
   const rows = [];
   let server = null;
   let browser = null;
@@ -332,7 +349,7 @@ function evaluateTargets(measured, target) {
           rows.push({ locale, route, error: error.message });
           continue;
         }
-        const budget = budgetFor(route);
+        const budget = effectiveBudget(route);
         const target = targetFor(route);
         const over = FLAGS.baseline ? [] : evaluate(measured, budget);
         const debt = FLAGS.baseline ? [] : evaluateTargets(measured, target);
@@ -409,4 +426,8 @@ function evaluateTargets(measured, target) {
 
   const breaches = rows.filter(r => r.over && r.over.length);
   process.exit(!FLAGS.baseline && breaches.length ? 1 : 0);
-})();
+}
+
+if (require.main === module) main();
+
+module.exports = { evaluate, evaluateTargets, summarise, budgetFor, targetFor, kb, classify, ROUTES, BUDGETS, TARGETS, DEFAULT };
