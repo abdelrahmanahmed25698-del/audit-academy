@@ -179,14 +179,17 @@ async function runLocale(browser, locale, label) {
           ok(probe, 'a planted unlabelled textarea was not counted — the name computation is broken, not the page');
         });
 
+        // Scan the whole page, not just the pattern's selector: a zero count must
+        // mean "no unlabelled control anywhere on this route".
         const unlabelled = await page.evaluate(() => window.__a11yUnlabelled());
         const controls = await page.evaluate(selector => document.querySelectorAll(selector).length, route.controls);
+        const scanned = await page.evaluate(() => document.querySelectorAll('input:not([type=hidden]), select, textarea, button, a[href]').length);
 
         await testAsync(label + '/' + route.id + ': ' + route.pattern + ' all carry an accessible name', async () => {
           ok(controls >= route.expect,
             'only ' + controls + ' ' + route.pattern + ' rendered (expected at least ' + route.expect + '), so a zero count would be vacuous');
           eq(unlabelled.length, 0,
-            unlabelled.length + ' unlabelled control(s) of ' + controls + ' on /' + route.id + '/:\n      ' + summarise(unlabelled));
+            unlabelled.length + ' unlabelled control(s) of ' + scanned + ' scanned on /' + route.id + '/:\n      ' + summarise(unlabelled));
         });
 
         await testAsync(label + '/' + route.id + ': the page raises no errors', async () => {
