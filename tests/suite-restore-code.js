@@ -79,7 +79,13 @@ async function applyCode(page, code) {
 async function fixtures(page, base) {
   await page.goto(base + '/learn/', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(700);
-  const termId = await page.evaluate(() => document.querySelector('[data-term]')?.getAttribute('data-term') || '');
+  const termId = await page.evaluate(() => {
+    try {
+      const rows = Academy.content && Academy.content.glossary;
+      if (Array.isArray(rows) && rows[0] && typeof rows[0][0] === 'string') return rows[0][0];
+    } catch { /* module not ready: fall through to the DOM */ }
+    return document.querySelector('[data-term]')?.getAttribute('data-term') || '';
+  });
   await page.goto(base + '/progress/', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(600);
   /* `Academy` is a lexical global, not a window property, so it is read by name
