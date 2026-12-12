@@ -7,19 +7,68 @@ const Academy = (() => {
   const legacyData = typeof referenceIndex !== "undefined" && referenceIndex ? referenceIndex : { records: [], quiz: [], synthetic: [] };
   let state = {};
   let durable = true;
+  let storageState = "ok"; // ok | corrupt | corrupt-salvaged | full | blocked
+  let unreadable = "";
   let current = "";
   let libraryFrame, legacyTarget = "", legacyReady = false;
   let searchRecords, searchTimer;
+  const recoveryKey = storeKey + "-unreadable";
+  const probeKey = storeKey + "-probe";
+  const isQuota = error => !!error && (error.name === "QuotaExceededError" || error.name === "NS_ERROR_DOM_QUOTA_REACHED" || error.code === 22 || error.code === 1014);
+  /* القيمة نصف المكتوبة أكثر شيوعًا بكثير من قيمة تالفة تمامًا: الكتابة المتقطعة
+     وامتلاء القرص وإضافات المزامنة تترك بادئة مقتطعة. نعيد بناء أطول بادئة
+     قابلة للقراءة بإغلاق ما تُرك مفتوحًا، فيخسر المتعلم آخر كتابة لا كل شيء. */
+  function salvageJson(raw) {
+    if (typeof raw !== "string" || !raw.trim()) return null;
+    const cuts = [];
+    for (let index = raw.length; index > 0 && cuts.length < 240; index -= 1) {
+      const character = raw[index - 1];
+      if (character === "," || character === "{" || character === "[") cuts.push(index);
+    }
+    for (const cut of cuts) {
+      const head = raw.slice(0, cut).replace(/[\s,:]+$/, "");
+      let braces = 0, brackets = 0;
+      for (const character of head) {
+        if (character === "{") braces += 1;
+        else if (character === "}") braces -= 1;
+        else if (character === "[") brackets += 1;
+        else if (character === "]") brackets -= 1;
+      }
+      if (braces < 0 || brackets < 0) continue;
+      try {
+        const value = JSON.parse(head + "]".repeat(brackets) + "}".repeat(braces));
+        if (value && typeof value === "object" && !Array.isArray(value)) return value;
+      } catch {}
+    }
+    return null;
+  }
   try {
     const raw = localStorage.getItem(storeKey);
     const saved = JSON.parse(raw || "{}");
     if (saved && typeof saved === "object" && !Array.isArray(saved)) state = saved;
   } catch {
     durable = false;
+    storageState = "corrupt";
     try {
-      const rawBad = localStorage.getItem(storeKey);
-      if (rawBad) localStorage.setItem(storeKey + "-corrupt-" + Date.now(), rawBad);
+      const rawBad = localStorage.getItem(storeKey) || "";
+      unreadable = rawBad;
+      if (rawBad && !localStorage.getItem(recoveryKey)) {
+        // نسخة ثابتة واحدة ونسخة مؤقتة واحدة لكل حالة، لا نسخة عند كل تحميل.
+        localStorage.setItem(recoveryKey, rawBad);
+        localStorage.setItem(storeKey + "-corrupt-" + Date.now(), rawBad);
+      }
+      const salvaged = salvageJson(rawBad);
+      if (salvaged) { state = salvaged; storageState = "corrupt-salvaged"; }
     } catch {}
+  }
+  { // فحص واحد عند التحميل، حتى يعرف المتعلم قبل أن يحفظ أي شيء
+    try {
+      localStorage.setItem(probeKey, "1");
+      localStorage.removeItem(probeKey);
+    } catch (error) {
+      if (storageState === "ok") storageState = isQuota(error) ? "full" : "blocked";
+      durable = false;
+    }
   }
   { // load-time sanitisation: drop corrupt per-key types before any consumer reads them
     const plain = v => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -181,20 +230,40 @@ const Academy = (() => {
   const format = (value, digits = 2) => Number.isFinite(value) ?
     new Intl.NumberFormat("en-US", { maximumFractionDigits: digits }).format(value) : "—";
   const get = (key, fallback) => Object.hasOwn(state, key) ? state[key] : fallback;
-  function warnDurable() {
-    if (document.getElementById("durable-warning")) return;
+  const storageMessage = kind => ({
+    "corrupt": "تعذّرت قراءة تقدّمك المحفوظ في هذا المتصفح، لذا لم يُحمَّل. أُبقيت نسخة على هذا الجهاز واستُعيد ما أمكن استعادته — صدّر ملف التقدم الآن للاحتفاظ بنسخة آمنة.",
+    "corrupt-salvaged": "جزء من تقدّمك المحفوظ كان غير مقروء. استُعيد كل ما أمكن استعادته — صدّر ملف التقدم للاحتفاظ بنسخة آمنة.",
+    "full": "مساحة هذا الموقع ممتلئة في هذا المتصفح، لذا لم تُحفظ آخر تغييراتك. صدّر ملف التقدم، وأفرغ مساحة، ثم أعد المحاولة.",
+    "blocked": "هذا المتصفح لا يسمح لهذا الموقع بالحفظ، لذا يضيع التقدم عند إغلاق التبويب. صدّر ملف التقدم من صفحة التقدم."
+  })[kind] || "";
+  function warnStorage(kind) {
+    storageState = kind;
+    if (kind === "corrupt" || kind === "full" || kind === "blocked") durable = false;
+    const text = storageMessage(kind);
+    if (!text) return;
+    const existing = document.getElementById("durable-warning");
+    if (existing) { existing.textContent = text; return; }
     const banner = document.createElement("p");
     banner.id = "durable-warning";
     banner.className = "notice warning";
     banner.setAttribute("role", "alert");
-    banner.textContent = "الحفظ بين الجلسات متعذّر في هذا المتصفح — صدّر ملف التقدم من صفحة التقدم حتى لا يضيع عملك.";
+    banner.textContent = text;
     document.body?.prepend(banner);
   }
+  function announceStorage() { if (storageState !== "ok") warnStorage(storageState); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", announceStorage, { once: true });
+  else announceStorage();
   function persist() {
     try {
       localStorage.setItem(storeKey, JSON.stringify(state));
       durable = true;
-    } catch { durable = false; warnDurable(); }
+      if (storageState === "full" || storageState === "blocked") storageState = "ok";
+      return true;
+    } catch (error) {
+      durable = false;
+      warnStorage(isQuota(error) ? "full" : "blocked");
+      return false;
+    }
   }
   function set(key, value) {
     state[key] = value;
@@ -219,7 +288,8 @@ const Academy = (() => {
     }))),
     ...legacyData.quiz
   ];
-  const api = { format, escape, get, set, source, term, link, href, questionBank, navigate, backup, restore, isDurable: () => durable };
+  const api = { format, escape, get, set, source, term, link, href, questionBank, navigate, backup, restore, isDurable: () => durable,
+    storage: () => storageState, unreadable: () => unreadable, salvage: salvageJson, recoveryKey };
 const activityPages = ["learn","engagement","statements","ifrs18","calculators","practicehub","quality","sampling","reviewroom","revenuedesk"];
   const groups = [
     ["التعلم", ["home","catalog","roadmap","videos","learn","progress"]],
