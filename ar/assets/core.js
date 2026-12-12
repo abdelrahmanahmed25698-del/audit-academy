@@ -78,7 +78,7 @@ const Academy = (() => {
     if (state.personalNote !== undefined && typeof state.personalNote !== "string") delete state.personalNote;
     if (state.lesson !== undefined && typeof state.lesson !== "string") delete state.lesson;
     if (state.bookmarks !== undefined && !(Array.isArray(state.bookmarks) && state.bookmarks.every(v => typeof v === "string"))) delete state.bookmarks;
-    for (const k of ["practice","ea-answers","ea-inputs","ifrs18-lab","studioRoadmap"]) if (state[k] !== undefined && !plain(state[k])) delete state[k];
+    for (const k of ["practice","ea-answers","ea-inputs","ifrs18-lab","studioRoadmap","mockExams"]) if (state[k] !== undefined && !plain(state[k])) delete state[k];
   }
 
   /* ---- language hand-off -------------------------------------------------
@@ -296,7 +296,7 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
   const groups = [
     ["التعلم", ["home","catalog","roadmap","videos","learn","progress"]],
     ["المعامل والحالات", ["engagement", "statements", "ifrs18", "reportdoc", "calculators", "map"]],
-    ["التطبيق المهني", ["practicehub", "quality", "sampling", "revenuedesk", "reviewroom", "policyregister", "itemexam", "judgement"]],
+    ["التطبيق المهني", ["practicehub", "quality", "sampling", "revenuedesk", "reviewroom", "policyregister", "itemexam", "mockexam", "judgement"]],
     ["المراجع", ["documents", "standards", "isa315", "prolibrary", "library", "glossary", "termdrill", "sources"]]
   ];
   const iconPaths = {
@@ -314,7 +314,7 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
     documents:"M6 2h9l4 4v16H6z M15 2v4h4 M9 12h6 M9 16h6", practicehub:"M12 3l8 4v5c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V7z M9 12l2 2 4-4",
     quality:"M12 21s-7-4.6-9-10a5.2 5.2 0 0 1 9-3.6A5.2 5.2 0 0 1 21 11c-2 5.4-9 10-9 10z M12 3v18",
     sampling:"M4 19V9 M9 19V5 M14 19v-8 M19 19V7 M3 19h18", revenuedesk:"M3 17c3-1 6-4 7-8l4-5 3 3-5 4c-4 1-7 4-8 6z M3 21h18",
-    reviewroom:"M4 5h16v11H4z M8 20h8 M12 16v4 M8 9l3 3 5-5", policyregister:"M5 3h14v18l-7-3-7 3z M9 8h6 M9 12h6", itemexam:"M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13 M15.5 15.5 21 21 M7.5 9h6 M7.5 12.5h4"
+    reviewroom:"M4 5h16v11H4z M8 20h8 M12 16v4 M8 9l3 3 5-5", policyregister:"M5 3h14v18l-7-3-7 3z M9 8h6 M9 12h6", itemexam:"M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13 M15.5 15.5 21 21 M7.5 9h6 M7.5 12.5h4", mockexam:"M12 4v2 M9 2h6 M12 21a7 7 0 1 0 0-14 7 7 0 0 0 0 14 M12 10v4l3 2"
   });
   const icon = id => '<svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="' + (iconPaths[id] || iconPaths.engagement) + '"/></svg>';
   api.icon = icon;
@@ -326,7 +326,7 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
   // search index, so the same links and the same search results exist — just not
   // on the critical path. Keys are module ids; values are [file, cache version].
   const manifest = {
-    standards:["standards.js","20261202-3"], itemexam:["itemexam.js","20261130-3"], oci:["oci.js","20261202-2"],
+    standards:["standards.js","20261202-3"], itemexam:["itemexam.js","20261130-3"], mockexam:["mockexam.js","20261212-1"], oci:["oci.js","20261202-2"],
     prolibrary:["prolibrary.js","20261202-3"], learn:["learning.js","20261202-5"], progress:["learning.js","20261202-5"],
     map:["learning.js","20261202-5"], glossary:["learning.js","20261202-5"], sources:["learning.js","20261202-5"],
     engagement:["engagement.js","20261202-6"], statements:["engagement.js","20261202-6"],
@@ -415,6 +415,18 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
     if (typeof progress.personalNote === "string") next.personalNote = progress.personalNote.slice(0,12000);
     if (Array.isArray(progress.bookmarks)) next.bookmarks = topics.filter(topic => progress.bookmarks.includes(topic));
     if (Array.isArray(progress.lessonDone)) next.lessonDone = topics.filter(topic => progress.lessonDone.includes(topic));
+    /* Exam history travels with an exported progress file; a paper that was in
+       progress on another device does not — its deadline is meaningless here. */
+    if (plain(progress.mockExams) && Array.isArray(progress.mockExams.attempts)) {
+      next.mockExams = { attempts: progress.mockExams.attempts.slice(-25).filter(row => plain(row) && Number.isFinite(Number(row.count)) && Number.isFinite(Number(row.score))).map(row => ({
+        at: Number(row.at) || 0,
+        topic: typeof row.topic === "string" ? row.topic.slice(0, 60) : null,
+        count: Number(row.count),
+        score: Number(row.score),
+        minutes: Number(row.minutes) || 0,
+        byTopic: Array.isArray(row.byTopic) ? row.byTopic.filter(entry => plain(entry)).slice(0, 40).map(entry => ({ topic: String(entry.topic ?? "").slice(0, 60), asked: Number(entry.asked) || 0, correct: Number(entry.correct) || 0 })) : []
+      })) };
+    }
     if (isObject(progress.practice)) {
       next.practice = {};
       for (const {id} of questionBank()) {
