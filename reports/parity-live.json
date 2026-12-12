@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T13:06:19.672Z",
+  "generatedAt": "2026-12-12T13:07:06.740Z",
   "options": {
     "ar": "https://auditdose.pages.dev",
     "en": "https://auditdose-en.pages.dev",
@@ -30,6 +30,69 @@
       "matchedUnits": 6,
       "missingUnits": 0,
       "extraUnits": 0,
+      "blockMismatches": 0,
+      "worstUnits": [
+        {
+          "key": "section#view-home>section.home-tail",
+          "heading": "Arrange your session around your goal",
+          "en": 251,
+          "ar": 177,
+          "ratio": 0.705,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-home>section.featured",
+          "heading": "Training files on your desk",
+          "en": 698,
+          "ar": 497,
+          "ratio": 0.712,
+          "blocksEn": 10,
+          "blocksAr": 10,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-home>section.featured[2]",
+          "heading": "References & Libraries",
+          "en": 1187,
+          "ar": 879,
+          "ratio": 0.741,
+          "blocksEn": 16,
+          "blocksAr": 16,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-home>section.fact-strip",
+          "heading": "",
+          "en": 293,
+          "ar": 233,
+          "ratio": 0.795,
+          "blocksEn": 0,
+          "blocksAr": 0,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-home>section.studio-hero",
+          "heading": "Audit Dose",
+          "en": 232,
+          "ar": 199,
+          "ratio": 0.858,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-home>section#whats-new",
+          "heading": "Newest first",
+          "en": 4427,
+          "ar": 3807,
+          "ratio": 0.86,
+          "blocksEn": 47,
+          "blocksAr": 47,
+          "blockRatio": 1
+        }
+      ],
       "findings": []
     },
     {
@@ -55,6 +118,8 @@
       "matchedUnits": 0,
       "missingUnits": 0,
       "extraUnits": 0,
+      "blockMismatches": 0,
+      "worstUnits": [],
       "findings": []
     },
     {
@@ -80,6 +145,109 @@
       "matchedUnits": 19,
       "missingUnits": 0,
       "extraUnits": 0,
+      "blockMismatches": 0,
+      "worstUnits": [
+        {
+          "key": "section#view-assertions>section#as-mistakes>article.-[5]",
+          "heading": "Cut-off is not occurrence",
+          "en": 125,
+          "ar": 77,
+          "ratio": 0.616,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-assertions>section#as-mistakes>article.-[4]",
+          "heading": "Not every assertion matters for every item",
+          "en": 195,
+          "ar": 121,
+          "ratio": 0.621,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-assertions>section#as-mistakes>article.-[6]",
+          "heading": "Presentation is part of every category",
+          "en": 175,
+          "ar": 110,
+          "ratio": 0.629,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-assertions>section#as-mistakes>article.-",
+          "heading": "A confirmation is not evidence of collection",
+          "en": 137,
+          "ar": 91,
+          "ratio": 0.664,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-assertions>section#as-quiz",
+          "heading": "Drill: which assertion does this procedure test?",
+          "en": 1732,
+          "ar": 1162,
+          "ratio": 0.671,
+          "blocksEn": 12,
+          "blocksAr": 12,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-assertions>section#as-mistakes>article.-[2]",
+          "heading": "Completeness is not tested from the ledger",
+          "en": 170,
+          "ar": 114,
+          "ratio": 0.671,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-assertions>section#as-what>article.-[3]",
+          "heading": "Relevant assertions",
+          "en": 167,
+          "ar": 114,
+          "ratio": 0.683,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-assertions>section#as-procedures",
+          "heading": "Procedure and assertion: what it proves and what it does not",
+          "en": 1569,
+          "ar": 1082,
+          "ratio": 0.69,
+          "blocksEn": 15,
+          "blocksAr": 15,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-assertions>section#as-what>article.-[2]",
+          "heading": "Assertions for period-end account balances",
+          "en": 179,
+          "ar": 124,
+          "ratio": 0.693,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-assertions>section#as-what>article.-",
+          "heading": "Assertions for classes of transactions and events",
+          "en": 160,
+          "ar": 113,
+          "ratio": 0.706,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        }
+      ],
       "findings": []
     },
     {
@@ -105,6 +273,79 @@
       "matchedUnits": 7,
       "missingUnits": 0,
       "extraUnits": 0,
+      "blockMismatches": 0,
+      "worstUnits": [
+        {
+          "key": "section#view-calculators>section#calc-group-report",
+          "heading": "Misstatements and Reporting",
+          "en": 9612,
+          "ar": 6153,
+          "ratio": 0.64,
+          "blocksEn": 25,
+          "blocksAr": 25,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-calculators",
+          "heading": "Simulators and calculators",
+          "en": 306,
+          "ar": 207,
+          "ratio": 0.676,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-calculators>section#workpaper-simulator",
+          "heading": "Workpaper-building simulator",
+          "en": 1074,
+          "ar": 748,
+          "ratio": 0.696,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-calculators>section#calc-group-audit",
+          "heading": "Planning and Evidence",
+          "en": 21179,
+          "ar": 15036,
+          "ratio": 0.71,
+          "blocksEn": 50,
+          "blocksAr": 50,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-calculators>section#calc-group-reporting",
+          "heading": "Accounting and Measurement",
+          "en": 21490,
+          "ar": 15626,
+          "ratio": 0.727,
+          "blocksEn": 57,
+          "blocksAr": 57,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-calculators>section#materiality-simulator",
+          "heading": "Materiality and sampling simulator",
+          "en": 961,
+          "ar": 725,
+          "ratio": 0.754,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-calculators>section#calc-group-finance",
+          "heading": "Financing and Going Concern",
+          "en": 3966,
+          "ar": 3114,
+          "ratio": 0.785,
+          "blocksEn": 13,
+          "blocksAr": 13,
+          "blockRatio": 1
+        }
+      ],
       "findings": []
     },
     {
@@ -130,6 +371,29 @@
       "matchedUnits": 2,
       "missingUnits": 0,
       "extraUnits": 0,
+      "blockMismatches": 0,
+      "worstUnits": [
+        {
+          "key": "section#view-catalog",
+          "heading": "Audit Dose Catalog",
+          "en": 14768,
+          "ar": 11024,
+          "ratio": 0.746,
+          "blocksEn": 167,
+          "blocksAr": 167,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-catalog>section.panel",
+          "heading": "Audit Dose's fictional companies",
+          "en": 430,
+          "ar": 337,
+          "ratio": 0.784,
+          "blocksEn": 7,
+          "blocksAr": 7,
+          "blockRatio": 1
+        }
+      ],
       "findings": []
     },
     {
@@ -155,6 +419,109 @@
       "matchedUnits": 20,
       "missingUnits": 0,
       "extraUnits": 0,
+      "blockMismatches": 0,
+      "worstUnits": [
+        {
+          "key": "section#view-companies>section#industry>section.stack>article#ind-card-2",
+          "heading": "Decision Card (B) — Consignment Goods of 640 Neither Counted nor Confirmed",
+          "en": 994,
+          "ar": 618,
+          "ratio": 0.622,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-companies>section#construction>section.stack>article#con-card-3",
+          "heading": "Decision Card 3 — Disputed Retention of 1,400: Classification and Measurement",
+          "en": 990,
+          "ar": 648,
+          "ratio": 0.655,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-companies>section#construction>section.panel",
+          "heading": "Mistara Building Contracting Fictional company",
+          "en": 1104,
+          "ar": 749,
+          "ratio": 0.678,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-companies>section#construction>section.panel[4]",
+          "heading": "Risk × Assertions Matrix",
+          "en": 3634,
+          "ar": 2466,
+          "ratio": 0.679,
+          "blocksEn": 9,
+          "blocksAr": 9,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-companies>section#industry>section.stack>article#ind-card-3",
+          "heading": "Decision Card (C) — FOB Import Shipment under a Bill of Lading Dated 28 December, Unrecord",
+          "en": 808,
+          "ar": 553,
+          "ratio": 0.684,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-companies>section#construction>section.stack>article#con-card-1",
+          "heading": "Decision Card 1 — Reviewing the Cost to Complete Estimate",
+          "en": 949,
+          "ar": 650,
+          "ratio": 0.685,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-companies>section#industry>section.panel",
+          "heading": "Mirsat Industry and Trading Fictional company",
+          "en": 1096,
+          "ar": 754,
+          "ratio": 0.688,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-companies>section#construction>section.stack>article#con-card-4",
+          "heading": "Decision Card 4 — Materials of 900 Delivered to Site but Not Yet Installed",
+          "en": 1248,
+          "ar": 862,
+          "ratio": 0.691,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-companies>section#industry>section.panel[4]",
+          "heading": "Risk × Assertions Matrix",
+          "en": 3647,
+          "ar": 2553,
+          "ratio": 0.7,
+          "blocksEn": 9,
+          "blocksAr": 9,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-companies>section#industry>section.stack>article#ind-card-4",
+          "heading": "Decision Card (D) — Gross Presentation of a Distribution Line of 35,000 in Which the Compa",
+          "en": 837,
+          "ar": 605,
+          "ratio": 0.723,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        }
+      ],
       "findings": []
     },
     {
@@ -180,6 +547,109 @@
       "matchedUnits": 70,
       "missingUnits": 0,
       "extraUnits": 0,
+      "blockMismatches": 0,
+      "worstUnits": [
+        {
+          "key": "section#view-documents>section.stack[2]",
+          "heading": "Implementation, Quality, Ethics and Independence Guides (19)",
+          "en": 191,
+          "ar": 124,
+          "ratio": 0.649,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-documents>section.stack[3]",
+          "heading": "Illustrative Financial Statements and Disclosure Checklists (14)",
+          "en": 187,
+          "ar": 124,
+          "ratio": 0.663,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-documents>section.panel>article.ref-card",
+          "heading": "Where Do I Find What?",
+          "en": 432,
+          "ar": 291,
+          "ratio": 0.674,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-documents>section.stack>article#lib-res-47",
+          "heading": "Implementing Regulation of the Companies Law for Listed Joint Stock Companies",
+          "en": 407,
+          "ar": 277,
+          "ratio": 0.681,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-documents>section.stack>article#lib-res-6",
+          "heading": "IESBA Handbook 2026 — Official Publication Page",
+          "en": 353,
+          "ar": 244,
+          "ratio": 0.691,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-documents>section.stack>article#lib-res-9",
+          "heading": "The INTOSAI Framework of Professional Pronouncements (IFPP) — List and Downloads",
+          "en": 347,
+          "ar": 243,
+          "ratio": 0.7,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-documents>section.stack>article#lib-res-34",
+          "heading": "Deloitte Illustrative IFRS Financial Statements 2025 — International GAAP Holdings, with A",
+          "en": 351,
+          "ar": 248,
+          "ratio": 0.707,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-documents>section.stack[4]",
+          "heading": "Official Saudi Sources (10)",
+          "en": 141,
+          "ar": 100,
+          "ratio": 0.709,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-documents>section.stack>article#lib-res-4",
+          "heading": "The IESBA International Code — 2026 Handbook, Volume 1 (Full Text)",
+          "en": 500,
+          "ar": 356,
+          "ratio": 0.712,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-documents>section.stack>article#lib-res-46",
+          "heading": "Companies Law — Complete Official Text",
+          "en": 323,
+          "ar": 230,
+          "ratio": 0.712,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        }
+      ],
       "findings": []
     },
     {
@@ -205,6 +675,109 @@
       "matchedUnits": 19,
       "missingUnits": 0,
       "extraUnits": 0,
+      "blockMismatches": 0,
+      "worstUnits": [
+        {
+          "key": "section#view-engagement>section#ea-closing>article.stack",
+          "heading": "The difference that 'isn't worth correcting'",
+          "en": 745,
+          "ar": 474,
+          "ratio": 0.636,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-engagement>section#ea-closing>article.stack[5]",
+          "heading": "The quality reviewer's open point",
+          "en": 538,
+          "ar": 345,
+          "ratio": 0.641,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-engagement>section#ea-closing>article.stack[3]",
+          "heading": "The waiver and disclosure",
+          "en": 533,
+          "ar": 347,
+          "ratio": 0.651,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-engagement>section#ea-closing>article.stack[2]",
+          "heading": "The waiver and classification",
+          "en": 573,
+          "ar": 376,
+          "ratio": 0.656,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-engagement>section#ea-closing",
+          "heading": "Check your understanding & try the professional decisions",
+          "en": 9382,
+          "ar": 6334,
+          "ratio": 0.675,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-engagement>section#ea-group>article.stack[4]",
+          "heading": "Try the professional decision — four units unsold",
+          "en": 1190,
+          "ar": 812,
+          "ratio": 0.682,
+          "blocksEn": 8,
+          "blocksAr": 8,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-engagement",
+          "heading": "Real estate audit engagement",
+          "en": 53419,
+          "ar": 36830,
+          "ratio": 0.689,
+          "blocksEn": 376,
+          "blocksAr": 376,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-engagement>section#ea-closing>article.stack[6]",
+          "heading": "A sample result on the edge",
+          "en": 720,
+          "ar": 496,
+          "ratio": 0.689,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-engagement>section#ea-group>article.stack",
+          "heading": "Decision 1 — Can opening inventory support 2026 profit?",
+          "en": 4407,
+          "ar": 3044,
+          "ratio": 0.691,
+          "blocksEn": 23,
+          "blocksAr": 23,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-engagement>section#ea-closing>article.stack[4]",
+          "heading": "The waiver and the representation letter",
+          "en": 576,
+          "ar": 402,
+          "ratio": 0.698,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        }
+      ],
       "findings": []
     },
     {
@@ -230,6 +803,109 @@
       "matchedUnits": 13,
       "missingUnits": 0,
       "extraUnits": 0,
+      "blockMismatches": 0,
+      "worstUnits": [
+        {
+          "key": "section#view-estimates>article.-[2]",
+          "heading": "Accounting judgement",
+          "en": 210,
+          "ar": 135,
+          "ratio": 0.643,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-estimates>article.-[3]",
+          "heading": "Management’s assessment",
+          "en": 268,
+          "ar": 176,
+          "ratio": 0.657,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-estimates>section#est-distinguish",
+          "heading": "How do you tell them apart?",
+          "en": 1388,
+          "ar": 928,
+          "ratio": 0.669,
+          "blocksEn": 14,
+          "blocksAr": 14,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-estimates>section#est-catalog",
+          "heading": "Examples from real-estate development",
+          "en": 374,
+          "ar": 253,
+          "ratio": 0.676,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-estimates>section#est-audit",
+          "heading": "From risk to the audit conclusion",
+          "en": 982,
+          "ar": 668,
+          "ratio": 0.68,
+          "blocksEn": 6,
+          "blocksAr": 6,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-estimates>section#est-catalog>section.est-card-group[3]",
+          "heading": "Accounting judgements",
+          "en": 3480,
+          "ar": 2476,
+          "ratio": 0.711,
+          "blocksEn": 28,
+          "blocksAr": 28,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-estimates",
+          "heading": "Accounting Estimates, Judgements and Management’s Assessments",
+          "en": 387,
+          "ar": 278,
+          "ratio": 0.718,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-estimates>section#est-catalog>section.est-card-group[4]",
+          "heading": "Management’s assessments",
+          "en": 1471,
+          "ar": 1063,
+          "ratio": 0.723,
+          "blocksEn": 13,
+          "blocksAr": 13,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-estimates>article.-",
+          "heading": "Accounting estimate",
+          "en": 192,
+          "ar": 141,
+          "ratio": 0.734,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-estimates>section#est-disclosure",
+          "heading": "What shows up in the financial statements?",
+          "en": 1202,
+          "ar": 885,
+          "ratio": 0.736,
+          "blocksEn": 14,
+          "blocksAr": 14,
+          "blockRatio": 1
+        }
+      ],
       "findings": []
     },
     {
@@ -255,6 +931,109 @@
       "matchedUnits": 150,
       "missingUnits": 0,
       "extraUnits": 0,
+      "blockMismatches": 0,
+      "worstUnits": [
+        {
+          "key": "section#view-glossary>article#term-contract-asset",
+          "heading": "Contract Asset",
+          "en": 190,
+          "ar": 103,
+          "ratio": 0.542,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-glossary>article#term-direct-engagement",
+          "heading": "Direct Engagement",
+          "en": 402,
+          "ar": 226,
+          "ratio": 0.562,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-glossary>article#term-kam",
+          "heading": "Key Audit Matters (KAM)",
+          "en": 479,
+          "ar": 273,
+          "ratio": 0.57,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-glossary>article#term-acceptance",
+          "heading": "Engagement Terms",
+          "en": 293,
+          "ar": 170,
+          "ratio": 0.58,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-glossary>article#term-ipe",
+          "heading": "Information Produced by the Entity (IPE)",
+          "en": 271,
+          "ar": 164,
+          "ratio": 0.605,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-glossary>article#term-fraud-factor",
+          "heading": "Fraud Risk Factor",
+          "en": 676,
+          "ar": 421,
+          "ratio": 0.623,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-glossary>article#term-smi-revision",
+          "heading": "Revision",
+          "en": 334,
+          "ar": 209,
+          "ratio": 0.626,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-glossary>article#term-stand-back",
+          "heading": "Stand-back",
+          "en": 348,
+          "ar": 220,
+          "ratio": 0.632,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-glossary>article#term-component-auditor",
+          "heading": "Component Auditor",
+          "en": 581,
+          "ar": 368,
+          "ratio": 0.633,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-glossary>article#term-noclar",
+          "heading": "Non-compliance with Laws and Regulations (NOCLAR)",
+          "en": 810,
+          "ar": 517,
+          "ratio": 0.638,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        }
+      ],
       "findings": []
     },
     {
@@ -280,6 +1059,109 @@
       "matchedUnits": 14,
       "missingUnits": 0,
       "extraUnits": 0,
+      "blockMismatches": 0,
+      "worstUnits": [
+        {
+          "key": "section#view-ifrs18",
+          "heading": "IFRS 18 Presentation and Disclosure Lab",
+          "en": 261,
+          "ar": 174,
+          "ratio": 0.667,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-ifrs18>section#ifrs18-classify",
+          "heading": "Income statement classification exercise",
+          "en": 1899,
+          "ar": 1308,
+          "ratio": 0.689,
+          "blocksEn": 8,
+          "blocksAr": 8,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-ifrs18>section#ifrs18-mpm",
+          "heading": "Assessing and reconciling a management performance measure",
+          "en": 3878,
+          "ar": 2712,
+          "ratio": 0.699,
+          "blocksEn": 15,
+          "blocksAr": 15,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-ifrs18>section#ifrs18-transition",
+          "heading": "Transition to IFRS 18 in the annual and interim close",
+          "en": 3954,
+          "ar": 2805,
+          "ratio": 0.709,
+          "blocksEn": 28,
+          "blocksAr": 28,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-ifrs18>section#ifrs18-expenses",
+          "heading": "Presenting expenses and aggregating items",
+          "en": 1752,
+          "ar": 1277,
+          "ratio": 0.729,
+          "blocksEn": 10,
+          "blocksAr": 10,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-ifrs18>section#ifrs18-deepdives>article.-[2]",
+          "heading": "Classification edge cases — drill",
+          "en": 2566,
+          "ar": 1891,
+          "ratio": 0.737,
+          "blocksEn": 11,
+          "blocksAr": 11,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-ifrs18>section#ifrs18-deepdives>article.-",
+          "heading": "Assessing a specified main business activity — the workflow (IFRS 18.49–51, B30–B41)",
+          "en": 1126,
+          "ar": 831,
+          "ratio": 0.738,
+          "blocksEn": 6,
+          "blocksAr": 6,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-ifrs18>section#ifrs18-deepdives>article.-[4]",
+          "heading": "Aggregation and disaggregation — the process and the “other” decision tree (IFRS 18.15–18,",
+          "en": 685,
+          "ar": 510,
+          "ratio": 0.745,
+          "blocksEn": 5,
+          "blocksAr": 5,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-ifrs18>section#ifrs18-transition>article.-",
+          "heading": "IAS 7 · Cash flows",
+          "en": 1674,
+          "ar": 1254,
+          "ratio": 0.749,
+          "blocksEn": 14,
+          "blocksAr": 14,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-ifrs18>section#ifrs18-compare",
+          "heading": "How does operating profit change on the same numbers?",
+          "en": 7725,
+          "ar": 5918,
+          "ratio": 0.766,
+          "blocksEn": 84,
+          "blocksAr": 84,
+          "blockRatio": 1
+        }
+      ],
       "findings": []
     },
     {
@@ -305,6 +1187,69 @@
       "matchedUnits": 6,
       "missingUnits": 0,
       "extraUnits": 0,
+      "blockMismatches": 0,
+      "worstUnits": [
+        {
+          "key": "section#view-isa315>article.i315-card[5]",
+          "heading": "Management bias and other fraud factors",
+          "en": 117,
+          "ar": 78,
+          "ratio": 0.667,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-isa315>article.i315-card[4]",
+          "heading": "Subjectivity",
+          "en": 81,
+          "ar": 55,
+          "ratio": 0.679,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-isa315>article.i315-card",
+          "heading": "Complexity",
+          "en": 85,
+          "ar": 58,
+          "ratio": 0.682,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-isa315>article.i315-card[2]",
+          "heading": "Uncertainty",
+          "en": 69,
+          "ar": 52,
+          "ratio": 0.754,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-isa315",
+          "heading": "ISA 315 Summary — Identifying and Assessing the Risks of Material Misstatement",
+          "en": 7286,
+          "ar": 5637,
+          "ratio": 0.774,
+          "blocksEn": 50,
+          "blocksAr": 50,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-isa315>article.i315-card[3]",
+          "heading": "Change",
+          "en": 73,
+          "ar": 64,
+          "ratio": 0.877,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        }
+      ],
       "findings": []
     },
     {
@@ -330,6 +1275,49 @@
       "matchedUnits": 4,
       "missingUnits": 0,
       "extraUnits": 0,
+      "blockMismatches": 0,
+      "worstUnits": [
+        {
+          "key": "section#view-itemexam",
+          "heading": "Line-Item Examination",
+          "en": 191,
+          "ar": 119,
+          "ratio": 0.623,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-itemexam>section.panel[3]",
+          "heading": "Current Assets (10)",
+          "en": 238450,
+          "ar": 162917,
+          "ratio": 0.683,
+          "blocksEn": 1720,
+          "blocksAr": 1720,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-itemexam>section.panel[2]",
+          "heading": "Special scopes the item cards do not cover",
+          "en": 5243,
+          "ar": 3666,
+          "ratio": 0.699,
+          "blocksEn": 27,
+          "blocksAr": 27,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-itemexam>section.panel",
+          "heading": "",
+          "en": 1520,
+          "ar": 1129,
+          "ratio": 0.743,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        }
+      ],
       "findings": []
     },
     {
@@ -355,6 +1343,89 @@
       "matchedUnits": 8,
       "missingUnits": 0,
       "extraUnits": 0,
+      "blockMismatches": 0,
+      "worstUnits": [
+        {
+          "key": "section#view-judgement>article#jd-case-5",
+          "heading": "A Support Letter That Does Not Bind, and a Waiver That Came After Year-End",
+          "en": 4441,
+          "ar": 3167,
+          "ratio": 0.713,
+          "blocksEn": 16,
+          "blocksAr": 16,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-judgement>article#jd-case-6",
+          "heading": "Three Comfortable Explanations — and Not One Independent Proof",
+          "en": 5023,
+          "ar": 3809,
+          "ratio": 0.758,
+          "blocksEn": 16,
+          "blocksAr": 16,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-judgement>article#jd-case-7",
+          "heading": "The Allegation in the Audit Committee's Inbox",
+          "en": 9436,
+          "ar": 7176,
+          "ratio": 0.76,
+          "blocksEn": 17,
+          "blocksAr": 17,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-judgement",
+          "heading": "Senior Judgement Assessments",
+          "en": 989,
+          "ar": 762,
+          "ratio": 0.77,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-judgement>article#jd-case-2",
+          "heading": "The flat two per cent",
+          "en": 3700,
+          "ar": 2856,
+          "ratio": 0.772,
+          "blocksEn": 15,
+          "blocksAr": 15,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-judgement>article#jd-case-3",
+          "heading": "The conclusion the file does not carry",
+          "en": 2765,
+          "ar": 2176,
+          "ratio": 0.787,
+          "blocksEn": 15,
+          "blocksAr": 15,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-judgement>article#jd-case-1",
+          "heading": "The December invoice and the January delivery",
+          "en": 3412,
+          "ar": 2714,
+          "ratio": 0.795,
+          "blocksEn": 15,
+          "blocksAr": 15,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-judgement>article#jd-case-4",
+          "heading": "The Missing Cash?",
+          "en": 3992,
+          "ar": 3241,
+          "ratio": 0.812,
+          "blocksEn": 18,
+          "blocksAr": 18,
+          "blockRatio": 1
+        }
+      ],
       "findings": []
     },
     {
@@ -380,6 +1451,109 @@
       "matchedUnits": 65,
       "missingUnits": 0,
       "extraUnits": 0,
+      "blockMismatches": 0,
+      "worstUnits": [
+        {
+          "key": "section#g-ifrs",
+          "heading": "IFRS — recognition, measurement & presentation",
+          "en": 100,
+          "ar": 65,
+          "ratio": 0.65,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#g-fieldwork>article#lesson-inventory-third-party",
+          "heading": "Inventory Held by Third Parties: Confirmation and Attendance at the Custodian",
+          "en": 344,
+          "ar": 261,
+          "ratio": 0.759,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#g-other>article#lesson-compilation-proforma",
+          "heading": "Compilation and Pro Forma Information: No Assurance, or Reasonable Assurance?",
+          "en": 353,
+          "ar": 272,
+          "ratio": 0.771,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#g-other>article#lesson-assurance",
+          "heading": "Fundamentals of Assurance Engagements — ISAE 3000",
+          "en": 315,
+          "ar": 245,
+          "ratio": 0.778,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#g-fraud-gov>article#lesson-governance-comm",
+          "heading": "Communication with Those Charged with Governance: Identifying the Right Party and Building",
+          "en": 349,
+          "ar": 272,
+          "ratio": 0.779,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#g-fraud-gov>article#lesson-noclar",
+          "heading": "Non-Compliance with Laws and Regulations (NOCLAR): The Auditor's Responsibility and Respon",
+          "en": 333,
+          "ar": 262,
+          "ratio": 0.787,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#g-other>article#lesson-sustainability-assurance",
+          "heading": "Assurance of Sustainability Information — ISSA 5000",
+          "en": 328,
+          "ar": 258,
+          "ratio": 0.787,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#g-start>article#lesson-evidence",
+          "heading": "Audit Evidence and Sampling",
+          "en": 278,
+          "ar": 219,
+          "ratio": 0.788,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#g-close>article#lesson-scope-limitation",
+          "heading": "Escalation Ladder for Management-Imposed Limitations After Acceptance — ISA 705",
+          "en": 314,
+          "ar": 248,
+          "ratio": 0.79,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#g-ifrs>article#lesson-reporting",
+          "heading": "Assets, Consolidation and Presentation",
+          "en": 288,
+          "ar": 231,
+          "ratio": 0.802,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        }
+      ],
       "findings": []
     },
     {
@@ -405,6 +1579,19 @@
       "matchedUnits": 1,
       "missingUnits": 0,
       "extraUnits": 0,
+      "blockMismatches": 0,
+      "worstUnits": [
+        {
+          "key": "section#view-library",
+          "heading": "Chapter index",
+          "en": 869,
+          "ar": 657,
+          "ratio": 0.756,
+          "blocksEn": 7,
+          "blocksAr": 7,
+          "blockRatio": 1
+        }
+      ],
       "findings": []
     },
     {
@@ -430,6 +1617,49 @@
       "matchedUnits": 4,
       "missingUnits": 0,
       "extraUnits": 0,
+      "blockMismatches": 0,
+      "worstUnits": [
+        {
+          "key": "section#view-map>section#map-sales",
+          "heading": "Revenue from sale of units",
+          "en": 860,
+          "ar": 554,
+          "ratio": 0.644,
+          "blocksEn": 26,
+          "blocksAr": 26,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-map>section.panel",
+          "heading": "",
+          "en": 1000,
+          "ar": 686,
+          "ratio": 0.686,
+          "blocksEn": 0,
+          "blocksAr": 0,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-map",
+          "heading": "Risk and Evidence Map",
+          "en": 70,
+          "ar": 59,
+          "ratio": 0.843,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-map>section.map2",
+          "heading": "The whole site as one constellation",
+          "en": 296,
+          "ar": 270,
+          "ratio": 0.912,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        }
+      ],
       "findings": []
     },
     {
@@ -455,6 +1685,79 @@
       "matchedUnits": 7,
       "missingUnits": 0,
       "extraUnits": 0,
+      "blockMismatches": 0,
+      "worstUnits": [
+        {
+          "key": "section#view-oci>section.panel[2]",
+          "heading": "Common errors and warning signs",
+          "en": 1884,
+          "ar": 1372,
+          "ratio": 0.728,
+          "blocksEn": 10,
+          "blocksAr": 10,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-oci>section.panel",
+          "heading": "What exactly goes into other comprehensive income?",
+          "en": 1733,
+          "ar": 1339,
+          "ratio": 0.773,
+          "blocksEn": 9,
+          "blocksAr": 9,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-oci>section#oci-examples",
+          "heading": "Two examples: one that recycles and one that never does",
+          "en": 2139,
+          "ar": 1674,
+          "ratio": 0.783,
+          "blocksEn": 18,
+          "blocksAr": 18,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-oci>section#oci-table",
+          "heading": "Every item: what gives rise to it, and does it come back to the income statement?",
+          "en": 5738,
+          "ar": 4563,
+          "ratio": 0.795,
+          "blocksEn": 16,
+          "blocksAr": 16,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-oci",
+          "heading": "Other comprehensive income (OCI)",
+          "en": 231,
+          "ar": 186,
+          "ratio": 0.805,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-oci>section.panel[3]",
+          "heading": "Links inside Audit Dose",
+          "en": 284,
+          "ar": 244,
+          "ratio": 0.859,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-oci>section#oci-drill",
+          "heading": "Recycle or not?",
+          "en": 1411,
+          "ar": 1223,
+          "ratio": 0.867,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        }
+      ],
       "findings": []
     },
     {
@@ -480,6 +1783,29 @@
       "matchedUnits": 2,
       "missingUnits": 0,
       "extraUnits": 0,
+      "blockMismatches": 0,
+      "worstUnits": [
+        {
+          "key": "section#view-policyregister",
+          "heading": "Quality and Independence Policies — General Framework",
+          "en": 47,
+          "ar": 30,
+          "ratio": 0.638,
+          "blocksEn": 1,
+          "blocksAr": 1,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-policyregister>section.panel",
+          "heading": "",
+          "en": 7375,
+          "ar": 5565,
+          "ratio": 0.755,
+          "blocksEn": 11,
+          "blocksAr": 11,
+          "blockRatio": 1
+        }
+      ],
       "findings": []
     },
     {
@@ -505,6 +1831,109 @@
       "matchedUnits": 48,
       "missingUnits": 0,
       "extraUnits": 0,
+      "blockMismatches": 0,
+      "worstUnits": [
+        {
+          "key": "section#view-practicehub>section.panel>section.ph-index>section.->article.panel[24]",
+          "heading": "IFRS 18 Presentation and Disclosure Lab",
+          "en": 203,
+          "ar": 127,
+          "ratio": 0.626,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-practicehub",
+          "heading": "Professional Practice Hub",
+          "en": 91,
+          "ar": 58,
+          "ratio": 0.637,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-practicehub>section.panel>section.ph-index>section.->article.panel[40]",
+          "heading": "Due Diligence Scope Builder — a fictional acquisition",
+          "en": 306,
+          "ar": 213,
+          "ratio": 0.696,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-practicehub>section.panel>section.ph-index>section.->article.panel[16]",
+          "heading": "Misstatement Quantification Lab — Schedules A and B and the three quantification methods",
+          "en": 356,
+          "ar": 249,
+          "ratio": 0.699,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-practicehub>section.panel>section.ph-index>section.->article.panel[18]",
+          "heading": "Money-Laundering Case Unit — From Suspicion to Reporting",
+          "en": 308,
+          "ar": 218,
+          "ratio": 0.708,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-practicehub>section.panel>section.ph-index>section.->article.panel[38]",
+          "heading": "ISSA 5000 Lifecycle Lab — One Sustainability Statement Under Assurance",
+          "en": 754,
+          "ar": 544,
+          "ratio": 0.721,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-practicehub>section.panel>section.ph-index>section.->article.panel[31]",
+          "heading": "Provisions Movement Lab — index sheet and ledgers agreed to book",
+          "en": 332,
+          "ar": 240,
+          "ratio": 0.723,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-practicehub>section.panel>section.ph-index>section.->article.panel[28]",
+          "heading": "Financial Statements Lab",
+          "en": 184,
+          "ar": 134,
+          "ratio": 0.728,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-practicehub>section.panel>section.ph-index>section.->article.panel[14]",
+          "heading": "Inventory Roll-Forward Lab — the quantity-and-value equation and the count-difference memo",
+          "en": 293,
+          "ar": 214,
+          "ratio": 0.73,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-practicehub>section.panel>section.ph-index>section.->article.panel[13]",
+          "heading": "Bank Confirmation Anatomy — the seven categories the letter must ask for",
+          "en": 380,
+          "ar": 278,
+          "ratio": 0.732,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        }
+      ],
       "findings": []
     },
     {
@@ -530,6 +1959,79 @@
       "matchedUnits": 7,
       "missingUnits": 0,
       "extraUnits": 0,
+      "blockMismatches": 0,
+      "worstUnits": [
+        {
+          "key": "section#view-progress>section.panel",
+          "heading": "Review priorities",
+          "en": 793,
+          "ar": 518,
+          "ratio": 0.653,
+          "blocksEn": 8,
+          "blocksAr": 8,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-progress>section.panel[3]",
+          "heading": "Competencies of the Senior Auditor",
+          "en": 287,
+          "ar": 214,
+          "ratio": 0.746,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-progress>section.panel[2]",
+          "heading": "Bookmarked topics",
+          "en": 64,
+          "ar": 48,
+          "ratio": 0.75,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-progress>section.-",
+          "heading": "Your practical training",
+          "en": 164,
+          "ar": 124,
+          "ratio": 0.756,
+          "blocksEn": 1,
+          "blocksAr": 1,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-progress",
+          "heading": "Progress and Notes",
+          "en": 617,
+          "ar": 476,
+          "ratio": 0.771,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-progress>section.panel[5]",
+          "heading": "A local copy of your progress",
+          "en": 453,
+          "ar": 361,
+          "ratio": 0.797,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-progress>section.panel[4]",
+          "heading": "My notes",
+          "en": 39,
+          "ar": 45,
+          "ratio": 1.154,
+          "blocksEn": 1,
+          "blocksAr": 1,
+          "blockRatio": 1
+        }
+      ],
       "findings": []
     },
     {
@@ -555,6 +2057,109 @@
       "matchedUnits": 29,
       "missingUnits": 0,
       "extraUnits": 0,
+      "blockMismatches": 0,
+      "worstUnits": [
+        {
+          "key": "section#view-prolibrary>section.stack",
+          "heading": "Official Texts and Their Issuing Bodies (5)",
+          "en": 135,
+          "ar": 86,
+          "ratio": 0.637,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-prolibrary>section.stack>article#pl-res-6",
+          "heading": "IAASB Implementation Support Material — First-Time Implementation Guides",
+          "en": 451,
+          "ar": 289,
+          "ratio": 0.641,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-prolibrary>section.stack[3]",
+          "heading": "Implementation Guides and Model Financial Statements (14)",
+          "en": 226,
+          "ar": 147,
+          "ratio": 0.65,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-prolibrary>section.stack[2]",
+          "heading": "Open Textbook (1)",
+          "en": 118,
+          "ar": 79,
+          "ratio": 0.669,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-prolibrary>section.stack>article#pl-res-13",
+          "heading": "Illustrative IFRS Consolidated Financial Statements — Reinvented Plc",
+          "en": 412,
+          "ar": 284,
+          "ratio": 0.689,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-prolibrary>section.stack>article#pl-res-16",
+          "heading": "Capital Market Authority (CMA) — Official Website and Regulations",
+          "en": 442,
+          "ar": 314,
+          "ratio": 0.71,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-prolibrary>section.stack>article#pl-res-0",
+          "heading": "IAASB Standards and Pronouncements Index",
+          "en": 299,
+          "ar": 213,
+          "ratio": 0.712,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-prolibrary>section.stack>article#pl-res-8",
+          "heading": "IAS Plus — The Global IFRS Portal",
+          "en": 380,
+          "ar": 272,
+          "ratio": 0.716,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-prolibrary>section.panel",
+          "heading": "How to Use This Library",
+          "en": 642,
+          "ar": 464,
+          "ratio": 0.723,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-prolibrary>section.stack>article#pl-res-7",
+          "heading": "IFRS 18 — Presentation and Disclosure in Financial Statements",
+          "en": 396,
+          "ar": 290,
+          "ratio": 0.732,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        }
+      ],
       "findings": []
     },
     {
@@ -580,6 +2185,49 @@
       "matchedUnits": 4,
       "missingUnits": 0,
       "extraUnits": 0,
+      "blockMismatches": 0,
+      "worstUnits": [
+        {
+          "key": "section#view-quality>section#quality-release",
+          "heading": "Issuance decision",
+          "en": 475,
+          "ar": 323,
+          "ratio": 0.68,
+          "blocksEn": 11,
+          "blocksAr": 11,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-quality>section.panel",
+          "heading": "Engagement facts",
+          "en": 1147,
+          "ar": 786,
+          "ratio": 0.685,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-quality>section#quality-archive",
+          "heading": "Archiving tracker",
+          "en": 648,
+          "ar": 478,
+          "ratio": 0.738,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-quality",
+          "heading": "Quality Room and Issuance Decision",
+          "en": 94,
+          "ar": 72,
+          "ratio": 0.766,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        }
+      ],
       "findings": []
     },
     {
@@ -605,6 +2253,109 @@
       "matchedUnits": 175,
       "missingUnits": 0,
       "extraUnits": 0,
+      "blockMismatches": 0,
+      "worstUnits": [
+        {
+          "key": "section#m2>article#m2-t5",
+          "heading": "Types of Misstatement & Their Evaluation",
+          "en": 644,
+          "ar": 374,
+          "ratio": 0.581,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#m1>article#m1-t1",
+          "heading": "Objective of the Audit",
+          "en": 514,
+          "ar": 302,
+          "ratio": 0.588,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#m12>article#m12-t8",
+          "heading": "IAS 23 — Borrowing Costs",
+          "en": 687,
+          "ar": 413,
+          "ratio": 0.601,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#m9>article#m9-t12",
+          "heading": "EOM and Other Matter",
+          "en": 512,
+          "ar": 309,
+          "ratio": 0.604,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#m4>article#m4-t1",
+          "heading": "Components of the System",
+          "en": 452,
+          "ar": 275,
+          "ratio": 0.608,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#m11>article#m11-t13",
+          "heading": "Deposits, Cancellations & Contract Modifications",
+          "en": 659,
+          "ar": 403,
+          "ratio": 0.612,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#m9>article#m9-t13",
+          "heading": "The Written Assurance Report — The Minimum Elements and the Order of Building Them",
+          "en": 3516,
+          "ar": 2193,
+          "ratio": 0.624,
+          "blocksEn": 14,
+          "blocksAr": 14,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#m1>article#m1-t4",
+          "heading": "ISA 210 / 220 / 230",
+          "en": 934,
+          "ar": 583,
+          "ratio": 0.624,
+          "blocksEn": 6,
+          "blocksAr": 6,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#standards-update>article#u11",
+          "heading": "IAS 21 — Translation to a Hyperinflationary Presentation Currency",
+          "en": 1009,
+          "ar": 635,
+          "ratio": 0.629,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#m2>article#m2-t1",
+          "heading": "Overall Materiality",
+          "en": 612,
+          "ar": 385,
+          "ratio": 0.629,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        }
+      ],
       "findings": []
     },
     {
@@ -630,6 +2381,109 @@
       "matchedUnits": 22,
       "missingUnits": 0,
       "extraUnits": 0,
+      "blockMismatches": 0,
+      "worstUnits": [
+        {
+          "key": "section#view-reportdoc>section#reportdoc-model>article#reportdoc-sec-8",
+          "heading": "8 Responsibilities of Management and Those Charged with Governance · Responsibilities of M",
+          "en": 788,
+          "ar": 450,
+          "ratio": 0.571,
+          "blocksEn": 5,
+          "blocksAr": 5,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-reportdoc>section#reportdoc-model>article#reportdoc-sec-4",
+          "heading": "4 Basis for Opinion",
+          "en": 657,
+          "ar": 407,
+          "ratio": 0.619,
+          "blocksEn": 7,
+          "blocksAr": 7,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-reportdoc>section#reportdoc-model>article#reportdoc-sec-9",
+          "heading": "9 Auditor's Responsibilities",
+          "en": 1825,
+          "ar": 1150,
+          "ratio": 0.63,
+          "blocksEn": 12,
+          "blocksAr": 12,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-reportdoc>section#reportdoc-710",
+          "heading": "Carrying a modified opinion forward into the current period",
+          "en": 2696,
+          "ar": 1724,
+          "ratio": 0.639,
+          "blocksEn": 13,
+          "blocksAr": 13,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-reportdoc>section#reportdoc-anatomy",
+          "heading": "Anatomy of the report: paragraph by paragraph",
+          "en": 10389,
+          "ar": 6689,
+          "ratio": 0.644,
+          "blocksEn": 44,
+          "blocksAr": 44,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-reportdoc>section#reportdoc-oi",
+          "heading": "The \"Other Information\" section — a model of the section and its interaction with the opin",
+          "en": 2897,
+          "ar": 1885,
+          "ratio": 0.651,
+          "blocksEn": 19,
+          "blocksAr": 19,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-reportdoc>section#reportdoc-model>article#reportdoc-sec-3",
+          "heading": "3 Auditor's Opinion",
+          "en": 744,
+          "ar": 485,
+          "ratio": 0.652,
+          "blocksEn": 6,
+          "blocksAr": 6,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-reportdoc>section#reportdoc-model>article#reportdoc-sec-11",
+          "heading": "11 Name of the Engagement Partner, Signature, Location and Date · Partner, Signature, Addr",
+          "en": 589,
+          "ar": 384,
+          "ratio": 0.652,
+          "blocksEn": 6,
+          "blocksAr": 6,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-reportdoc>section#reportdoc-types",
+          "heading": "Types of report — the four types, the decision matrix and their models",
+          "en": 2346,
+          "ar": 1563,
+          "ratio": 0.666,
+          "blocksEn": 12,
+          "blocksAr": 12,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-reportdoc>section#reportdoc-isre",
+          "heading": "The review report and modified conclusions — with review logic, not audit logic",
+          "en": 3334,
+          "ar": 2256,
+          "ratio": 0.677,
+          "blocksEn": 15,
+          "blocksAr": 15,
+          "blockRatio": 1
+        }
+      ],
       "findings": []
     },
     {
@@ -655,6 +2509,39 @@
       "matchedUnits": 3,
       "missingUnits": 0,
       "extraUnits": 0,
+      "blockMismatches": 0,
+      "worstUnits": [
+        {
+          "key": "section#view-revenuedesk>section#rev-summary",
+          "heading": "Working paper summary",
+          "en": 774,
+          "ar": 554,
+          "ratio": 0.716,
+          "blocksEn": 11,
+          "blocksAr": 11,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-revenuedesk",
+          "heading": "Revenue Evidence Lab",
+          "en": 13617,
+          "ar": 10002,
+          "ratio": 0.735,
+          "blocksEn": 45,
+          "blocksAr": 45,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-revenuedesk>section.rd-file",
+          "heading": "Equipment in transit",
+          "en": 1135,
+          "ar": 837,
+          "ratio": 0.737,
+          "blocksEn": 7,
+          "blocksAr": 7,
+          "blockRatio": 1
+        }
+      ],
       "findings": []
     },
     {
@@ -680,6 +2567,109 @@
       "matchedUnits": 15,
       "missingUnits": 0,
       "extraUnits": 0,
+      "blockMismatches": 0,
+      "worstUnits": [
+        {
+          "key": "section#view-reviewroom>section#rv06",
+          "heading": "RV06 | Misstatements",
+          "en": 447,
+          "ar": 273,
+          "ratio": 0.611,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-reviewroom>section#rv12",
+          "heading": "RV12 | Documentation of a substantive analytical procedure — checklist",
+          "en": 2319,
+          "ar": 1520,
+          "ratio": 0.655,
+          "blocksEn": 8,
+          "blocksAr": 8,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-reviewroom>section#rv10",
+          "heading": "RV10 | Non-compliance and control deficiencies",
+          "en": 1303,
+          "ar": 859,
+          "ratio": 0.659,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-reviewroom>section#rv04",
+          "heading": "RV04 | Cut-off",
+          "en": 395,
+          "ar": 262,
+          "ratio": 0.663,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-reviewroom",
+          "heading": "File Review Room",
+          "en": 94,
+          "ar": 64,
+          "ratio": 0.681,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-reviewroom>section#rv08",
+          "heading": "RV08 | Written representations",
+          "en": 1007,
+          "ar": 700,
+          "ratio": 0.695,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-reviewroom>section#rv07",
+          "heading": "RV07 | Subsequent events",
+          "en": 962,
+          "ar": 676,
+          "ratio": 0.703,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-reviewroom>section#rv01",
+          "heading": "RV01 | Revenue",
+          "en": 479,
+          "ar": 337,
+          "ratio": 0.704,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-reviewroom>section.panel",
+          "heading": "Ufuq Al Saraya file — training case",
+          "en": 269,
+          "ar": 190,
+          "ratio": 0.706,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-reviewroom>section#rv09",
+          "heading": "RV09 | Other information",
+          "en": 1049,
+          "ar": 745,
+          "ratio": 0.71,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        }
+      ],
       "findings": []
     },
     {
@@ -705,6 +2695,99 @@
       "matchedUnits": 9,
       "missingUnits": 0,
       "extraUnits": 0,
+      "blockMismatches": 0,
+      "worstUnits": [
+        {
+          "key": "section#view-roadmap>article.-[4]",
+          "heading": "Write your decision summary",
+          "en": 155,
+          "ar": 85,
+          "ratio": 0.548,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-roadmap>article.-[3]",
+          "heading": "Review the working paper",
+          "en": 109,
+          "ar": 74,
+          "ratio": 0.679,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-roadmap>section#roadmap-plan-property",
+          "heading": "Real-Estate Development Audit",
+          "en": 540,
+          "ar": 367,
+          "ratio": 0.68,
+          "blocksEn": 6,
+          "blocksAr": 6,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-roadmap>article.-",
+          "heading": "Understand the timing of recognition Next step",
+          "en": 101,
+          "ar": 69,
+          "ratio": 0.683,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-roadmap>article.-[2]",
+          "heading": "Test eight transactions",
+          "en": 112,
+          "ar": 78,
+          "ratio": 0.696,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-roadmap>section#roadmap-plan-issuance",
+          "heading": "Issuance & Quality",
+          "en": 561,
+          "ar": 397,
+          "ratio": 0.708,
+          "blocksEn": 6,
+          "blocksAr": 6,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-roadmap>section.path-banner",
+          "heading": "Revenue Examination",
+          "en": 140,
+          "ar": 102,
+          "ratio": 0.729,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-roadmap>section#roadmap-plan-sector",
+          "heading": "Sector Auditor: Contracting & Manufacturing",
+          "en": 1245,
+          "ar": 924,
+          "ratio": 0.742,
+          "blocksEn": 6,
+          "blocksAr": 6,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-roadmap",
+          "heading": "Learning Plan",
+          "en": 310,
+          "ar": 234,
+          "ratio": 0.755,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        }
+      ],
       "findings": []
     },
     {
@@ -730,6 +2813,79 @@
       "matchedUnits": 7,
       "missingUnits": 0,
       "extraUnits": 0,
+      "blockMismatches": 0,
+      "worstUnits": [
+        {
+          "key": "section#view-sampling",
+          "heading": "Sampling and Audit Evidence Studio",
+          "en": 120,
+          "ar": 84,
+          "ratio": 0.7,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-sampling>section#ss-test",
+          "heading": "03 | Performing the test",
+          "en": 131,
+          "ar": 95,
+          "ratio": 0.725,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-sampling>section#ss-ipe",
+          "heading": "01 | IPE report reliability",
+          "en": 210,
+          "ar": 157,
+          "ratio": 0.748,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-sampling>section#ss-evaluate",
+          "heading": "04 | Evaluating the differences",
+          "en": 161,
+          "ar": 122,
+          "ratio": 0.758,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-sampling>section#ss-overview",
+          "heading": "What is this studio?",
+          "en": 412,
+          "ar": 316,
+          "ratio": 0.767,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-sampling>section#ss-plan",
+          "heading": "02 | Selection plan",
+          "en": 274,
+          "ar": 212,
+          "ratio": 0.774,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-sampling>section#ss-roll",
+          "heading": "05 | Completing the period",
+          "en": 185,
+          "ar": 155,
+          "ratio": 0.838,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        }
+      ],
       "findings": []
     },
     {
@@ -755,6 +2911,79 @@
       "matchedUnits": 7,
       "missingUnits": 0,
       "extraUnits": 0,
+      "blockMismatches": 0,
+      "worstUnits": [
+        {
+          "key": "section#view-sources>section.panel[5]",
+          "heading": "Reference and methodology",
+          "en": 343,
+          "ar": 239,
+          "ratio": 0.697,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-sources>section.panel[4]",
+          "heading": "",
+          "en": 71,
+          "ar": 51,
+          "ratio": 0.718,
+          "blocksEn": 1,
+          "blocksAr": 1,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-sources>section.panel[6]",
+          "heading": "Privacy",
+          "en": 372,
+          "ar": 274,
+          "ratio": 0.737,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-sources",
+          "heading": "Sources and How to Use",
+          "en": 146,
+          "ar": 109,
+          "ratio": 0.747,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-sources>section.panel",
+          "heading": "Where do you find each source?",
+          "en": 586,
+          "ar": 439,
+          "ratio": 0.749,
+          "blocksEn": 7,
+          "blocksAr": 7,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-sources>section.panel[2]",
+          "heading": "How to use",
+          "en": 534,
+          "ar": 422,
+          "ratio": 0.79,
+          "blocksEn": 6,
+          "blocksAr": 6,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-sources>section.panel[3]",
+          "heading": "Current coverage limits",
+          "en": 404,
+          "ar": 350,
+          "ratio": 0.866,
+          "blocksEn": 2,
+          "blocksAr": 2,
+          "blockRatio": 1
+        }
+      ],
       "findings": []
     },
     {
@@ -780,6 +3009,109 @@
       "matchedUnits": 135,
       "missingUnits": 0,
       "extraUnits": 0,
+      "blockMismatches": 0,
+      "worstUnits": [
+        {
+          "key": "section#view-standards>section.panel>article#std-row-SIC-7",
+          "heading": "Introduction of the Euro",
+          "en": 297,
+          "ar": 194,
+          "ratio": 0.653,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-standards>section.panel>article#std-row-ISA-450",
+          "heading": "Evaluation of Misstatements Identified during the Audit",
+          "en": 424,
+          "ar": 288,
+          "ratio": 0.679,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-standards>section.panel>article#std-row-ISA-610-Revised-2013-",
+          "heading": "Using the Work of Internal Auditors",
+          "en": 609,
+          "ar": 421,
+          "ratio": 0.691,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-standards>section.panel>article#std-row-IFRS-15",
+          "heading": "Revenue from Contracts with Customers",
+          "en": 1492,
+          "ar": 1040,
+          "ratio": 0.697,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-standards>section.panel>article#std-row-IFRIC-23",
+          "heading": "Uncertainty over Income Tax Treatments",
+          "en": 315,
+          "ar": 226,
+          "ratio": 0.717,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-standards>section.panel>article#std-row-ISA-800-Revised-",
+          "heading": "Special Considerations — Audits of Financial Statements Prepared in Accordance with Specia",
+          "en": 300,
+          "ar": 215,
+          "ratio": 0.717,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-standards>section.panel>article#std-row-IAS-10",
+          "heading": "Events after the Reporting Period",
+          "en": 740,
+          "ar": 531,
+          "ratio": 0.718,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-standards>section.panel>article#std-row-IFRS-8",
+          "heading": "Operating Segments",
+          "en": 1319,
+          "ar": 954,
+          "ratio": 0.723,
+          "blocksEn": 3,
+          "blocksAr": 3,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-standards>section.panel>article#std-row-IAS-23",
+          "heading": "Borrowing Costs",
+          "en": 1922,
+          "ar": 1400,
+          "ratio": 0.728,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-standards>section.panel>article#std-row-IFRS-17",
+          "heading": "Insurance Contracts",
+          "en": 1605,
+          "ar": 1168,
+          "ratio": 0.728,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        }
+      ],
       "findings": []
     },
     {
@@ -805,6 +3137,69 @@
       "matchedUnits": 6,
       "missingUnits": 0,
       "extraUnits": 0,
+      "blockMismatches": 0,
+      "worstUnits": [
+        {
+          "key": "section#view-statements>section.panel[2]",
+          "heading": "Presentation and measurement references",
+          "en": 189,
+          "ar": 120,
+          "ratio": 0.635,
+          "blocksEn": 6,
+          "blocksAr": 6,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-statements>section#ea-fs-disclosures",
+          "heading": "Disclosures and audit risks",
+          "en": 1017,
+          "ar": 726,
+          "ratio": 0.714,
+          "blocksEn": 5,
+          "blocksAr": 5,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-statements",
+          "heading": "Financial Statements Lab",
+          "en": 4023,
+          "ar": 3133,
+          "ratio": 0.779,
+          "blocksEn": 76,
+          "blocksAr": 76,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-statements>section.panel",
+          "heading": "From assumption to entry to statements",
+          "en": 583,
+          "ar": 463,
+          "ratio": 0.794,
+          "blocksEn": 4,
+          "blocksAr": 4,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-statements>section.grid[2]",
+          "heading": "Cash flows",
+          "en": 888,
+          "ar": 721,
+          "ratio": 0.812,
+          "blocksEn": 25,
+          "blocksAr": 25,
+          "blockRatio": 1
+        },
+        {
+          "key": "section#view-statements>section.grid",
+          "heading": "Statement of financial position",
+          "en": 1062,
+          "ar": 909,
+          "ratio": 0.856,
+          "blocksEn": 40,
+          "blocksAr": 40,
+          "blockRatio": 1
+        }
+      ],
       "findings": []
     }
   ],

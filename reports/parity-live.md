@@ -46,6 +46,38 @@
 | `/` | 82% | 87% | 100% | 81/81 | 7/7 | 0 |
 | `/learn` | 86% | 96% | 100% | 246/246 | 65/65 | 0 |
 
+## Thinnest sections
+
+Lowest Arabic/English text ratio across every matched section, whatever the threshold. The `structure` column says whether the section has the same number of paragraphs, bullets, table rows and headings in both languages: `same` means the gap is translation density, `fewer` means Arabic content is genuinely absent.
+
+| # | Route | Section | Text ratio | Chars EN/AR | Blocks EN/AR | Structure |
+| ---: | --- | --- | ---: | ---: | ---: | --- |
+| 1 | `/glossary` | Contract Asset | 54% | 190/103 | 4/4 | same |
+| 2 | `/roadmap` | Write your decision summary | 55% | 155/85 | 2/2 | same |
+| 3 | `/glossary` | Direct Engagement | 56% | 402/226 | 4/4 | same |
+| 4 | `/glossary` | Key Audit Matters (KAM) | 57% | 479/273 | 4/4 | same |
+| 5 | `/reportdoc` | 8 Responsibilities of Management and Those Charged … | 57% | 788/450 | 5/5 | same |
+| 6 | `/glossary` | Engagement Terms | 58% | 293/170 | 4/4 | same |
+| 7 | `/reference.html` | Types of Misstatement & Their Evaluation | 58% | 644/374 | 3/3 | same |
+| 8 | `/reference.html` | Objective of the Audit | 59% | 514/302 | 4/4 | same |
+| 9 | `/reference.html` | IAS 23 — Borrowing Costs | 60% | 687/413 | 3/3 | same |
+| 10 | `/reference.html` | EOM and Other Matter | 60% | 512/309 | 4/4 | same |
+| 11 | `/glossary` | Information Produced by the Entity (IPE) | 61% | 271/164 | 4/4 | same |
+| 12 | `/reference.html` | Components of the System | 61% | 452/275 | 3/3 | same |
+| 13 | `/reviewroom` | RV06 | Misstatements | 61% | 447/273 | 4/4 | same |
+| 14 | `/reference.html` | Deposits, Cancellations & Contract Modifications | 61% | 659/403 | 2/2 | same |
+| 15 | `/assertions` | Cut-off is not occurrence | 62% | 125/77 | 2/2 | same |
+| 16 | `/reportdoc` | 4 Basis for Opinion | 62% | 657/407 | 7/7 | same |
+| 17 | `/assertions` | Not every assertion matters for every item | 62% | 195/121 | 2/2 | same |
+| 18 | `/companies` | Decision Card (B) — Consignment Goods of 640 Neithe… | 62% | 994/618 | 2/2 | same |
+| 19 | `/glossary` | Fraud Risk Factor | 62% | 676/421 | 4/4 | same |
+| 20 | `/itemexam` | Line-Item Examination | 62% | 191/119 | 2/2 | same |
+| 21 | `/reference.html` | The Written Assurance Report — The Minimum Elements… | 62% | 3516/2193 | 14/14 | same |
+| 22 | `/reference.html` | ISA 210 / 220 / 230 | 62% | 934/583 | 6/6 | same |
+| 23 | `/glossary` | Revision | 63% | 334/209 | 4/4 | same |
+| 24 | `/practicehub` | IFRS 18 Presentation and Disclosure Lab | 63% | 203/127 | 2/2 | same |
+| 25 | `/assertions` | Presentation is part of every category | 63% | 175/110 | 2/2 | same |
+
 ## Ranked findings
 
 Ranked by missing content volume: structural blocks first (weighted by kind), then characters.
