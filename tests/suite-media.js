@@ -34,6 +34,8 @@ const {
 const LOCALES = ['ar', 'en'];
 const read = f => fs.readFileSync(f, 'utf8');
 
+module.exports = async function () {
+
 /* ---------------------------------------------------------------- the rewrite */
 
 section('responsive rewrite (synthetic tags)');
@@ -262,3 +264,6 @@ test('the shipped tree is already in its applied (idempotent) state', () => {
   }
   eq(pending, 0, `${pending} tag(s) still need the pattern`);
 });
+};
+
+if (require.main === module) module.exports();
