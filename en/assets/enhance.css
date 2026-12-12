@@ -604,7 +604,7 @@ html[data-theme="dark"] #view-documents .ref-card{box-shadow:0 1px 6px rgba(0,0,
   body{font-size:11pt;line-height:1.5}
   *,*::before,*::after{box-shadow:none!important;text-shadow:none!important;animation:none!important;transition:none!important}
   /* 1. chrome that never belongs on paper */
-  .mast,.rail,.site-foot,footer,#search-dialog,dialog,.ad-pal-overlay,.skip,.view-head .actions,.view-head .toolbar,.view-head .filters,.view-head button,.toolbar,.actions,.as-actions,.as-page-nav,.v3-topic-tools,.filters,.chips,.search,.progress,.local-index,video,iframe,.video-card,.swipe-hint,.fact-strip,button.tile,input,select,textarea{display:none!important}
+  .mast,.rail,.site-foot,footer,#search-dialog,dialog,.ad-pal-overlay,.skip,.view-head .actions,.view-head .toolbar,.view-head .filters,.view-head button,.toolbar,.actions,.as-actions,.as-page-nav,.v3-topic-tools,.filters,.chips,.search,.progress,.local-index,video,iframe,.video-card,.swipe-hint,.fact-strip,button.tile,#save-lesson,input,select,textarea{display:none!important}
   /* .local-index is hidden on purpose: it repeats the module headings that follow it.
      .module-guide / .thread are teaching content and must print, so they are not listed here. */
   /* a .doc-row-scoped rule elsewhere in this file deliberately prints row actions; on paper they are still noise */
