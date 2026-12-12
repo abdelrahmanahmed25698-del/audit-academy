@@ -298,6 +298,34 @@ async function fetchAssets(snapshots, log) {
   return assets;
 }
 
+/* Resolve the targets we did not render with real requests, so linkFindings can
+ * tell "missing" (404) from "not looked at". Cached per locale|path, bounded
+ * concurrency, and capped so an audit does not turn into a crawl of the site. */
+async function verifyTargets(snapshots, knownRoutes, log) {
+  const status = new Map();
+  const paths = checks.unknownTargets(snapshots).filter(p => !knownRoutes.has(p));
+  const pairs = [];
+  for (const p of paths) for (const locale of ['ar', 'en']) pairs.push({ locale, path: p });
+  const CAP = 160;
+  const work = pairs.slice(0, CAP);
+  if (pairs.length > CAP) log('  ! status check capped at ' + CAP + ' of ' + pairs.length + ' target(s)');
+
+  let cursor = 0;
+  async function worker() {
+    while (cursor < work.length) {
+      const item = work[cursor++];
+      try {
+        const res = await fetch(ORIGINS[item.locale] + item.path, { redirect: 'follow' });
+        status.set(item.locale + '|' + item.path, res.status);
+      } catch (error) {
+        /* no status: the target stays "unverified" rather than becoming a finding */
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(4, work.length) }, worker));
+  return status;
+}
+
 /* -------------------------------------------------------------- tool runner */
 
 function runTool(area, args, opts) {
@@ -427,8 +455,9 @@ async function main() {
       const knownRoutes = new Set(opts.routes.map(checks.normalisePath));
 
       if (selected.includes('links')) {
-        findings.push(...checks.linkFindings(snapshots, { origins: ORIGINS, knownRoutes }));
-        checksRun.push('links');
+        const status = await verifyTargets(snapshots, knownRoutes, log);
+        findings.push(...checks.linkFindings(snapshots, { origins: ORIGINS, knownRoutes, status }));
+        checksRun.push('links (' + status.size + ' target(s) status-checked)');
       }
       if (selected.includes('controls')) {
         findings.push(...checks.controlFindings(snapshots));
