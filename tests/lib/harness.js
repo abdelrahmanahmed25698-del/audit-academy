@@ -159,11 +159,18 @@ function test(name, fn) {
 }
 
 function eq(actual, expected, what) {
-  if (actual !== expected) {
-    throw new Error(
-      (what || 'value') + ': expected ' + JSON.stringify(expected) + ', got ' + JSON.stringify(actual)
-    );
+  if (actual === expected) return;
+  // Structural comparison for arrays and plain objects, so `eq(list, [])`
+  // reports the offending contents rather than failing on identity.
+  if (actual && expected && typeof actual === 'object' && typeof expected === 'object') {
+    const left = JSON.stringify(actual);
+    const right = JSON.stringify(expected);
+    if (left === right) return;
+    throw new Error((what || 'value') + ': expected ' + right + ', got ' + left);
   }
+  throw new Error(
+    (what || 'value') + ': expected ' + JSON.stringify(expected) + ', got ' + JSON.stringify(actual)
+  );
 }
 
 function close(actual, expected, tolerance, what) {

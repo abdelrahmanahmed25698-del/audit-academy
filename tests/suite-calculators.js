@@ -188,7 +188,9 @@ module.exports = function run() {
   });
 
   test('detection risk above 100% is called out as outside probability', () => {
-    const result = auditRisk.run({ ar: 90, ir: 95, cr: 95, rely: 'yes' });
+    // RMM = 95% x 95% = 90.25%; DR = 99 / 90.25 = 109.7% > 100%
+    const result = auditRisk.run({ ar: 99, ir: 95, cr: 95, rely: 'yes' });
+    close(metric(result, 'Calculated detection risk'), 99 / 90.25 * 100, 1e-9, 'DR');
     ok(/exceeds 100%/i.test(result.note), 'note: ' + result.note);
   });
 
