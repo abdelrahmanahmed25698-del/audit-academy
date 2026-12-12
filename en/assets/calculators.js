@@ -46,7 +46,11 @@
   const result = (metrics, note='', table=null, warn=false) => ({metrics,note,table,warn});
   const table = (headers,rows) => ({headers,rows});
   const valid = (truth,message) => {if (!truth) throw new RangeError(message);};
-  const amount = (value) => new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(value);
+  /* Locale comes from core.js (Academy.l10n) so this tree cannot drift from
+     the rest of the site; the fallback keeps the module usable standalone. */
+  const l10n = (typeof Academy !== 'undefined' && Academy.l10n) ||
+    { number: (value, digits = 2) => new Intl.NumberFormat('en-GB', { maximumFractionDigits: digits, numberingSystem: 'latn' }).format(value) };
+  const amount = (value) => l10n.number(value, 2);
   const asMoney = value => amount(value) + ' SAR';
   const point = (a,b) => (Math.abs(a-b)<1e-9);
   const caseNumber = (i,label,value) => signed('amount'+i,`${label} ${i}`,value);
