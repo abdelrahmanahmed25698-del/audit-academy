@@ -81,7 +81,9 @@ function discoverRoutes(root, loc) {
     if (entry.isDirectory() && fs.existsSync(path.join(dir, entry.name, 'index.html'))) out.push('/' + entry.name + '/');
     // A top-level index.html is the locale root, not a page called "/index".
     else if (entry.isFile() && entry.name === 'index.html') out.push('/');
-    else if (entry.isFile() && entry.name.endsWith('.html') && entry.name !== '404.html') out.push('/' + entry.name.replace(/\.html$/, ''));
+    // 404.html is the error page and offline.html is the noindex PWA fallback:
+    // both are served but neither is a route a search engine should index.
+    else if (entry.isFile() && entry.name.endsWith('.html') && entry.name !== '404.html' && entry.name !== 'offline.html') out.push('/' + entry.name.replace(/\.html$/, ''));
   }
   return out.sort();
 }
