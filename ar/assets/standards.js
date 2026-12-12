@@ -31,7 +31,7 @@ function render(root,api){
 
   
   <section class="panel stack">
-  <div class="filter-row"><label>ابحث برقم المعيار أو اسمه أو موضوعه<input type="search" data-q placeholder="مثال: 570، الاستمرارية، القيمة العادلة، IFRS 15"></label><button type="button" class="filter-chip" data-fam="all" aria-pressed="true">الكل (${DATA.length})</button>${ORDER.map(k=>`<button type="button" class="filter-chip" data-fam="${k}" aria-pressed="false">${e(FAM[k])} <bdi>(${DATA.filter(d=>d.f===k).length})</bdi></button>`).join('')}</div>
+  <div class="filter-row" role="group" aria-label="تصفية المعايير"><label>ابحث برقم المعيار أو اسمه أو موضوعه<input type="search" data-q placeholder="مثال: 570، الاستمرارية، القيمة العادلة، IFRS 15"></label><button type="button" class="filter-chip" data-fam="all" aria-pressed="true">الكل (${DATA.length})</button>${ORDER.map(k=>`<button type="button" class="filter-chip" data-fam="${k}" aria-pressed="false">${e(FAM[k])} <bdi>(${DATA.filter(d=>d.f===k).length})</bdi></button>`).join('')}</div>
   <div class="filter-row std-status-row" role="group" aria-label="التصفية بحسب حالة السريان"><span class="std-status-label">حالة السريان:</span><button type="button" class="filter-chip" data-status="effective" aria-pressed="true">السارية والجديدة <bdi>(${COUNT.effective})</bdi></button><button type="button" class="filter-chip" data-status="all" aria-pressed="false">الكل <bdi>(${DATA.length})</bdi></button>${STATUS_KEYS.map(k=>`<button type="button" class="filter-chip" data-status="${k}" aria-pressed="false">${BADGE[k]} <bdi>(${COUNT[k]||0})</bdi></button>`).join('')}</div>
   <p role="status"></p>
   <div data-list></div>
