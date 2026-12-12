@@ -811,15 +811,22 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
     const tokens = search.split(" ");
     const searchIsArabic = /[\u0600-\u06ff]/.test(search);
     const anchorTokens = tokens.filter(token => token.length > 2 && !STOP.has(token));
-    /* Precise queries keep their exact behaviour; only a query that matched no
-       concept as a phrase falls back to its meaningful words, so "isa 540" stays
-       tight while "how to test inventory" still finds the inventory topics. */
+    /* A standard code is already a precise key. Splitting "isa 540" into "isa" plus
+       "540" matched 375 records and ranked a Reference row first, so a query that
+       carries a code or a number is never expanded into loose tokens. */
+    const hasCode = /\d/.test(search) || /(?:^| )(?:isa|ias|ifrs|isqm|isre)(?: |$)/.test(search);
     const phraseMatched = concepts.filter(group => group.some(key => phrase(search, key) || key === search));
-    const matchedConcepts = phraseMatched.length ? phraseMatched
+    if (!phraseMatched.length && !anchorTokens.length && !hasCode) {
+      status.textContent = "Type a topic, an account name or a standard number.";
+      target.replaceChildren();
+      return;
+    }
+    const useAnchors = !phraseMatched.length && !hasCode && anchorTokens.length > 0;
+    const matchedConcepts = phraseMatched.length || hasCode ? phraseMatched
       : concepts.filter(group => group.some(key => anchorTokens.some(token => key === token || phrase(key, token))));
     const related = [...new Set(matchedConcepts.flat())];
     const counterparts = related.filter(term => /[\u0600-\u06ff]/.test(term) !== searchIsArabic);
-    const queries = [...new Set([search, ...(phraseMatched.length ? [] : anchorTokens), ...counterparts])];
+    const queries = [...new Set([search, ...(useAnchors ? anchorTokens : []), ...counterparts])];
     const terms = [...new Set([search, ...tokens, ...related, ...counterparts.flatMap(q => [q, ...q.split(" ")])])];
     const results = [];
     for (const item of searchRecords) {
