@@ -59,10 +59,8 @@ const SETUP = () => {
   const topic = document.querySelector('#exam-topic');
   const length = document.querySelector('#exam-length');
   const bank = window.MockExam && window.MockExam.bank ? window.MockExam.bank() : [];
-  const academy = typeof Academy !== 'undefined' && Academy.questionBank ? Academy.questionBank() : [];
   return {
     bank: bank.length,
-    academyBank: academy.length,
     topics: topic ? topic.options.length : 0,
     lengths: length ? length.options.length : 0,
     hasStart: !!document.querySelector('#exam-start'),
