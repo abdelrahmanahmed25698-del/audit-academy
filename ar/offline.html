@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>لا يوجد اتصال — جرعة مراجعة</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a1a36">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/media/icon-192.png">
+<link rel="icon" href="/favicon.ico">
+<style>
+  :root { color-scheme: light dark; --ink:#0a1a36; --paper:#f7f8fb; --muted:#4a5568; --line:#dbe1ea; --accent:#0f62fe; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px;
+         font:16px/1.8 system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",Arial,sans-serif;
+         color:var(--ink); background:var(--paper); }
+  main { width:100%; max-width:38rem; background:#fff; border:1px solid var(--line);
+         border-radius:16px; padding:clamp(20px,4vw,36px); box-shadow:0 1px 2px rgba(10,26,54,.06); }
+  .badge { display:inline-block; font-size:.78rem; font-weight:600; color:#8a4b00; background:#fff3e0;
+           border:1px solid #ffd9a8; border-radius:999px; padding:.15rem .7rem; margin-bottom:.9rem; }
+  h1 { margin:0 0 .6rem; font-size:clamp(1.35rem,4vw,1.8rem); line-height:1.4; }
+  p { margin:0 0 1rem; color:var(--muted); }
+  h2 { margin:1.6rem 0 .6rem; font-size:.85rem; color:var(--muted); }
+  ul { list-style:none; margin:0 0 1.4rem; padding:0; display:grid; gap:.5rem;
+       grid-template-columns:repeat(auto-fit,minmax(11rem,1fr)); }
+  li a { display:block; padding:.7rem .9rem; border:1px solid var(--line); border-radius:10px;
+         color:var(--ink); text-decoration:none; font-weight:600; }
+  li a:hover, li a:focus-visible { border-color:var(--accent); color:var(--accent); }
+  .actions { display:flex; flex-wrap:wrap; gap:.6rem; margin-top:.4rem; }
+  .btn { display:inline-block; padding:.7rem 1.1rem; border-radius:10px; font-weight:600;
+         text-decoration:none; border:1px solid var(--accent); background:var(--accent); color:#fff; }
+  .btn.secondary { background:#fff; color:var(--accent); }
+  .note { margin-top:1.6rem; padding-top:1rem; border-top:1px solid var(--line); font-size:.9rem; color:var(--muted); }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink:#eef2f8; --paper:#0a1a36; --muted:#a9b6c9; --line:#22314f; }
+    main { background:#0e2140; }
+    .badge { color:#ffd9a8; background:#3a2a12; border-color:#5a4420; }
+    .btn.secondary { background:transparent; color:#9dc0ff; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <span class="badge">دون اتصال</span>
+  <h1>لا يوجد اتصال بالإنترنت</h1>
+  <p>لم تُحفَظ هذه الصفحة على جهازك، لذا لا يوجد ما يُعرَض الآن. الصفحة الرئيسية وأي صفحة فتحتها سابقًا تعمل دون اتصال.</p>
+
+  <h2>متاح دون اتصال</h2>
+  <ul>
+    <li><a href="/">الرئيسية</a></li>
+    <li><a href="/learn/">الدروس</a></li>
+    <li><a href="/calculators/">الحاسبات</a></li>
+    <li><a href="/glossary/">المصطلحات</a></li>
+  </ul>
+
+  <div class="actions">
+    <a class="btn" href="/">العودة إلى الرئيسية</a>
+    <a class="btn secondary" href="">إعادة المحاولة</a>
+  </div>
+
+  <p class="note">تُحفَظ الصفحات التي تزورها تلقائيًا وتُحدَّث عند عودة الاتصال. تقدّمك مسجَّل على هذا الجهاز ولن يضيع.</p>
+</main>
+</body>
+</html>
