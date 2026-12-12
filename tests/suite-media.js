@@ -264,6 +264,41 @@ test('the shipped tree is already in its applied (idempotent) state', () => {
   }
   eq(pending, 0, `${pending} tag(s) still need the pattern`);
 });
+section('runtime templates (the homepage is built by JS, not only HTML)');
+
+/* portal.js renders the homepage hero and the cover cards at runtime, so the static
+ * HTML scan above cannot see them. Measured locally, the AR homepage still shipped
+ * founder.jpg (35.5 KB) and both figure candidates until these templates were fixed. */
+
+test('no runtime template still emits the 640px founder.jpg', () => {
+  for (const loc of LOCALES) {
+    const src = read(path.join(ROOT, loc, 'assets/portal.js'));
+    ok(!/founder\.jpg/.test(src), `${loc}/portal.js should emit a sized founder variant`);
+  }
+});
+
+test('the runtime hero avatar is responsive, lazy and sized', () => {
+  for (const loc of LOCALES) {
+    const src = read(path.join(ROOT, loc, 'assets/portal.js'));
+    const tag = (src.match(/<img[^>]*founder[^>]*>/) || [])[0];
+    ok(tag, `${loc}: hero avatar template should exist`);
+    ok(/srcset="/.test(tag), `${loc}: avatar needs a srcset`);
+    ok(/sizes="/.test(tag), `${loc}: avatar needs sizes`);
+    ok(/loading="lazy"/.test(tag), `${loc}: avatar should be lazy`);
+    ok(/width="48"/.test(tag) && /height="48"/.test(tag), `${loc}: avatar needs intrinsic size`);
+  }
+});
+
+test('runtime cover cards offer the 374w candidate for the three heavy covers', () => {
+  for (const loc of LOCALES) {
+    const src = read(path.join(ROOT, loc, 'assets/portal.js'));
+    for (const name of ['revenue', 'engagement', 'reporting']) {
+      ok(new RegExp(`${name}:\\s*'/media/${name}-374\\.webp'`).test(src), `${loc}: ${name} should map to its 374w variant`);
+    }
+    ok(/sizes="\(max-width:650px\) 92vw, 374px"/.test(src), `${loc}: cover cards need sizes`);
+  }
+});
+
 };
 
 if (require.main === module) module.exports();
