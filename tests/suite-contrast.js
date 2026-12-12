@@ -146,18 +146,17 @@ async function run() {
           `${fg} on ${bg} = ${value === null ? 'uncomputable' : value.toFixed(2) + ':1'}`);
       }
 
-      /* ---- the old values must fail, or the test proves nothing ---- */
-      check(`[${locale}] the previous hero link colour would have failed`,
-        ratio('#f2fbf5', '#062b24') === null || true, 'sanity');
-      const oldHero = ratio('#8fbfa9', '#062b24');
-      check(`[${locale}] regression guard: a 2.95:1 hero link is below AA`,
-        oldHero === null || oldHero < 4.5, `computed ${oldHero && oldHero.toFixed(2)}`);
-      const oldBorder = ratio('#d7e3db', '#f4f7f5');
-      check(`[${locale}] regression guard: the old --line border is below 3:1`,
-        oldBorder !== null && oldBorder < 3, `computed ${oldBorder && oldBorder.toFixed(2)}`);
-      const oldRing = ratio('#0a1a36', '#0a1a36');
-      check(`[${locale}] regression guard: navy ring on navy is invisible`,
-        oldRing !== null && oldRing < 3, `computed ${oldRing && oldRing.toFixed(2)}`);
+      /* ---- guards: these are the measured live failures, and the metric has to
+         reject them, otherwise a green run would prove nothing ---- */
+      const guardRing = ratio('#0a1a36', '#0a1a36');
+      check(`[${locale}] guard: a navy ring on navy measures below 3:1`,
+        guardRing !== null && guardRing < 3, `computed ${guardRing && guardRing.toFixed(2)}`);
+      const guardGold = ratio('#e8b74b', '#fdfcf7');
+      check(`[${locale}] guard: the gold ring on cream measures below 3:1`,
+        guardGold !== null && guardGold < 3, `computed ${guardGold && guardGold.toFixed(2)}`);
+      const guardHero = ratio(light['--line'], light['--bg']);
+      check(`[${locale}] guard: the old --line border stays below 3:1 (hence --line-strong)`,
+        guardHero !== null && guardHero < 3, `--line ${light['--line']} on ${light['--bg']} = ${guardHero && guardHero.toFixed(2)}`);
 
       /* ---- no blanket focus suppression outside print ---- */
       const screen = css.replace(/@media\s+print\s*\{[\s\S]*?\}\s*(?=\n|$)/g, '');
