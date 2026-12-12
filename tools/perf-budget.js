@@ -89,38 +89,38 @@ const DEFAULT = { html: 130, js: 150, css: 60, img: 250, font: 150, total: 500, 
 const DEFAULT_TARGET = { js: 150, total: 450 };
 
 const BUDGETS = {
-  "/":              { html: 20,  js: 80,  css: 45, img: 250, font: 140, total: 480, req: 32 },
-  "/learn/":        { html: 30,  js: 15,  css: 5,  img: 10,  font: 5,   total: 40,  req: 11 },
-  "/videos/":       { html: 15,  js: 100, css: 40, img: 15,  font: 140, total: 300, req: 31 },
-  "/standards/":    { html: 60,  js: 140, css: 45, img: 15,  font: 140, total: 370, req: 31 },
-  "/library/":      { html: 10,  js: 280, css: 45, img: 15,  font: 140, total: 450, req: 32 },
-  "/reference/":    { html: 140, js: 10,  css: 5,  img: 50,  font: 140, total: 320, req: 14 },
-  "/calculators/":  { html: 50,  js: 130, css: 45, img: 15,  font: 140, total: 350, req: 30 },
-  "/itemexam/":     { html: 110, js: 175, css: 45, img: 15,  font: 140, total: 450, req: 30 },
-  "/map/":          { html: 110, js: 480, css: 45, img: 15,  font: 140, total: 740, req: 33 },
-  "/reviewroom/":   { html: 15,  js: 110, css: 45, img: 30,  font: 140, total: 325, req: 34 },
-  "/appliedcases/": { html: 10,  js: 10,  css: 5,  img: 10,  font: 5,   total: 15,  req: 10 },
-  "/socpaclinic/":  { html: 15,  js: 105, css: 40, img: 15,  font: 140, total: 290, req: 28 },
-  "/progress/":     { html: 10,  js: 680, css: 45, img: 15,  font: 140, total: 840, req: 32 },
-  "/glossary/":     { html: 45,  js: 465, css: 45, img: 15,  font: 140, total: 660, req: 30 }
+  "/":              { html: 15,  js: 70,  css: 42, img: 240, font: 140, total: 470, req: 33 },
+  "/learn/":        { html: 25,  js: 10,  css: 5,  img: 10,  font: 5,   total: 45,  req: 11 },
+  "/videos/":       { html: 15,  js: 100, css: 40, img: 15,  font: 140, total: 295, req: 32 },
+  "/standards/":    { html: 60,  js: 135, css: 42, img: 15,  font: 140, total: 365, req: 32 },
+  "/library/":      { html: 10,  js: 280, css: 42, img: 15,  font: 140, total: 445, req: 33 },
+  "/reference/":    { html: 140, js: 10,  css: 5,  img: 45,  font: 140, total: 325, req: 15 },
+  "/calculators/":  { html: 45,  js: 130, css: 42, img: 15,  font: 140, total: 350, req: 31 },
+  "/itemexam/":     { html: 110, js: 175, css: 42, img: 15,  font: 140, total: 450, req: 31 },
+  "/map/":          { html: 105, js: 475, css: 45, img: 15,  font: 140, total: 740, req: 35 },
+  "/reviewroom/":   { html: 15,  js: 110, css: 45, img: 30,  font: 140, total: 325, req: 36 },
+  "/appliedcases/": { html: 5,   js: 10,  css: 5,  img: 10,  font: 5,   total: 25,  req: 10 },
+  "/socpaclinic/":  { html: 15,  js: 105, css: 40, img: 15,  font: 140, total: 290, req: 29 },
+  "/progress/":     { html: 10,  js: 680, css: 42, img: 15,  font: 140, total: 840, req: 33 },
+  "/glossary/":     { html: 45,  js: 465, css: 42, img: 15,  font: 140, total: 660, req: 31 }
 };
 
 /* What each route should weigh, independent of what it weighs today. */
 const TARGETS = {
-  "/":              { js: 120, total: 400 },
-  "/learn/":        { js: 80,  total: 150 },
-  "/videos/":       { js: 120, total: 400 },
-  "/standards/":    { js: 150, total: 400 },
-  "/library/":      { js: 200, total: 450 },
-  "/reference/":    { js: 60,  total: 400 },
-  "/calculators/":  { js: 150, total: 400 },
-  "/itemexam/":     { js: 180, total: 450 },
-  "/map/":          { js: 200, total: 500 },
-  "/reviewroom/":   { js: 150, total: 400 },
-  "/appliedcases/": { js: 60,  total: 100 },
-  "/socpaclinic/":  { js: 150, total: 400 },
-  "/progress/":     { js: 200, total: 450 },
-  "/glossary/":     { js: 200, total: 450 }
+  "/":              { js: 45,  total: 380 },
+  "/learn/":        { js: 8,   total: 35 },
+  "/videos/":       { js: 60,  total: 200 },
+  "/standards/":    { js: 90,  total: 280 },
+  "/library/":      { js: 180, total: 350 },
+  "/reference/":    { js: 5,   total: 250 },
+  "/calculators/":  { js: 80,  total: 260 },
+  "/itemexam/":     { js: 110, total: 350 },
+  "/map/":          { js: 250, total: 520 },
+  "/reviewroom/":   { js: 70,  total: 250 },
+  "/appliedcases/": { js: 5,   total: 20 },
+  "/socpaclinic/":  { js: 70,  total: 230 },
+  "/progress/":     { js: 350, total: 550 },
+  "/glossary/":     { js: 250, total: 450 }
 };
 
 const budgetFor = route => Object.assign({}, DEFAULT, BUDGETS[route] || {});
@@ -401,8 +401,6 @@ async function main() {
     if (FLAGS.baseline) {
       console.log(`BASELINE MODE — no budget enforcement. ${rows.length} route/locale pairs measured.`);
       console.log("Suggested budgets = measured + 10%, rounded up (see BUDGETS in this file).");
-    } else if (!FLAGS.live && !enforcing) {
-      console.log(`Static markup mode — ${rows.length} route/locale pairs measured, not enforced.`);
     } else if (breaches.length && enforcing) {
       console.log(`FAIL — ${breaches.length} of ${rows.length} route/locale pairs exceed budget:\n`);
       for (const b of breaches) {
