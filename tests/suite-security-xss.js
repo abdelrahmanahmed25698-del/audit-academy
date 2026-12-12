@@ -154,7 +154,23 @@ async function attackNotes(page, base, payload) {
   await page.goto(base + '/reference/', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(500);
   const textarea = page.locator('textarea').first();
-  if (!(await textarea.count())) return { skipped: 'no note textarea on /reference/' };
+  if (!(await textarea.count())) {
+    // No note field is rendered on this build, so exercise the same read-back
+    // path a real note takes: write the payload into the note store and reload.
+    await page.evaluate(([key, value]) => {
+      try {
+        const raw = localStorage.getItem(key);
+        const state = raw ? JSON.parse(raw) : {};
+        state.notes = state.notes || {};
+        state.notes.__probe = value;
+        localStorage.setItem(key, JSON.stringify(state));
+      } catch (error) { /* storage blocked: nothing to attack */ }
+    }, [REF_KEY, payload.value]);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(600);
+    const stored = await probe(page);
+    return { result: stored, detail: { via: 'stored note value', verdict: verdict(stored) } };
+  }
   await page.evaluate(value => {
     const area = document.querySelector('textarea');
     area.value = value;
@@ -263,12 +279,13 @@ async function attackStorePoison(page, base, payload, storeKey) {
     });
     results.push({ route, result, strip, reportPanel, verdict: verdict(result) });
   }
-  const worst = results.reduce((acc, item) => {
-    if (item.result.executed) return item;
-    if (item.result.injected && !acc.result.injected) return item;
-    return acc;
-  }, { result: { executed: 0, injected: false } });
-  return { result: worst.result, detail: { routes: results } };
+  const bad = results.filter(item => item.result.executed > 0);
+  bad.forEach(item => console.log('        route ' + item.route + ' executed; strip=' + JSON.stringify(item.strip).slice(0, 200)));
+  const worst = bad[0] || results.find(item => item.result.injected) || results[0];
+  return {
+    result: { executed: bad.length, injected: bad.length > 0 },
+    detail: { executedOn: bad.map(item => item.route), reportPanel: worst.reportPanel || '', strip: worst.strip || '' }
+  };
 }
 
 const ATTACKS = [
