@@ -75,9 +75,14 @@ const workflowText = docSources
 // expected to be absent from git and are reported as notes, not failures.
 const runtimePath = p => {
   const dir = p.replace(/\/$/, "");
-  const madeByCi = new RegExp(`mkdir\\s+-p[^\\n]*${dir.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "m").test(workflowText);
-  const artifactPath = new RegExp(`^\\s*${dir.replace(/[.*+?^${}()|[\\]]/g, "\\$&")}/?$`, "m").test(workflowText);
-  return madeByCi || artifactPath;
+  const esc = dir.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  if (new RegExp(`mkdir\\s+-p[^\\n]*${esc}`, "m").test(workflowText)) return true;
+  // A directory the workflow writes into or uploads from is a run-time path:
+  // its files carry ${{ matrix.key }} in the name, so it can never be committed.
+  return workflowText.split("\n").some(line => {
+    const t = line.trim().replace(/^-\s*/, "");
+    return t === dir || t.startsWith(dir + "/");
+  });
 };
 let missing = 0;
 let runtime = 0;
