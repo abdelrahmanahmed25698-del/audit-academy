@@ -338,6 +338,10 @@
     const getLesson = () => lessons.find(item => item.id === chosen) || lessons[0];
     const isDone = id => { const raw = api.get("lessonDone",[]); return Array.isArray(raw) && raw.includes(id); };
     const nextLesson = lesson => lessons[lessons.findIndex(item => item.id === lesson.id) + 1] || null;
+    const lessonIndex = lesson => lessons.findIndex(item => item.id === lesson.id);
+    const prevLesson = lesson => lessons[lessonIndex(lesson) - 1] || null;
+    const doneCount = () => { const raw = api.get("lessonDone",[]); return (Array.isArray(raw) ? raw : []).filter(id => lessons.some(item => item.id === id)).length; };
+    const setLessonTitle = title => { const base = window.__academyLearnTitle || (window.__academyLearnTitle = document.title); document.title = title ? title + " | " + base : base; };
     root.innerHTML = '<div class="panel form-grid"><label>مسار الدور — يرتّب الدروس والأسئلة<select id="academy-role">' + pathOptions(api,role[0]) + '</select></label><label>موضوع التعلم<select id="academy-lesson">' +
       options(api,chosen) + '</select></label><p id="role-context" class="muted"></p></div><div class="grid three mode-cards" role="group" aria-label="طريقة الدراسة">' +
       modes.map(([key,label,description]) => '<button type="button" class="tile" data-mode="' + key + '" aria-pressed="false"><strong>' + api.escape(label) + '</strong><span class="muted">' + api.escape(description) + "</span></button>").join("") +
@@ -356,12 +360,16 @@
         '<ul>' + lesson.quick.map(item => "<li>" + api.escape(item) + "</li>").join("") + '</ul><details><summary>بطاقة استرجاع · ' + api.escape(lesson.card) + '</summary><p>' + api.escape(lesson.practical) + '</p></details>' :
         mode === "deep" ? deepHtml + (lesson.specimen ? '<div class="rdoc-spec"><h3>نموذج طلب تأكيد أمين المخزن</h3>' + lesson.specimen.map(([label,text]) => "<p><strong>" + api.escape(label) + ":</strong> " + api.escape(text) + "</p>").join("") + "</div>" : "") + '<p><b>تعريف مرتبط</b> ' + api.term(lesson.term,glossary.find(item => item.id === lesson.term)?.title || lesson.term) + '</p>' :
         '<p>' + api.escape(lesson.practical) + '</p><p>' + api.link(lesson.lab,"افتح التطبيق",lesson.labAnchor) + '</p>';
-      reading.innerHTML = '<article class="panel" id="lesson-' + lesson.id + '"><div class="section-head"><div><p class="eyebrow" dir="ltr" lang="en">' + api.escape(lesson.refs) + '</p><h2>' +
+      const pos = lessonIndex(lesson) + 1, total = lessons.length, done = doneCount();
+      const positionHtml = '<div class="lesson-position"><p class="muted" id="lesson-position">الدرس ' + pos + ' من ' + total + ' في مسار «' + api.escape(role[1]) + '» · أتممت ' + done + ' من ' + total + '</p><progress id="lesson-progress" max="' + total + '" value="' + done + '" aria-label="الدروس المكتملة من ' + total + '"></progress></div>';
+      reading.innerHTML = '<article class="panel" id="lesson-' + lesson.id + '">' + positionHtml + '<div class="section-head"><div><p class="eyebrow" dir="ltr" lang="en">' + api.escape(lesson.refs) + '</p><h2>' +
         api.escape(lesson.title) + '</h2></div><button type="button" class="button" id="save-lesson" aria-pressed="' + saved + '">' + (saved ? "أزل العلامة" : "احفظ في العلامات") +
         '</button></div><div class="split-reading"><div>' + description + '</div><div class="notice"><h3>للتوسع</h3><p>' +
-        api.link("library","اقرأ الفصل المرجعي",lesson.legacy) + '</p>' + (lesson.id === "estimates" ? '<p>' + api.link("estimates", "افتح دليل التقديرات والأحكام") + '</p>' : '') + '<p class="muted">' + api.escape(lesson.refs) + '</p></div></div><div class="actions"><button type="button" class="button" id="done-lesson" aria-pressed="' + isDone(lesson.id) + '">' + (isDone(lesson.id) ? "أتممت هذا الدرس ✓" : "علّم الدرس كمكتمل") + '</button>' + (nextLesson(lesson) ? '<button type="button" class="button primary" id="next-lesson" aria-label="الدرس ' + (lessons.findIndex(item => item.id === lesson.id) + 2) + ' من ' + lessons.length + ': ' + api.escape(nextLesson(lesson).title) + '">الدرس التالي: ' + api.escape(nextLesson(lesson).title) + '</button>' : '') + '</div></article>';
+        api.link("library","اقرأ الفصل المرجعي",lesson.legacy) + '</p>' + (lesson.id === "estimates" ? '<p>' + api.link("estimates", "افتح دليل التقديرات والأحكام") + '</p>' : '') + '<p class="muted">' + api.escape(lesson.refs) + '</p></div></div><div class="actions">' + (prevLesson(lesson) ? '<button type="button" class="button" id="prev-lesson" aria-label="الدرس السابق ' + (pos - 1) + ' من ' + total + ': ' + api.escape(prevLesson(lesson).title) + '">الدرس السابق: ' + api.escape(prevLesson(lesson).title) + '</button>' : '') + '<button type="button" class="button" id="done-lesson" aria-pressed="' + isDone(lesson.id) + '">' + (isDone(lesson.id) ? "أتممت هذا الدرس ✓" : "علّم الدرس كمكتمل") + '</button>' + (nextLesson(lesson) ? '<button type="button" class="button primary" id="next-lesson" aria-label="الدرس ' + (pos + 1) + ' من ' + total + ': ' + api.escape(nextLesson(lesson).title) + '">الدرس التالي: ' + api.escape(nextLesson(lesson).title) + '</button>' : '') + '</div><p class="muted" id="lesson-status" role="status" aria-live="polite"></p></article>';
       const doneBtn = reading.querySelector("#done-lesson");
-      doneBtn.addEventListener("click", () => { const raw = api.get("lessonDone",[]); const arr = Array.isArray(raw) ? raw : []; const has = arr.includes(lesson.id); api.set("lessonDone", has ? arr.filter(id => id !== lesson.id) : [...arr, lesson.id]); renderReading(); });
+      doneBtn.addEventListener("click", () => { const raw = api.get("lessonDone",[]); const arr = Array.isArray(raw) ? raw : []; const has = arr.includes(lesson.id); api.set("lessonDone", has ? arr.filter(id => id !== lesson.id) : [...arr, lesson.id]); renderReading(); const status = reading.querySelector("#lesson-status"); if (status) status.textContent = has ? "أزلنا علامة الإتمام. أتممت " + doneCount() + " من " + lessons.length + " درسًا." : "أتممت هذا الدرس. أتممت " + doneCount() + " من " + lessons.length + " درسًا." + (nextLesson(lesson) ? " الدرس التالي: " + nextLesson(lesson).title : ""); });
+      const prevBtn = reading.querySelector("#prev-lesson");
+      if (prevBtn) prevBtn.addEventListener("click", () => selectLesson(prevLesson(lesson).id));
       const nextBtn = reading.querySelector("#next-lesson");
       if (nextBtn) nextBtn.addEventListener("click", () => selectLesson(nextLesson(lesson).id));
       reading.querySelector("#save-lesson").addEventListener("click", event => {
@@ -430,6 +438,10 @@
       quizTopic = "";
       renderReading();
       renderQuiz();
+      const selected = lessons.find(item => item.id === chosen) || {};
+      const hash = "#lesson-" + chosen;
+      if (location.hash !== hash) { try { history.replaceState(null,"",hash); } catch (error) { location.hash = hash.slice(1); } }
+      setLessonTitle(selected.title || "");
     }
     root.querySelector("#academy-role").addEventListener("change",event=> {role = roleBy(event.target.value); api.set("role",role[0]); selectLesson(role[3][0]);});
     root.querySelector("#academy-lesson").addEventListener("change",event=>selectLesson(event.target.value));
