@@ -274,7 +274,9 @@ async function run() {
       check(locale + ": every route renders content under the policy", unrendered.length === 0,
         unrendered.map(item => item.route + " text=" + item.text).join(", "));
 
-      const unbooted = seen.filter(item => item.modules < 1);
+      // /reference.html is a standalone prerendered page (no core.js), so it has
+      // no Academy modules to report; it is covered by the render and inline-handler checks.
+      const unbooted = seen.filter(item => item.route !== "/reference.html" && item.modules < 1);
       check(locale + ": the app boots (inline Academy.start() runs under its hash)", unbooted.length === 0,
         unbooted.map(item => item.route + " modules=" + item.modules).join(", "));
 
@@ -324,21 +326,27 @@ async function run() {
       });
       check(locale + ": the document reports loaded font faces", fontFaces > 0, "loaded faces=" + fontFaces);
 
-      /* Search palette (local index, no external origin). */
+      /* Search palette: a local index, so no external origin is needed. */
       await page.goto(base + "/", { waitUntil: "load" });
-      let paletteOpen = false;
+      let palette = { open: false, results: 0 };
       try {
-        await page.waitForSelector("#open-search", { state: "visible", timeout: 15000 });
+        await page.waitForSelector("#open-search", { state: "visible", timeout: 20000 });
         await page.click("#open-search");
         await page.waitForFunction(() => {
-          const dialog = document.getElementById("term-dialog");
+          const dialog = document.getElementById("search-dialog");
           return !!(dialog && dialog.open);
-        }, { timeout: 15000 });
-        paletteOpen = true;
+        }, { timeout: 20000 });
+        await page.fill("#academy-query", "ISA");
+        await page.waitForFunction(() => document.querySelectorAll(".search-result").length > 0, { timeout: 25000 });
+        palette = await page.evaluate(() => ({
+          open: !!document.getElementById("search-dialog").open,
+          results: document.querySelectorAll(".search-result").length
+        }));
       } catch (error) {
-        paletteOpen = false;
+        palette = { open: false, results: 0, error: String(error && error.message || error).slice(0, 120) };
       }
-      check(locale + ": search palette opens with its local index", paletteOpen);
+      check(locale + ": search palette opens and returns local results under connect-src 'self'",
+        palette.open && palette.results > 0, JSON.stringify(palette));
 
       /* Same-origin iframe on /library/ under frame-src 'self'. */
       await page.goto(base + "/library/", { waitUntil: "load" });
