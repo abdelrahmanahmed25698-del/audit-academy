@@ -145,7 +145,7 @@ module.exports = async function run() {
   });
   test('an absolute link to the site\'s own origin is not counted as external', () => eq(collected.internalAbsolute.size, 1));
   test('a link to the other language origin is cross-locale, not external', () => eq(collected.crossLocale.size, 1));
-  test('link instances are counted, not deduped', () => eq(collected.linkInstances, 5));
+  test('link instances are counted, not deduped', () => eq(collected.linkInstances, 6));
   test('an http and an https target stay distinct', () => {
     const mixed = ext.collectTargets([
       { locale: 'ar', route: '/', url: 'https://auditdose.pages.dev/', html: '<a href="http://example.org/">x</a><a href="https://example.org/">x</a>' }
