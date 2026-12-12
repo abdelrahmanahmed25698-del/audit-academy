@@ -637,36 +637,98 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
     procedure:"الإجراءات والأدلة", policy:"الجودة والاستقلال", entry:"القيود والمعالجات",
     scenario:"الحالات والمعامل", term:"المصطلحات", question:"الأسئلة", reference:"المرجع"
   };
-  const synonyms = [
-    ["ecl", "expected credit losses", "الخسائر الائتمانية المتوقعة", "خسائر الائتمان", "مخصص الائتمان", "ifrs 9"],
-    ["mpm", "mpms", "management defined performance measures", "مقاييس الأداء المحددة من الإدارة", "مقياس أداء الإدارة", "ifrs 18"],
-    ["nrv", "net realisable value", "net realizable value", "صافي القيمة القابلة للتحقق", "ias 2"],
-    ["ipe", "information produced by the entity", "معلومات تنتجها المنشأة", "تقارير الإدارة"],
-    ["tod", "tests of details", "اختبارات التفاصيل", "اختبار التفاصيل"],
-    ["toc", "tests of controls", "اختبارات الرقابة", "اختبار الرقابة"],
-    ["sampling", "mus", "المعاينة", "العينات", "عينة", "isa 530"],
-    ["revenue", "sales", "الايراد", "الإيرادات", "المبيعات", "ifrs 15"],
-    ["inventory", "المخزون", "وحدات تحت التطوير", "ias 2"],
-    ["cutoff", "cut off", "القطع", "الفصل الزمني"],
-    ["going concern", "gc", "الاستمرارية", "استمرارية المنشأة", "isa 570"],
-    ["impairment", "الهبوط", "الانخفاض في القيمة", "ias 36"],
-    ["assertions", "تأكيدات", "إقرارات الإدارة"],
-    ["materiality", "pm", "الأهمية النسبية", "الأهمية للتنفيذ", "isa 320"],
-    ["investment property", "العقار الاستثماري", "العقارات الاستثمارية", "ias 40"],
-    ["contract asset", "contract liability", "أصل عقد", "أصول العقود", "التزام عقد"],
-    ["audit opinion", "الرأي", "تقرير المراجع", "isa 705"],
-    ["kam", "key audit matters", "أمور المراجعة الرئيسية", "isa 701"],
-    ["fair value", "القيمة العادلة", "ifrs 13"], ["cash flow", "cash flows", "التدفقات النقدية", "ias 7"],
-    ["leases", "lease", "الإيجار", "الإيجارات", "ifrs 16"], ["journal", "debit", "credit", "قيد", "مدين", "دائن"]
+  /* One bilingual concept table drives both mirrors.
+
+     A concept is one row of surface forms, English and Arabic together. Same-
+     language synonym expansion and the cross-language bridge are both read from
+     this single table, so the two mirrors cannot drift apart: a term added for
+     English is a term added for Arabic, and an Arabic query expands to the
+     English forms of the same concept (and the reverse).
+
+     The previous build had 45 English-only groups in the English mirror and 23
+     Arabic-only groups in the Arabic mirror, plus 24 pairs shared by both. That
+     asymmetry is why "goodwill" found nothing on the Arabic site while
+     "impairment" found two rows (it appears in Latin script in Arabic content),
+     and why every Arabic concept returned nothing on the English site. */
+  const concepts = [
+    ["ecl", "expected credit losses", "credit losses", "loss allowance", "الخسائر الائتمانية المتوقعة", "خسائر الائتمان", "مخصص الائتمان"],
+    ["mpm", "mpms", "management defined performance measures", "management performance measures", "مقاييس الأداء المحددة من الإدارة", "مقياس أداء الإدارة"],
+    ["nrv", "net realisable value", "net realizable value", "صافي القيمة القابلة للتحقق"],
+    ["ipe", "information produced by the entity", "management reports", "entity reports", "معلومات تنتجها المنشأة", "تقارير الإدارة"],
+    ["tod", "tests of details", "test of details", "substantive tests of details", "اختبارات التفاصيل", "اختبار التفاصيل"],
+    ["toc", "tests of controls", "test of controls", "control testing", "اختبارات الرقابة", "اختبار الرقابة"],
+    ["sampling", "mus", "monetary unit sampling", "audit sampling", "sample", "المعاينة", "العينات", "عينة"],
+    ["revenue", "sales", "income from contracts", "revenue recognition", "الإيراد", "الإيرادات", "المبيعات", "الاعتراف بالإيراد"],
+    ["inventory", "stock", "inventories", "units under development", "المخزون", "البضاعة", "وحدات تحت التطوير"],
+    ["cutoff", "cut off", "cut-off", "period end", "الفصل الزمني", "القطع", "الاستحقاق الزمني", "إقفال الفترة"],
+    ["going concern", "gc", "continuity", "الاستمرارية", "استمرارية المنشأة", "فرض الاستمرارية"],
+    ["impairment", "write down", "write-down", "recoverable amount", "الهبوط", "انخفاض القيمة", "الانخفاض في القيمة", "خفض القيمة"],
+    ["assertions", "management assertions", "financial statement assertions", "تأكيدات", "إقرارات الإدارة", "الإقرارات"],
+    ["materiality", "pm", "performance materiality", "الأهمية النسبية", "الأهمية للتنفيذ", "الأهمية النسبية للأداء"],
+    ["investment property", "العقار الاستثماري", "العقارات الاستثمارية"],
+    ["contract asset", "contract liability", "contract assets", "contract liabilities", "أصل عقد", "أصول العقود", "التزام عقد", "التزامات العقود"],
+    ["audit opinion", "opinion", "auditor's report", "auditors report", "الرأي", "تقرير المراجع", "رأي المراجع"],
+    ["kam", "key audit matters", "أمور المراجعة الرئيسية", "الأمور الرئيسية للمراجعة"],
+    ["fair value", "fair value measurement", "القيمة العادلة", "قياس القيمة العادلة"],
+    ["cash flow", "cash flows", "cashflow", "التدفقات النقدية", "التدفق النقدي"],
+    ["leases", "lease", "right of use", "right-of-use asset", "الإيجار", "الإيجارات", "عقود الإيجار", "حق الاستخدام"],
+    ["journal", "debit", "credit", "journal entry", "double entry", "قيد", "مدين", "دائن", "القيد المزدوج"],
+    ["fraud", "fraud risk", "misappropriation", "الغش", "الاحتيال", "الاختلاس"],
+    ["estimates", "accounting estimates", "estimation uncertainty", "التقديرات", "التقديرات المحاسبية", "عدم التأكد في التقديرات"],
+    ["provisions", "provision", "contingent liabilities", "contingent assets", "المخصصات", "مخصص", "الالتزامات المحتملة", "الأصول المحتملة"],
+    ["related parties", "related party", "الأطراف ذات العلاقة", "الأطراف المرتبطة", "المعاملات مع الأطراف ذات العلاقة"],
+    ["subsequent events", "events after the reporting period", "الأحداث اللاحقة", "أحداث بعد فترة التقرير"],
+    ["confirmations", "external confirmations", "confirmation", "المصادقة", "المصادقات الخارجية", "التأكيدات الخارجية"],
+    ["analytical procedures", "analytics", "الإجراءات التحليلية", "التحليلات"],
+    ["internal control", "controls", "control environment", "الرقابة الداخلية", "الضوابط", "بيئة الرقابة"],
+    ["group audit", "component auditor", "components", "مراجعة المجموعة", "مراجع المكونات", "المكونات"],
+    ["ppe", "property plant and equipment", "fixed assets", "الممتلكات والآلات والمعدات", "الأصول الثابتة"],
+    ["intangibles", "intangible assets", "الأصول غير الملموسة"],
+    ["borrowing costs", "capitalised interest", "capitalized interest", "تكاليف الاقتراض", "الفوائد المرسملة"],
+    ["deferred tax", "income taxes", "current tax", "الضريبة المؤجلة", "ضريبة الدخل", "الضريبة الجارية"],
+    ["eps", "earnings per share", "ربحية السهم"],
+    ["segments", "operating segments", "segment reporting", "القطاعات", "القطاعات التشغيلية", "التقارير القطاعية"],
+    ["hedge accounting", "hedging", "derivatives", "financial instruments", "المحاسبة عن التحوط", "التحوط", "المشتقات", "الأدوات المالية"],
+    ["business combinations", "goodwill", "acquisitions", "اندماج الأعمال", "الشهرة", "الاستحواذات"],
+    ["share based payment", "share-based payment", "stock compensation", "المدفوعات على أساس الأسهم", "تعويضات الأسهم"],
+    ["employee benefits", "defined benefit", "pension", "منافع الموظفين", "مكافأة نهاية الخدمة", "المعاشات"],
+    ["hyperinflation", "hyperinflationary", "التضخم المفرط", "الاقتصاد شديد التضخم"],
+    ["foreign currency", "exchange rates", "translation differences", "العملات الأجنبية", "فروق العملة", "أسعار الصرف"],
+    ["sustainability", "climate", "esg", "الاستدامة", "المناخ", "المعايير الدولية للاستدامة"],
+    ["trial balance", "ميزان المراجعة"],
+    ["bad debts", "bad debt", "doubtful debts", "allowance for receivables", "write off", "debts written off", "ديون معدومة", "ديون مشكوك في تحصيلها", "مخصص الديون", "شطب"],
+    ["small entity", "small entities", "sme", "smes", "منشأة صغيرة", "منشآت صغيرة", "الشركات الصغيرة", "المنشآت الصغيرة"],
+    ["audit evidence", "evidence", "أدلة التدقيق", "قرائن التدقيق", "الأدلة"],
+    ["professional scepticism", "professional skepticism", "scepticism", "skepticism", "الشك المهني", "التشكك المهني"],
+    ["audit risk", "risk model", "audit risk model", "inherent risk", "detection risk", "مخاطر التدقيق", "نموذج مخاطر التدقيق", "المخاطر الكامنة", "مخاطر الاكتشاف"],
+    ["zakat", "زكاة"],
+    ["vat", "ضريبة القيمة المضافة"],
+    ["receivables", "accounts receivable", "debtors", "الذمم المدينة", "المدينون", "حسابات القبض"],
+    ["payables", "accounts payable", "creditors", "الذمم الدائنة", "الدائنون", "حسابات الدفع"],
+    ["cash", "cash equivalents", "النقد", "النقدية", "النقد وما في حكمه"]
   ].map(group => group.map(normalize));
-  const bilingual = [
-    ["zakat", "زكاة"], ["vat", "ضريبة القيمة المضافة"], ["inventory", "مخزون"], ["receivables", "ذمم مدينة"],
-    ["payables", "ذمم دائنة"], ["materiality", "الأهمية النسبية"], ["going concern", "الاستمرارية"], ["lease", "إيجار"],
-    ["revenue", "إيراد"], ["provision", "مخصص"], ["impairment", "انخفاض القيمة"], ["related parties", "الأطراف ذات العلاقة"],
-    ["goodwill", "الشهرة"], ["sampling", "العينات"], ["assertions", "الإقرارات"], ["fraud", "الغش"],
-    ["estimates", "التقديرات"], ["confirmation", "المصادقة"], ["cash", "النقد"], ["ppe", "الممتلكات والآلات والمعدات"],
-    ["investment property", "العقار الاستثماري"], ["deferred tax", "الضريبة المؤجلة"], ["end of service", "مكافأة نهاية الخدمة"]
-  ].map(pair => pair.map(normalize));
+  /* Arabic learners name standards with words rather than codes: "معيار التدقيق
+     540", "اي اس ايه 540", "معيار المحاسبة الدولية 2". Map those words onto the
+     code the records actually carry, then drop a bare "معيار" that only repeats
+     what the number already says. Lookbehind rather than \b because \b is
+     ASCII-only and never fires next to an Arabic letter. */
+  const codeWords = [
+    [/(?<=^| )((?:معايير|معيار) التدقيق|اي اس ايه|ايسا)/g, "isa"],
+    [/(?<=^| )((?:معايير|معيار) المحاسبه الدوليه|اي اس)/g, "ias"],
+    [/(?<=^| )((?:المعيار|معيار) الدولي للتقرير المالي|اي اف ار اس|ايفرس)/g, "ifrs"],
+    [/(?<=^| )ايزوم/g, "isqm"],
+    [/(?<=^| )ايزر/g, "isre"]
+  ];
+  const normalizeQuery = value => {
+    let text = normalize(value);
+    for (const [pattern, replacement] of codeWords) text = text.replace(pattern, replacement);
+    return text.replace(/(?<=^| )(?:معيار|معايير) (?=\d)/g, "").replace(/\s+/g, " ").trim();
+  };
+  /* Words that carry no signal. Stripped only from the tokens used for matching,
+     never from the query itself, so "how to test inventory" still looks for the
+     phrase before falling back to its meaningful words. */
+  const STOP = new Set(("a an the of for in on at to is are was were be been being do does did how what why when which who whom whose i my me we our you your it its this that these those and or but with without from by as can could should would may might must if then than about into over under between explain difference tell show give find").split(" ")
+    .concat("كيف كيفيه ما ماذا هل في من على عن الى لماذا متى اشرح شرح الفرق بين و او مع هذا هذه ذلك التي الذي يجب ان لا ايه ازاي".split(" ")));
   const phrase = (haystack, needle) => (" " + haystack + " ").includes(" " + needle + " ");
   /* Every internal link is a hash route: #route/anchor. The destination used to
      be inferred from whichever module happened to register the record, so an
@@ -737,7 +799,7 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
   function renderSearch() {
     const target = byId("academy-results");
     const status = byId("academy-search-status");
-    const search = normalize(byId("academy-query").value).split(" ").filter(token => !["عربي","arabic","نص","النص","text"].includes(token)).join(" ");
+    const search = normalizeQuery(byId("academy-query").value).split(" ").filter(token => !["عربي","arabic","نص","النص","text"].includes(token)).join(" ");
     const selected = document.querySelector('input[name="academy-category"]:checked')?.value || "all";
     if (!search) {
       status.textContent = "ابدأ برقم معيار، أو اسم حساب، أو مصطلح — بالعربية أو بالإنجليزية.";
@@ -747,10 +809,17 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
     if (search.length < 2) { status.textContent = "اكتب حرفين على الأقل."; target.replaceChildren(); return; }
     if (!searchRecords) buildSearch();
     const tokens = search.split(" ");
-    const related = [...new Set(synonyms.filter(group => group.some(key => phrase(search, key) || key === search)).flat())];
-    const counterparts = [...new Set(bilingual.filter(pair => pair.some(side => phrase(search, side) || side === search))
-      .map(pair => pair.find(side => !(phrase(search, side) || side === search))).filter(Boolean))];
-    const queries = [search, ...counterparts];
+    const searchIsArabic = /[\u0600-\u06ff]/.test(search);
+    const anchorTokens = tokens.filter(token => token.length > 2 && !STOP.has(token));
+    /* Precise queries keep their exact behaviour; only a query that matched no
+       concept as a phrase falls back to its meaningful words, so "isa 540" stays
+       tight while "how to test inventory" still finds the inventory topics. */
+    const phraseMatched = concepts.filter(group => group.some(key => phrase(search, key) || key === search));
+    const matchedConcepts = phraseMatched.length ? phraseMatched
+      : concepts.filter(group => group.some(key => anchorTokens.some(token => key === token || phrase(key, token))));
+    const related = [...new Set(matchedConcepts.flat())];
+    const counterparts = related.filter(term => /[\u0600-\u06ff]/.test(term) !== searchIsArabic);
+    const queries = [...new Set([search, ...(phraseMatched.length ? [] : anchorTokens), ...counterparts])];
     const terms = [...new Set([search, ...tokens, ...related, ...counterparts.flatMap(q => [q, ...q.split(" ")])])];
     const results = [];
     for (const item of searchRecords) {
@@ -761,7 +830,7 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
       let score = null;
       for (const q of queries) {
         const qTokens = q.split(" ");
-        const qRelated = q === search ? related : [...new Set(synonyms.filter(group => group.some(key => phrase(q, key) || key === q)).flat())];
+        const qRelated = q === search ? related : [...new Set(concepts.filter(group => group.some(key => phrase(q, key) || key === q)).flat())];
         const allTokens = qTokens.every(value => numericToken(value) ? phrase(joint, value) : joint.includes(value));
         const exact = qTokens.some(numericToken) ? phrase(joint, q) : joint.includes(q);
         const equivalent = qRelated.some(value => phrase(joint, value));
