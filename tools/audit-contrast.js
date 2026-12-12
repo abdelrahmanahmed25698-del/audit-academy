@@ -95,22 +95,26 @@ function ratio(fg, bg) {
 /* Pulls `:root{...}` and `[data-theme=dark]{...}` declarations out of a CSS
    file. Enough for a hand-written design system; not a general CSS parser. */
 function readTokens(css) {
+  /* Only the first occurrence of each block is the design palette. Later
+     `:root{...}` blocks live inside `@media print` and restate paper colours;
+     merging them in would silently rewrite the dark theme. */
   const grab = selector => {
     const out = {};
-    const re = new RegExp(selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\{([^}]*)\\}", "g");
-    let m;
-    while ((m = re.exec(css))) {
-      for (const decl of m[1].split(";")) {
-        const i = decl.indexOf(":");
-        if (i < 0) continue;
-        const key = decl.slice(0, i).trim();
-        const val = decl.slice(i + 1).trim();
-        if (key.startsWith("--")) out[key] = val;
-      }
+    const re = new RegExp(selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\{([^}]*)\\}");
+    const m = re.exec(css);
+    if (!m) return out;
+    for (const decl of m[1].split(";")) {
+      const i = decl.indexOf(":");
+      if (i < 0) continue;
+      const key = decl.slice(0, i).trim();
+      const val = decl.slice(i + 1).trim();
+      if (key.startsWith("--")) out[key] = val;
     }
     return out;
   };
-  return { light: grab(":root"), dark: grab("[data-theme=dark]") };
+  const light = grab(":root");
+  const dark = Object.assign({}, light, grab("[data-theme=dark]"));
+  return { light, dark };
 }
 
 /* The pairs the stylesheet actually composes. Each entry is a real usage, not a
