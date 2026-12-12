@@ -305,4 +305,7 @@ if (require.main === module) {
   });
 }
 
-module.exports = { run };
+/* run-all.js calls require(module)() directly, so the default export must be the
+ * function itself; `.run` is kept for callers that prefer the named form. */
+module.exports = run;
+module.exports.run = run;
