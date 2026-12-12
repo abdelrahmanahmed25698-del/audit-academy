@@ -120,8 +120,16 @@ const RESULTS = () => {
     reviewCount: document.querySelectorAll('#exam-review [data-q]').length,
     timeNote: (document.querySelector('#exam-time-note') || {}).textContent,
     hasClock: !!document.querySelector('#exam-clock'),
-    attempts: (state.attempts || []).length,
-    resultScore: state.result ? state.result.score : null
+    attempts: (() => {
+      try {
+        for (let i = 0; i < localStorage.length; i += 1) {
+          const value = JSON.parse(localStorage.getItem(localStorage.key(i)));
+          if (value && value.mockExams && Array.isArray(value.mockExams.attempts)) return value.mockExams.attempts.length;
+        }
+      } catch (error) { /* unreadable storage is not the subject of this reader */ }
+      return 0;
+    })(),
+    resultScore: state.result && state.result.result ? state.result.result.score : null
   };
 };
 
