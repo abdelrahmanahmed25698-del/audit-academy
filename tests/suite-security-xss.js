@@ -77,9 +77,9 @@ function startServer(rootDir) {
 }
 
 function chromium() {
-  const { chromium: launch } = require(PLAYWRIGHT);
+  const { chromium: engine } = require(PLAYWRIGHT);
   const executablePath = CHROME_CANDIDATES.find(candidate => fs.existsSync(candidate));
-  return launch({ executablePath, args: ['--no-sandbox'] });
+  return engine.launch({ executablePath, args: ['--no-sandbox'] });
 }
 
 /* ----------------------------------------------------------------- probe --- */
