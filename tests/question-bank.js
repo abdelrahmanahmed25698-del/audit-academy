@@ -349,10 +349,14 @@ function checkDuplicates(bank) {
       }
     }
     // same option set + same correct option = a recycled item
+    // A fixed boolean pair (Yes/No, True/False, نعم/لا) is a legitimate item type,
+    // not a recycled option set, so those are excluded from this rule.
+    const BOOLEAN_PAIRS = new Set(['no|yes', 'yes|no', 'false|true', 'true|false', 'لا|نعم', 'نعم|لا', 'خطأ|صح', 'صح|خطأ']);
     const byOptions = new Map();
     for (const q of qs) {
       if (q.choices.length < 2) continue;
       const k = q.choices.map(normText).sort().join('|');
+      if (BOOLEAN_PAIRS.has(k)) continue;
       if (!byOptions.has(k)) byOptions.set(k, []);
       byOptions.get(k).push(q);
     }
@@ -392,6 +396,12 @@ function checkDistribution(bank) {
     const top = [...share].sort((a, b) => b.n - a.n)[0];
     const empty = share.filter((r) => r.n === 0).map((r) => r.pos);
     const detail = `correct-answer positions: ${share.map((r) => `${String.fromCharCode(65 + r.pos)}=${r.n}`).join(' ')} (n=${resolved}, ${conv.base}-based answer field)`;
+    findings.push({
+      family: 'B', severity: 'info', locale,
+      title: 'Correct-answer position histogram',
+      evidence: detail,
+      detail: 'informational baseline for the position-bias test',
+    });
     if (resolved >= 10 && top && top.pct >= 60) {
       findings.push({
         family: 'B', severity: 'major', locale,
