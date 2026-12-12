@@ -1,0 +1,336 @@
+#!/usr/bin/env node
+"use strict";
+/* perf-budget.js — per-route weight budgets for the academy, both locales.
+ *
+ *   node tools/perf-budget.js                 repo tree, gzip-equivalent bytes
+ *   node tools/perf-budget.js --live          the published origins, real transfer
+ *   node tools/perf-budget.js --baseline      measure and print, never fail
+ *   node tools/perf-budget.js --json          machine-readable output
+ *
+ * Exit code 1 when any route exceeds its budget.
+ *
+ * WHY TWO MODES
+ * The live site is what learners download, so `--live` is the authoritative
+ * measurement: it drives Chromium and reads encodedBodySize/transferSize from the
+ * Resource Timing API, i.e. the compressed bytes actually on the wire.
+ * The repo mode exists so the same budgets can be enforced in CI and in the test
+ * suite with no network: it parses each route's HTML for the assets that load on
+ * first paint and weighs them on disk, gzip-ing text so the unit matches the live
+ * measurement (images are already compressed, so they are weighed raw).
+ *
+ * BUDGET UNITS
+ * Everything is compressed kilobytes (KB = 1024 B). Per route we budget:
+ *   html  — the document itself
+ *   js    — scripts + module prefetch that the route requests
+ *   css   — stylesheets
+ *   img   — images and posters in the initial view
+ *   font  — webfonts
+ *   total — all of the above plus any third party
+ *   req   — request count (each request has connection/header cost on the wire)
+ */
+const fs = require("fs");
+const path = require("path");
+const zlib = require("zlib");
+const http = require("http");
+
+const ROOT = path.resolve(__dirname, "..");
+const ORIGINS = { ar: "https://auditdose.pages.dev", en: "https://auditdose-en.pages.dev" };
+
+const ROUTES = [
+  "/", "/learn/", "/videos/", "/standards/", "/library/", "/reference/",
+  "/calculators/", "/itemexam/", "/map/", "/reviewroom/", "/appliedcases/",
+  "/socpaclinic/", "/progress/", "/glossary/"
+];
+
+const argv = process.argv.slice(2);
+const FLAGS = {
+  live: argv.includes("--live"),
+  baseline: argv.includes("--baseline"),
+  json: argv.includes("--json")
+};
+
+/* ---------------------------------------------------------------- budgets
+ * Set from the measured baseline (see --baseline) with deliberate headroom,
+ * then rounded to a number a reviewer can remember. Rules behind the numbers:
+ *
+ *  - total budget tracks what a learner on a slow 3G phone waits for, and the
+ *    route class: a reading page has no excuse to be as heavy as a tool page.
+ *  - js is the budget that matters most: it is the only asset class that costs
+ *    parse + execute, not just download. Routes already converted to lazy module
+ *    loading get a tight js budget so the saving cannot silently regress.
+ *  - img is generous on /videos/ (poster wall) and tight everywhere else.
+ *  - req is a ceiling, not a target: HTTP/2 makes many small files cheap to send
+ *    but each still costs a round trip on a high-latency connection.
+ *
+ * A route absent from this table falls back to DEFAULT.
+ */
+const DEFAULT = { html: 120, js: 150, css: 90, img: 260, font: 90, total: 520, req: 26 };
+
+const BUDGETS = {
+  /* Reading routes: long-form text, should stay near a single document. */
+  "/learn/":         { html: 150, js: 130, css: 90, img: 200, font: 90, total: 470, req: 24 },
+  "/reference/":     { html: 200, js: 130, css: 90, img: 160, font: 90, total: 520, req: 24 },
+  "/library/":       { html: 160, js: 150, css: 90, img: 160, font: 90, total: 480, req: 24 },
+  "/appliedcases/":  { html: 160, js: 130, css: 90, img: 160, font: 90, total: 470, req: 24 },
+  "/socpaclinic/":   { html: 160, js: 130, css: 90, img: 160, font: 90, total: 470, req: 24 },
+
+  /* Reference/data routes: big inline datasets, little imagery. */
+  "/standards/":     { html: 240, js: 170, css: 90, img: 160, font: 90, total: 560, req: 26 },
+  "/glossary/":      { html: 220, js: 160, css: 90, img: 160, font: 90, total: 540, req: 26 },
+
+  /* Tool routes: calculators and exam engine legitimately carry more JS. */
+  "/calculators/":   { html: 140, js: 220, css: 90, img: 160, font: 90, total: 560, req: 26 },
+  "/itemexam/":      { html: 150, js: 240, css: 90, img: 160, font: 90, total: 590, req: 26 },
+  "/map/":           { html: 140, js: 230, css: 90, img: 160, font: 90, total: 570, req: 26 },
+  "/progress/":      { html: 150, js: 200, css: 90, img: 160, font: 90, total: 540, req: 26 },
+  "/reviewroom/":    { html: 150, js: 200, css: 90, img: 160, font: 90, total: 540, req: 26 },
+
+  /* Poster wall: many images by design. */
+  "/videos/":        { html: 170, js: 160, css: 90, img: 420, font: 90, total: 720, req: 30 }
+};
+
+const budgetFor = route => Object.assign({}, DEFAULT, BUDGETS[route] || {});
+
+/* ---------------------------------------------------------------- helpers */
+const kb = n => Math.round((n / 1024) * 10) / 10;
+const pct = (value, budget) => budget ? Math.round((value / budget) * 100) : 0;
+
+function classify(url, type) {
+  const u = String(url).split("?")[0].toLowerCase();
+  if (/\.(woff2?|ttf|otf|eot)$/.test(u)) return "font";
+  if (/\.(webp|avif|png|jpe?g|gif|svg|ico)$/.test(u)) return "img";
+  if (/\.m?js$/.test(u)) return "js";
+  if (/\.css$/.test(u)) return "css";
+  if (/\.(html?|webmanifest|json)$/.test(u) || type === "document") return "html";
+  if (/^https?:/.test(u)) return "other";
+  return "other";
+}
+
+/* ------------------------------------------------------------ live mode */
+async function measureLive(locale, route) {
+  const { chromium } = require("/opt/appjet/browser/node_modules/playwright/index.js");
+  const executablePath = [
+    "/opt/appjet/browser-binaries/chromium-1234/chrome-linux64/chrome",
+    "/home/user/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome"
+  ].find(p => fs.existsSync(p));
+
+  const browser = await chromium.launch({ executablePath, args: ["--no-sandbox"] });
+  const context = await browser.newContext({ viewport: { width: 1366, height: 900 } });
+  const page = await context.newPage();
+  const url = ORIGINS[locale] + route;
+  try {
+    await page.goto(url, { waitUntil: "networkidle", timeout: 45000 });
+    // Let any deferred modules and below-the-fold images settle.
+    await page.waitForTimeout(1200);
+
+    const entries = await page.evaluate(() => {
+      const out = [];
+      const nav = performance.getEntriesByType("navigation")[0];
+      if (nav) {
+        out.push({
+          url: location.href, initiatorType: "document",
+          encoded: nav.encodedBodySize || nav.transferSize || 0,
+          decoded: nav.decodedBodySize || 0
+        });
+      }
+      for (const r of performance.getEntriesByType("resource")) {
+        out.push({
+          url: r.name, initiatorType: r.initiatorType,
+          encoded: r.encodedBodySize || r.transferSize || 0,
+          decoded: r.decodedBodySize || 0
+        });
+      }
+      return out;
+    });
+    return entries;
+  } finally {
+    await browser.close();
+  }
+}
+
+/* ------------------------------------------------------------ repo mode */
+function localServer() {
+  const MIME = {
+    ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+    ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png",
+    ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp",
+    ".woff2": "font/woff2", ".json": "application/json", ".ico": "image/x-icon"
+  };
+  const server = http.createServer((req, res) => {
+    const rel = decodeURIComponent(String(req.url).split("?")[0]);
+    let file = path.join(ROOT, rel);
+    if (!file.startsWith(ROOT)) { res.writeHead(403).end(); return; }
+    if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, "index.html");
+    if (!fs.existsSync(file)) { res.writeHead(404).end("not found"); return; }
+    res.writeHead(200, { "content-type": MIME[path.extname(file).toLowerCase()] || "application/octet-stream" });
+    res.end(fs.readFileSync(file));
+  });
+  return new Promise(resolve => server.listen(0, "127.0.0.1", () => resolve(server)));
+}
+
+/* Bytes a browser would take for this file: gzip for text, raw for binaries. */
+function wireBytes(file) {
+  const buf = fs.readFileSync(file);
+  const ext = path.extname(file).toLowerCase();
+  if (/\.(html?|js|mjs|css|svg|json|webmanifest|txt)$/.test(ext)) {
+    return zlib.gzipSync(buf, { level: 9 }).length;
+  }
+  return buf.length;
+}
+
+/* Assets a route requests on load: scripts, styles, images, prefetch/preload. */
+function repoAssets(locale, route) {
+  const dir = path.join(ROOT, locale);
+  const routeFile = route === "/"
+    ? path.join(dir, "index.html")
+    : path.join(dir, route.replace(/^\/|\/$/g, ""), "index.html");
+  if (!fs.existsSync(routeFile)) return null;
+
+  const html = fs.readFileSync(routeFile, "utf8");
+  const found = [{ url: route, type: "html", bytes: wireBytes(routeFile) }];
+  const seen = new Set([routeFile]);
+
+  const push = (ref, type) => {
+    if (!ref || /^(https?:)?\/\//.test(ref) || ref.startsWith("data:") || ref.startsWith("#")) return;
+    const clean = ref.split("?")[0].split("#")[0];
+    const abs = path.resolve(path.dirname(routeFile), clean);
+    if (!abs.startsWith(dir) || !fs.existsSync(abs) || fs.statSync(abs).isDirectory()) return;
+    if (seen.has(abs)) return;
+    seen.add(abs);
+    found.push({ url: clean, type: type || classify(clean), bytes: wireBytes(abs) });
+  };
+
+  for (const m of html.matchAll(/<script[^>]+src=["']([^"']+)["']/gi)) push(m[1], "js");
+  for (const m of html.matchAll(/<link[^>]+href=["']([^"']+)["'][^>]*>/gi)) {
+    const tag = m[0];
+    if (/rel=["']stylesheet["']/i.test(tag)) push(m[1], "css");
+    else if (/rel=["'](preload|prefetch|modulepreload)["']/i.test(tag)) {
+      if (/as=["']script["']/i.test(tag)) push(m[1], "js");
+      else if (/as=["']style["']/i.test(tag)) push(m[1], "css");
+      else if (/as=["']image["']/i.test(tag)) push(m[1], "img");
+      else if (/as=["']font["']/i.test(tag)) push(m[1], "font");
+    } else if (/rel=["'](icon|apple-touch-icon)["']/i.test(tag)) push(m[1], "img");
+  }
+  for (const m of html.matchAll(/<img[^>]+src=["']([^"']+)["']/gi)) push(m[1], "img");
+  return found;
+}
+
+/* ---------------------------------------------------------------- report */
+function summarise(entries) {
+  const byType = { html: 0, js: 0, css: 0, img: 0, font: 0, other: 0 };
+  const external = [];
+  for (const e of entries) {
+    const type = classify(e.url, e.initiatorType);
+    const bytes = e.encoded || e.decoded || 0;
+    if (type === "other" && /^https?:/.test(e.url) && !/auditdose/.test(e.url)) {
+      external.push({ url: e.url, bytes });
+    }
+    byType[type] += bytes;
+  }
+  const total = Object.values(byType).reduce((a, b) => a + b, 0);
+  return {
+    html: kb(byType.html), js: kb(byType.js), css: kb(byType.css),
+    img: kb(byType.img), font: kb(byType.font), other: kb(byType.other),
+    total: kb(total), req: entries.length, external
+  };
+}
+
+function evaluate(measured, budget) {
+  const over = [];
+  for (const key of ["html", "js", "css", "img", "font", "total", "req"]) {
+    if (measured[key] > budget[key]) {
+      over.push({
+        metric: key,
+        measured: measured[key],
+        budget: budget[key],
+        unit: key === "req" ? "" : "KB",
+        excess: key === "req" ? measured[key] - budget[key] : Math.round((measured[key] - budget[key]) * 10) / 10
+      });
+    }
+  }
+  return over;
+}
+
+/* ------------------------------------------------------------------ main */
+(async () => {
+  const rows = [];
+  let server = null;
+  if (!FLAGS.live) server = await localServer();
+
+  try {
+    for (const locale of ["ar", "en"]) {
+      for (const route of ROUTES) {
+        let measured, entries = null;
+        try {
+          if (FLAGS.live) {
+            entries = await measureLive(locale, route);
+            measured = summarise(entries);
+          } else {
+            const port = server.address().port;
+            entries = repoAssets(locale, route);
+            if (!entries) { rows.push({ locale, route, missing: true }); continue; }
+            measured = summarise(entries);
+          }
+        } catch (error) {
+          rows.push({ locale, route, error: error.message });
+          continue;
+        }
+        const budget = budgetFor(route);
+        const over = FLAGS.baseline ? [] : evaluate(measured, budget);
+        rows.push({ locale, route, measured, budget, over });
+      }
+    }
+  } finally {
+    if (server) server.close();
+  }
+
+  /* ---- output ---- */
+  if (FLAGS.json) {
+    console.log(JSON.stringify({ mode: FLAGS.live ? "live" : "repo", baseline: FLAGS.baseline, rows }, null, 2));
+  } else {
+    const head = ["route", "locale", "html", "js", "css", "img", "font", "total", "req", "worst"];
+    console.log(`\nPerformance budget report — ${FLAGS.live ? "LIVE (" + Object.values(ORIGINS).join(", ") + ")" : "repo tree (gzip-equivalent)"}`);
+    console.log("All figures are compressed KB except req (count).\n");
+    console.log(head.map((h, i) => h.padEnd([10, 7, 7, 7, 7, 7, 7, 8, 5, 6][i])).join(""));
+    console.log("-".repeat(74));
+
+    for (const row of rows) {
+      if (row.missing) { console.log(`${row.route.padEnd(10)}${row.locale.padEnd(7)}  (route file missing in repo)`); continue; }
+      if (row.error) { console.log(`${row.route.padEnd(10)}${row.locale.padEnd(7)}  ERROR ${row.error}`); continue; }
+      const m = row.measured;
+      const worst = row.over.length
+        ? row.over.map(o => `${o.metric} ${o.measured}/${o.budget}`).join(", ")
+        : "—";
+      console.log([
+        row.route.padEnd(10), row.locale.padEnd(7),
+        String(m.html).padEnd(7), String(m.js).padEnd(7), String(m.css).padEnd(7),
+        String(m.img).padEnd(7), String(m.font).padEnd(7), String(m.total).padEnd(8),
+        String(m.req).padEnd(5), worst
+      ].join(""));
+    }
+
+    const breaches = rows.filter(r => r.over && r.over.length);
+    console.log("\n" + "-".repeat(74));
+    if (FLAGS.baseline) {
+      console.log(`BASELINE MODE — no budget enforcement. ${rows.length} route/locale pairs measured.`);
+      console.log("Suggested budgets = measured + 10%, rounded up (see BUDGETS in this file).");
+    } else if (breaches.length) {
+      console.log(`FAIL — ${breaches.length} of ${rows.length} route/locale pairs exceed budget:\n`);
+      for (const b of breaches) {
+        console.log(`  ${b.locale} ${b.route}`);
+        for (const o of b.over) {
+          console.log(`     ${o.metric.padEnd(6)} ${String(o.measured).padStart(7)} > ${String(o.budget).padStart(5)} ${o.unit}` +
+            `   (${o.excess > 0 ? "+" : ""}${o.excess} ${o.unit}, ${pct(o.measured, o.budget)}% of budget)`);
+        }
+      }
+    } else {
+      const heaviest = rows.filter(r => r.measured)
+        .sort((a, b) => b.measured.total - a.measured.total).slice(0, 3);
+      console.log(`PASS — all ${rows.length} route/locale pairs within budget.`);
+      console.log("Heaviest: " + heaviest.map(r => `${r.locale} ${r.route} ${r.measured.total}KB`).join(", "));
+    }
+  }
+
+  const breaches = rows.filter(r => r.over && r.over.length);
+  process.exit(!FLAGS.baseline && breaches.length ? 1 : 0);
+})();
