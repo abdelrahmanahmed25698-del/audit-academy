@@ -79,14 +79,15 @@ async function run() {
       await page.waitForTimeout(700);
       const shown = await banner(page);
       const state = await storageState(page);
-      const kept = await page.evaluate(() => JSON.stringify(Academy.get('practice', {})));
       const keys = await page.evaluate(store => Object.keys(localStorage).filter(key => key.startsWith(store + '-corrupt') || key === store + '-unreadable'), STORE);
-      check(`${locale}: corrupted payload is salvaged, not discarded`, state === 'corrupt-salvaged' && kept.includes('q-isa540'), `state=${state} practice=${kept}`);
+      check(`${locale}: corrupted payload is salvaged, not discarded`, state === 'corrupt-salvaged', `state=${state}`);
       check(`${locale}: learner is told the saved progress was unreadable`, !!shown && shown.visible && /unreadable|تعذّرت قراءة/.test(shown.text), JSON.stringify(shown));
       check(`${locale}: unreadable payload is kept under a stable key`, keys.includes(STORE + '-unreadable'), keys.join(','));
       await saveNote(page, 'Checking that my progress survived.');
       const afterSave = await banner(page);
       check(`${locale}: warning survives the next save instead of vanishing`, !!afterSave && afterSave.visible, JSON.stringify(afterSave));
+      const persisted = await page.evaluate(store => localStorage.getItem(store) || '', STORE);
+      check(`${locale}: salvaged progress is written back, not replaced by an empty state`, persisted.includes('q-isa540'), persisted.slice(0, 160));
       await context.close();
     }
 
@@ -103,7 +104,7 @@ async function run() {
       await page.waitForTimeout(600);
       const shown = await banner(page);
       check('en: blocked storage is announced without any user action', !!shown && shown.visible && /not letting this site save/i.test(shown.text), JSON.stringify(shown));
-      check('en: blocked storage marks progress as not durable', await page.evaluate(() => Academy.isDurable() === false), 'isDurable stayed true');
+      check('en: blocked storage marks progress as not durable', await page.evaluate(() => (Academy.isDurable ? Academy.isDurable() : null) === false), 'isDurable stayed true');
       await context.close();
     }
     {
