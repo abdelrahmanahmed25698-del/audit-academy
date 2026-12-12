@@ -415,20 +415,25 @@ function checkDistribution(bank) {
       bucket.hist.set(r.index, (bucket.hist.get(r.index) || 0) + 1);
     }
     const widthRows = [];
+    // 99.9% critical values of the chi-square distribution, df = width - 1
+    const CHI2_999 = { 1: 10.828, 2: 13.816, 3: 16.266, 4: 18.467, 5: 20.515 };
     for (const [w, bucket] of [...byWidth.entries()].sort((a, b) => a[0] - b[0])) {
       const cells = [];
       for (let i = 0; i < w; i++) cells.push(bucket.hist.get(i) || 0);
       const topN = Math.max(...cells);
       const chance = 100 / w;
       const topPct = (topN / bucket.n) * 100;
-      const row = `${w}-option (n=${bucket.n}): ${cells.map((n, i) => `${String.fromCharCode(65 + i)}=${n}`).join(' ')} | top ${topPct.toFixed(0)}% vs chance ${chance.toFixed(0)}%`;
+      const expected = bucket.n / w;
+      const chi2 = cells.reduce((s, n) => s + ((n - expected) ** 2) / expected, 0);
+      const crit = CHI2_999[w - 1];
+      const row = `${w}-option (n=${bucket.n}): ${cells.map((n, i) => `${String.fromCharCode(65 + i)}=${n}`).join(' ')} | top ${topPct.toFixed(0)}% vs chance ${chance.toFixed(0)}% | chi2=${chi2.toFixed(1)}${crit ? ` (99.9% crit ${crit})` : ''}`;
       widthRows.push(row);
-      if (bucket.n >= 20 && topPct - chance >= 15) {
+      if (crit && bucket.n >= 30 && chi2 > crit) {
         const pos = cells.indexOf(topN);
         const letter = String.fromCharCode(65 + pos);
         findings.push({
           family: 'B', severity: 'major', locale,
-          title: `${w}-option questions put ${topPct.toFixed(0)}% of correct answers in position ${letter} (chance ${chance.toFixed(0)}%)`,
+          title: `${w}-option answers are not uniformly placed: ${letter} holds ${topPct.toFixed(0)}% vs ${chance.toFixed(0)}% chance (chi2=${chi2.toFixed(1)} > ${crit}, n=${bucket.n})`,
           evidence: row,
           detail: `a learner who always picks ${letter} on ${w}-option items beats chance by ${(topPct - chance).toFixed(0)} points without knowing the content`,
         });
@@ -516,6 +521,33 @@ function checkParity(bank) {
   const arIds = byId.ar, enIds = byId.en;
   const missingInAr = [...enIds.keys()].filter((k) => !arIds.has(k));
   const missingInEn = [...arIds.keys()].filter((k) => !enIds.has(k));
+  // Per-topic count parity: the unit a learner actually sees is a topic, so compare counts there.
+  const byTopic = { ar: new Map(), en: new Map() };
+  for (const locale of LOCALES) {
+    for (const q of bank[locale].questions) {
+      const t = q.topic || '(no topic)';
+      byTopic[locale].set(t, (byTopic[locale].get(t) || 0) + 1);
+    }
+  }
+  const topics = [...new Set([...byTopic.ar.keys(), ...byTopic.en.keys()])].sort();
+  const gaps = topics
+    .map((t) => ({ t, ar: byTopic.ar.get(t) || 0, en: byTopic.en.get(t) || 0 }))
+    .filter((r) => r.ar !== r.en);
+  if (gaps.length) {
+    findings.push({
+      family: 'D', severity: 'major', locale: 'both',
+      title: `${gaps.length} topic(s) where Arabic and English question counts differ`,
+      evidence: gaps.slice(0, 10).map((r) => `${r.t}: ar=${r.ar} en=${r.en}`).join(', ') + (gaps.length > 10 ? ` (+${gaps.length - 10} more)` : ''),
+      detail: 'learners in one language get a different amount of practice on the same topic',
+    });
+  } else if (topics.length) {
+    findings.push({
+      family: 'D', severity: 'pass', locale: 'both',
+      title: `Per-topic count parity holds across all ${topics.length} topics`,
+      evidence: topics.slice(0, 8).map((t) => `${t} ${byTopic.ar.get(t) || 0}/${byTopic.en.get(t) || 0}`).join(', ') + (topics.length > 8 ? ` (+${topics.length - 8} more)` : ''),
+      detail: '',
+    });
+  }
   if (missingInAr.length) {
     findings.push({
       family: 'D', severity: 'major', locale: 'ar',
