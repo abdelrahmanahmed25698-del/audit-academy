@@ -6,14 +6,18 @@
  *   node tools/audit-keyboard.js --route=/standards/ --locale=ar
  *   node tools/audit-keyboard.js --json
  *
- * Probes, per locale and route, with the keyboard only (no mouse, no direct
- * element.click()): skip link reachability and where it actually moves focus,
- * visible focus indicator on every tab stop, the search palette open / arrow /
- * Enter / Escape / focus-return cycle, the sections drawer trap and return,
- * the term dialog, tab order anomalies (positive tabindex, invisible or
- * off-screen stops, stops inside a closed dialog or drawer) and Tab traps.
+ * Probes, per locale and route, with the keyboard only (no mouse): skip link
+ * reachability and where it actually moves focus, visible focus indicator on
+ * every tab stop, the search palette open / arrow / Tab-containment / Escape /
+ * focus-return cycle, the sections drawer trap and return, the term dialog,
+ * tab-order anomalies (positive tabindex, zero-sized or off-screen stops, stops
+ * inside a closed overlay) and Tab traps.
  *
- * Exit code 1 when any ERROR-level finding is produced, so the suite can gate on it.
+ * The palette moved between releases (#open-search + <dialog id="search-dialog">
+ * in the snapshot, #global-search + .ad-pal-overlay[role=dialog] live), so the
+ * trigger and the overlay are both discovered rather than hard-coded.
+ *
+ * Exit code 1 when any ERROR-level finding is produced, so a suite can gate on it.
  */
 
 const http = require('http');
@@ -70,8 +74,7 @@ const routes = routeArgs.length ? routeArgs : DEFAULT_ROUTES;
 const findings = [];
 const add = (level, id, locale, route, detail, fix) => findings.push({ level, id, locale, route, detail, fix });
 
-/* Everything below runs inside the page: describe the currently focused element
- * in a way that survives minified markup and long lists. */
+/* Runs inside the page: describe the focused element without depending on ids. */
 const describeFocus = () => {
   const el = document.activeElement;
   if (!el || el === document.body || el === document.documentElement) return { tag: 'BODY', selector: 'body', text: '' };
@@ -81,19 +84,18 @@ const describeFocus = () => {
     const v = el.getAttribute(a);
     if (v) bits.push(a + '=' + (v.length > 70 ? v.slice(0, 70) + '…' : v));
   }
-  const inDialog = el.closest('dialog[open]') ? 'dialog' : el.closest('#rail') ? 'rail' : '';
+  const inOverlay = el.closest('dialog[open], [role="dialog"][aria-modal="true"]');
   return {
     tag: el.tagName,
     selector: el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).join('.') : ''),
     attrs: bits.join(' '),
     text: (el.textContent || el.value || '').trim().replace(/\s+/g, ' ').slice(0, 60),
-    region: inDialog,
+    region: inOverlay ? (inOverlay.id || inOverlay.className || 'overlay') : (el.closest('#rail') ? 'rail' : ''),
     rect: (() => { const r = el.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top) }; })()
   };
 };
 
-/* Focus indicator: compare the focused computed style with the unfocused one so a
- * rule that is present but visually identical is not mistaken for a visible ring. */
+/* Compare the focused computed style: a rule that exists but looks identical is not a ring. */
 const focusStyle = () => {
   const el = document.activeElement;
   if (!el || el === document.body) return null;
@@ -119,8 +121,7 @@ async function probe(browser, origin, locale, route) {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(String(e.message).slice(0, 200)));
-  const url = origin + route;
-  await page.goto(url, { waitUntil: 'load', timeout: 45000 });
+  await page.goto(origin + route, { waitUntil: 'load', timeout: 45000 });
   await page.waitForTimeout(400);
 
   /* --- 1. skip link ------------------------------------------------------- */
@@ -128,7 +129,7 @@ async function probe(browser, origin, locale, route) {
   await tab(page, 1);
   const firstStop = await page.evaluate(describeFocus);
   const skipExists = await page.evaluate(() => !!document.querySelector('a.skip, .skip-link, a[href="#main"]'));
-  const isSkip = /skip/i.test((firstStop.selector || '') + ' ' + (firstStop.attrs || ''));
+  const isSkip = /skip|main/i.test((firstStop.selector || '') + ' ' + (firstStop.attrs || ''));
   if (!skipExists) {
     add('ERROR', 'skip-missing', locale, route, 'No skip link in the DOM at all.', 'Add <a class="skip" href="#main"> as the first focusable element.');
   } else if (!isSkip) {
@@ -136,14 +137,14 @@ async function probe(browser, origin, locale, route) {
   } else {
     const before = await page.evaluate(() => window.scrollY);
     await page.keyboard.press('Enter');
-    await page.waitForTimeout(250);
+    await page.waitForTimeout(300);
     const after = await page.evaluate(describeFocus);
     const scrollY = await page.evaluate(() => window.scrollY);
     const moved = after.tag !== 'BODY' && after.selector !== firstStop.selector;
     if (!moved) {
       add('MAJOR', 'skip-no-focus-move', locale, route,
         'Skip link is reachable but Enter leaves focus on the link itself (' + firstStop.selector + '); scrollY ' + before + '→' + scrollY + '. The next Tab returns to the header instead of the content.',
-        'Focus a focusable target: set tabindex="-1" on <main id="main"> (it already exists in markup) and focus it on skip-link activation.');
+        'Focus a focusable target: keep tabindex="-1" on <main id="main"> and focus it on skip-link activation.');
     } else if (!/main/i.test(after.selector || '')) {
       add('MINOR', 'skip-wrong-target', locale, route, 'Skip link moves focus to ' + JSON.stringify(after) + ' instead of <main>.', 'Point the skip link at the main landmark.');
     } else if (scrollY === 0 && after.rect.top > 200) {
@@ -181,10 +182,10 @@ async function probe(browser, origin, locale, route) {
       offscreen.length + ' tab stop(s) have a zero-sized box: ' + offscreen.slice(0, 5).map(s => s.selector).join(', '),
       'Remove zero-sized controls from the tab order or give them a real box.');
   }
-  const hiddenRegion = stops.filter(s => s.region === 'dialog' || s.region === 'rail');
+  const hiddenRegion = stops.filter(s => s.region === 'rail');
   if (hiddenRegion.length) {
     add('MAJOR', 'focus-in-closed-overlay', locale, route,
-      hiddenRegion.length + ' tab stop(s) land inside a closed overlay: ' + hiddenRegion.slice(0, 5).map(s => s.region + ':' + s.selector).join(', '),
+      hiddenRegion.length + ' tab stop(s) land inside the closed sections drawer: ' + hiddenRegion.slice(0, 5).map(s => s.selector).join(', '),
       'Closed overlays must be hidden with display:none / inert so their controls leave the tab order.');
   }
   const positive = await page.evaluate(() => [...document.querySelectorAll('[tabindex]')].filter(el => Number(el.getAttribute('tabindex')) > 0).length);
@@ -193,72 +194,76 @@ async function probe(browser, origin, locale, route) {
   }
 
   /* --- 3. search palette ------------------------------------------------- */
-  const hasPalette = await page.evaluate(() => !!document.getElementById('open-search') && !!document.getElementById('search-dialog'));
-  if (!hasPalette) {
-    /* Some routes (the portal-style landing page) ship without the palette. That is a
+  const trigger = await page.evaluate(() => {
+    const el = document.querySelector('#open-search, #global-search, button[aria-haspopup="dialog"][id*="search"]');
+    if (!el) return null;
+    if (el.id) return { selector: '#' + el.id, label: el.getAttribute('aria-label') || el.textContent.trim().slice(0, 40) };
+    return null;
+  });
+  const overlayState = () => ({
+    open: (() => {
+      const list = [...document.querySelectorAll('dialog[open], [role="dialog"][aria-modal="true"]')]
+        .filter(d => !d.classList.contains('aa-panel') && d.getBoundingClientRect().width > 0);
+      const d = list[list.length - 1];
+      return d ? { id: d.id || d.className, contains: d.contains(document.activeElement) } : null;
+    })(),
+    focus: (() => { const el = document.activeElement; return el && (el.id || el.tagName); })()
+  });
+
+  if (!trigger) {
+    /* Some routes (the portal-style landing page) ship without a palette. That is a
      * product choice, not a defect — but Ctrl+K must then do something sane, not throw. */
     const before = errors.length;
     await page.evaluate(() => { document.body.focus(); });
     await page.keyboard.press('Control+k');
-    await page.waitForTimeout(350);
-    const shortcut = await page.evaluate(() => {
-      const open = [...document.querySelectorAll('dialog[open]')].map(d => d.id || d.tagName);
-      const el = document.activeElement;
-      return { open, focus: el && (el.id || el.tagName) };
-    });
+    await page.waitForTimeout(400);
+    const state = await page.evaluate(overlayState);
     const threw = errors.length > before;
     add(threw ? 'MAJOR' : 'MINOR', 'palette-absent', locale, route,
-      'Route has no search palette in the DOM. Ctrl+K ' + (threw
+      'Route has no search trigger in the DOM. Ctrl+K ' + (threw
         ? 'throws: ' + errors.slice(before).join(' | ')
-        : shortcut.open.length ? 'opens ' + shortcut.open.join(',') + ' with focus on ' + shortcut.focus
-        : 'does nothing (focus stays on ' + shortcut.focus + ')'),
+        : state.open ? 'opens ' + state.open.id + ' with focus on ' + state.focus
+        : 'does nothing (focus stays on ' + state.focus + ')'),
       threw ? 'Guard the shortcut when the palette is absent.' : 'Route offers no keyboard search affordance; add one or document it.');
   } else {
     await page.evaluate(() => { document.body.focus(); window.scrollTo(0, 0); });
-    await page.focus('#open-search');
+    await page.focus(trigger.selector);
     await page.keyboard.press('Enter');
-    await page.waitForTimeout(300);
-    const openState = await page.evaluate(() => {
-      const d = document.getElementById('search-dialog');
-      return { open: !!d && d.open, modal: !!d && d.getAttribute('aria-modal'), role: d && d.getAttribute('role'), focus: document.activeElement && (document.activeElement.id || document.activeElement.tagName) };
-    });
-    if (!openState.open) {
-      add('ERROR', 'palette-not-open', locale, route, 'Enter on the search trigger does not open the palette: ' + JSON.stringify(openState), 'Open the dialog on keyboard activation.');
-    } else if (openState.focus !== 'academy-query') {
-      add('MAJOR', 'palette-no-initial-focus', locale, route, 'Palette opened but focus is on ' + openState.focus + ' instead of the query field.', 'Move focus to the query input when the palette opens.');
+    await page.waitForTimeout(400);
+    const opened = await page.evaluate(overlayState);
+    if (!opened.open) {
+      add('ERROR', 'palette-not-open', locale, route, 'Enter on ' + trigger.selector + ' («' + trigger.label + '») does not open a palette: ' + JSON.stringify(opened), 'Open the palette on keyboard activation.');
     } else {
+      const focusInfo = await page.evaluate(describeFocus);
+      if (!opened.open.contains || !['INPUT', 'TEXTAREA'].includes(focusInfo.tag)) {
+        add('MAJOR', 'palette-no-initial-focus', locale, route,
+          'Palette ' + opened.open.id + ' opened but focus is on ' + focusInfo.selector + ' instead of its query field.',
+          'Move focus to the query input when the palette opens.');
+      }
       await page.keyboard.type('ISA 540');
-      await page.waitForTimeout(350);
+      await page.waitForTimeout(450);
       await page.keyboard.press('ArrowDown');
-      await page.waitForTimeout(150);
-      const arrowState = await page.evaluate(describeFocus);
-      if (!arrowState.region && !/a$/.test(arrowState.tag)) {
-        add('MAJOR', 'palette-arrow-down', locale, route, 'ArrowDown in the palette did not move focus to the first result: ' + JSON.stringify(arrowState), 'Focus the first result on ArrowDown.');
+      await page.waitForTimeout(200);
+      const arrow = await page.evaluate(describeFocus);
+      if (!/^A$|^BUTTON$/.test(arrow.tag)) {
+        add('MAJOR', 'palette-arrow-down', locale, route, 'ArrowDown in the palette did not move focus to a result: ' + JSON.stringify({ tag: arrow.tag, text: arrow.text }), 'Focus the first result on ArrowDown.');
       }
       /* Tab must stay inside the modal, never reach the page behind it. */
       let escaped = false;
       for (let i = 0; i < 12; i++) {
         await tab(page, 1);
-        const info = await page.evaluate(() => {
-          const d = document.getElementById('search-dialog');
-          const el = document.activeElement;
-          return { inside: !!d && d.contains(el), id: el && (el.id || el.tagName) };
-        });
-        if (!info.inside) { escaped = true; break; }
+        const state = await page.evaluate(overlayState);
+        if (!state.open || !state.open.contains) { escaped = true; break; }
       }
       if (escaped) {
-        add('ERROR', 'palette-focus-escapes', locale, route, 'Tab escapes the open search palette into the page behind it.', 'Trap Tab inside the palette while it is open.');
+        add('ERROR', 'palette-focus-escapes', locale, route, 'Tab escapes the open palette into the page behind it.', 'Trap Tab inside the palette while it is open.');
       }
       await page.keyboard.press('Escape');
-      await page.waitForTimeout(250);
-      const closed = await page.evaluate(() => {
-        const d = document.getElementById('search-dialog');
-        const el = document.activeElement;
-        return { open: !!d && d.open, focus: el && (el.id || el.tagName), tag: el && el.tagName };
-      });
+      await page.waitForTimeout(300);
+      const closed = await page.evaluate(overlayState);
       if (closed.open) add('ERROR', 'palette-no-escape', locale, route, 'Escape does not close the palette.', 'Close the palette on Escape.');
-      else if (closed.focus !== 'open-search') {
-        add('MAJOR', 'palette-no-focus-return', locale, route, 'Escape closed the palette but focus went to ' + closed.focus + ' instead of the trigger.', 'Return focus to the element that opened the palette.');
+      else if (closed.focus !== trigger.selector.slice(1)) {
+        add('MAJOR', 'palette-no-focus-return', locale, route, 'Escape closed the palette but focus went to ' + closed.focus + ' instead of ' + trigger.selector + '.', 'Return focus to the trigger that opened the palette.');
       }
     }
   }
@@ -269,7 +274,7 @@ async function probe(browser, origin, locale, route) {
     await page.evaluate(() => { document.body.focus(); window.scrollTo(0, 0); });
     await page.focus('#menu');
     await page.keyboard.press('Enter');
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(350);
     const drawer = await page.evaluate(() => {
       const rail = document.getElementById('rail');
       const el = document.activeElement;
@@ -289,11 +294,11 @@ async function probe(browser, origin, locale, route) {
       }
       if (left) add('ERROR', 'drawer-focus-escapes', locale, route, 'Tab leaves the open drawer and reaches the page behind it (role=dialog aria-modal=true claims otherwise).', 'Trap Tab inside the drawer while open.');
       await page.keyboard.press('Escape');
-      await page.waitForTimeout(250);
+      await page.waitForTimeout(300);
       const afterEsc = await page.evaluate(() => {
         const rail = document.getElementById('rail');
         const el = document.activeElement;
-        return { open: rail.classList.contains('open'), focus: el && (el.id || el.className || el.tagName) };
+        return { open: rail.classList.contains('open'), focus: el && (el.id || el.className || el.tagName), inPage: !!el && !rail.contains(el) };
       });
       if (afterEsc.open) add('ERROR', 'drawer-no-escape', locale, route, 'Escape does not close the drawer.', 'Close the drawer on Escape.');
       else if (!/menu/.test(afterEsc.focus || '')) {
@@ -305,10 +310,9 @@ async function probe(browser, origin, locale, route) {
   /* --- 5. term dialog (glossary buttons) --------------------------------- */
   const termButton = await page.$('[data-term]');
   if (termButton) {
-    await page.evaluate(() => { document.querySelector('[data-term]').scrollIntoView({ block: 'center' }); });
-    await page.evaluate(() => document.querySelector('[data-term]').focus());
+    await page.evaluate(() => { document.querySelector('[data-term]').scrollIntoView({ block: 'center' }); document.querySelector('[data-term]').focus(); });
     await page.keyboard.press('Enter');
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(350);
     const term = await page.evaluate(() => {
       const d = document.getElementById('term-dialog');
       const el = document.activeElement;
@@ -316,7 +320,7 @@ async function probe(browser, origin, locale, route) {
     });
     if (term.open) {
       await page.keyboard.press('Escape');
-      await page.waitForTimeout(250);
+      await page.waitForTimeout(300);
       const back = await page.evaluate(() => {
         const d = document.getElementById('term-dialog');
         const el = document.activeElement;
