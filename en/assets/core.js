@@ -221,7 +221,8 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
         '<header class="view-head"><div><h1 id="title-' + id + '" tabindex="-1">' + escape(definition.title) +
         '</h1><p>' + escape(definition.description) + '</p></div></header>';
       view.innerHTML = head + '<div class="view-body"></div>';
-      view.setAttribute("aria-labelledby", "title-" + id);
+      if (head) view.setAttribute("aria-labelledby", "title-" + id);
+      else view.setAttribute("aria-label", "Home");
       byId("main").append(view);
       mounted.set(id, view);
       try {
@@ -406,7 +407,14 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
     const details = view ? [...view.querySelectorAll("details")] : [];
     const wasOpen = details.map(d => d.open);
     details.forEach(d => { d.open = true; });
-    window.addEventListener("afterprint", () => details.forEach((d, i) => { d.open = wasOpen[i]; }), { once: true });
+    let restored = false;
+    const restore = () => {
+      if (restored) return;
+      restored = true;
+      details.forEach((d, i) => { d.open = wasOpen[i]; });
+    };
+    window.addEventListener("afterprint", restore, { once: true });
+    setTimeout(restore, 60000);
     window.print();
   }
 
@@ -602,9 +610,13 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
     });
     byId("print-view").addEventListener("click", print);
     theme(get("theme", matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
-    byId("search-categories").innerHTML += Object.entries(categories).map(([key, label]) => '<label><input type="radio" name="academy-category" value="' +
-      key + '"' + (key === "all" ? " checked" : "") + "> " + label + "</label>").join("");
-    byId("search-categories").addEventListener("change", renderSearch);
+    const categorySlot = byId("search-categories");
+    if (!categorySlot.dataset.built) {
+      categorySlot.insertAdjacentHTML("beforeend", Object.entries(categories).map(([key, label]) => '<label><input type="radio" name="academy-category" value="' +
+        key + '"' + (key === "all" ? " checked" : "") + "> " + label + "</label>").join(""));
+      categorySlot.dataset.built = "1";
+      categorySlot.addEventListener("change", renderSearch);
+    }
     queryInput.addEventListener("input", () => { clearTimeout(searchTimer); searchTimer = setTimeout(renderSearch, 80); });
     queryInput.addEventListener("keydown", event => {
       if (event.key === "Escape") { event.preventDefault(); byId("search-dialog").close(); return; }
