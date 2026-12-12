@@ -142,7 +142,7 @@ module.exports = async function run() {
     const { api } = loadCore('en');
     throws(() => api.handoff.unpack('not-base64-at-all!!'), 'garbage payload');
     throws(() => api.handoff.unpack(api.handoff.pack('', {}).slice(0, 12)), 'truncated payload');
-    throws(() => api.handoff.unpack(btoa('{"v":1}')), 'payload without progress');
+    throws(() => api.handoff.unpack('eyJ2IjoxfQ'), 'payload without progress');
   });
 
   /* ==================================================== 2. merge behaviour */
