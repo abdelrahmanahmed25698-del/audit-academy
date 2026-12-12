@@ -2,10 +2,12 @@
 /*
  * Core interaction suite — runs the real site in Chromium.
  *
- * The vm-based suites cover pure logic. This one covers the interaction layer
- * that a static analysis cannot: does every navigation target actually mount a
- * view, does the router survive a full sweep of the site, and are the two
- * locale trees correctly directed (en LTR / ar RTL).
+ * The vm suites cover pure logic. This one covers what static analysis cannot:
+ * does every navigation target actually mount a view, does the router survive a
+ * full sweep, and is each locale tree correctly directed (en LTR / ar RTL)?
+ *
+ * Each locale tree is served as its own document root, because index.html
+ * references absolute /assets/*.js paths.
  *
  * Uses the Chromium that AppJet supplies; nothing is installed into the repo.
  */
@@ -13,7 +15,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { ROOT, section, test, eq, ok } = require('./lib/harness');
+const { ROOT, section, testAsync, eq, ok } = require('./lib/harness');
 
 const PLAYWRIGHT = '/opt/appjet/browser/node_modules/playwright/index.js';
 const CHROME_CANDIDATES = [
@@ -28,92 +30,144 @@ const MIME = {
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
   '.woff2': 'font/woff2',
-  '.json': 'application/json'
+  '.json': 'application/json',
+  '.pdf': 'application/pdf',
+  '.mp4': 'video/mp4',
+  '.csv': 'text/csv'
 };
 
-function startServer() {
+function startServer(docRoot) {
   const server = http.createServer((req, res) => {
     const url = decodeURIComponent((req.url || '/').split('?')[0]);
-    let file = path.join(ROOT, url);
+    let file = path.join(docRoot, url);
     if (url.endsWith('/')) file = path.join(file, 'index.html');
-    if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+    const resolved = path.resolve(file);
+    if (!resolved.startsWith(path.resolve(docRoot)) ||
+        !fs.existsSync(resolved) || fs.statSync(resolved).isDirectory()) {
       res.writeHead(404); res.end('not found'); return;
     }
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
-    fs.createReadStream(file).pipe(res);
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(resolved)] || 'application/octet-stream' });
+    fs.createReadStream(resolved).pipe(res);
   });
   return new Promise(resolve => {
     server.listen(0, '127.0.0.1', () => resolve({ server, port: server.address().port }));
   });
 }
 
-async function runLocale(browser, base, locale, dir) {
+async function runLocale(browser, locale, expectedDir) {
+  const { server, port } = await startServer(path.join(ROOT, locale));
+  const base = 'http://127.0.0.1:' + port;
   const page = await browser.newPage();
   const pageErrors = [];
-  const consoleErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
-  page.on('console', message => {
-    if (message.type() === 'error') consoleErrors.push(message.text());
-  });
 
-  await page.goto(base + '/' + locale + '/index.html', { waitUntil: 'load' });
-  await page.waitForSelector('#view-home, [data-view]', { timeout: 15000 });
+  try {
+    await page.goto(base + '/index.html', { waitUntil: 'load' });
 
-  section('core interactions: ' + locale + ' tree');
+    // core.js start() replaces the prerendered home view; wait for real content.
+    await page.waitForFunction(() => {
+      const el = document.getElementById('view-home');
+      return el && el.textContent.trim().length > 0;
+    }, null, { timeout: 20000 });
+    await page.waitForFunction(
+      () => document.querySelectorAll('.nav-link').length > 0,
+      null,
+      { timeout: 20000 }
+    );
 
-  test(locale + ': document language and direction are correct', async () => {
-    const info = await page.evaluate(() => ({
-      lang: document.documentElement.lang,
-      dir: document.documentElement.dir || getComputedStyle(document.documentElement).direction
-    }));
-    eq(info.lang, locale);
-    eq(info.dir, dir);
-  });
+    section('core interactions: ' + locale + ' tree');
 
-  // Collect the real navigation targets from the shipped page rather than
-  // hard-coding a list that could drift away from the nav.
-  const targets = await page.evaluate(() => {
-    const hashes = [...document.querySelectorAll('a[href^="#"]')]
-      .map(a => a.getAttribute('href').slice(1))
-      .filter(Boolean);
-    return [...new Set(hashes)];
-  });
-  ok(targets.length > 0, 'no navigation targets found');
+    await testAsync(locale + ': the shell boots and exposes the router', async () => {
+      const booted = await page.evaluate(() => ({
+        hasAcademy: typeof Academy !== 'undefined',
+        hasHome: !!document.getElementById('view-home'),
+        navCount: document.querySelectorAll('.nav-link').length
+      }));
+      eq(booted.hasAcademy, true, 'Academy global');
+      eq(booted.hasHome, true, '#view-home');
+      ok(booted.navCount > 10, 'expected a full navigation, saw ' + booted.navCount);
+    });
 
-  test(locale + ': every navigation target mounts a non-empty view', async () => {
-    const failures = [];
-    for (const id of targets) {
-      await page.evaluate(hash => { location.hash = hash; }, id);
-      try {
-        await page.waitForFunction(
-          viewId => {
-            const el = document.getElementById('view-' + viewId);
-            return el && el.textContent.trim().length > 0;
-          },
-          id,
-          { timeout: 4000 }
-        );
-      } catch (error) {
-        failures.push(id);
+    await testAsync(locale + ': document language and direction are correct', async () => {
+      const info = await page.evaluate(() => ({
+        lang: document.documentElement.lang,
+        dir: document.documentElement.dir || getComputedStyle(document.documentElement).direction
+      }));
+      eq(info.lang, locale);
+      eq(info.dir, expectedDir);
+    });
+
+    // The shipped nav is the authoritative route list; read it from the page
+    // rather than hard-coding ids that could drift.
+    const routes = await page.evaluate(() =>
+      [...new Set([...document.querySelectorAll('.nav-link')]
+        .map(link => link.dataset.page)
+        .filter(Boolean))]
+    );
+    ok(routes.length > 10, 'expected more than 10 routes, found ' + routes.length);
+
+    await testAsync(locale + ': every navigation target mounts a non-empty view', async () => {
+      const failures = [];
+      for (const id of routes) {
+        await page.evaluate(hash => { location.hash = hash; }, id);
+        try {
+          await page.waitForFunction(
+            viewId => {
+              const el = document.getElementById('view-' + viewId);
+              return el && el.textContent.trim().length > 0;
+            },
+            id,
+            { timeout: 8000 }
+          );
+        } catch (error) {
+          failures.push(id);
+        }
       }
-    }
-    eq(failures, [], 'routes that did not mount: ' + failures.join(', '));
-  });
+      eq(failures, [], 'routes that did not mount: ' + failures.join(', '));
+    });
 
-  test(locale + ': the router reports no uncaught page errors across the sweep', async () => {
-    eq(pageErrors, [], 'page errors: ' + pageErrors.join(' | '));
-  });
+    await testAsync(locale + ': a nav click navigates and updates the hash', async () => {
+      await page.evaluate(() => { location.hash = 'home'; });
+      await page.click('.nav-link[data-page="calculators"]');
+      await page.waitForFunction(
+        () => location.hash === '#calculators' &&
+          document.getElementById('view-calculators') &&
+          document.getElementById('view-calculators').textContent.trim().length > 0,
+        null,
+        { timeout: 10000 }
+      );
+      const hash = await page.evaluate(() => location.hash);
+      eq(hash, '#calculators');
+    });
 
-  test(locale + ': the calculator view renders a real result', async () => {
-    await page.evaluate(() => { location.hash = 'calculators'; });
-    await page.waitForSelector('#view-calculators', { timeout: 5000 });
-    const text = await page.$eval('#view-calculators', el => el.textContent);
-    ok(/Materiality/i.test(text), 'materiality calculator should be present');
-  });
+    await testAsync(locale + ': the calculator view renders real output', async () => {
+      const text = await page.$eval('#view-calculators', el => el.textContent);
+      ok(/Materiality/i.test(text), 'materiality calculator should be rendered');
+      ok(text.length > 500, 'calculator view looks empty (' + text.length + ' chars)');
+    });
 
-  await page.close();
-  return { targets: targets.length, pageErrors, consoleErrors };
+    await testAsync(locale + ': deep-linking to a module renders that module', async () => {
+      await page.goto(base + '/index.html#sampling', { waitUntil: 'load' });
+      await page.waitForFunction(() => {
+        const el = document.getElementById('view-sampling');
+        return el && el.textContent.trim().length > 0;
+      }, null, { timeout: 15000 });
+      const text = await page.$eval('#view-sampling', el => el.textContent);
+      ok(/Sampling|IPE/i.test(text), 'sampling studio should render on deep link');
+    });
+
+    await testAsync(locale + ': the sweep raised no uncaught page errors', async () => {
+      eq(pageErrors, [], 'page errors: ' + pageErrors.join(' | '));
+    });
+
+    return routes.length;
+  } finally {
+    await page.close();
+    server.close();
+  }
 }
 
 module.exports = async function run() {
@@ -133,20 +187,18 @@ module.exports = async function run() {
     return false;
   }
 
-  const { server, port } = await startServer();
-  const base = 'http://127.0.0.1:' + port;
   let browser;
   try {
     browser = await playwright.chromium.launch({
       executablePath,
       args: ['--no-sandbox', '--disable-dev-shm-usage']
     });
-    await runLocale(browser, base, 'en', 'ltr');
-    await runLocale(browser, base, 'ar', 'rtl');
+    const enRoutes = await runLocale(browser, 'en', 'ltr');
+    const arRoutes = await runLocale(browser, 'ar', 'rtl');
+    console.log('\n  route sweep: en ' + enRoutes + ' routes, ar ' + arRoutes + ' routes');
     return true;
   } finally {
     if (browser) await browser.close();
-    server.close();
   }
 };
 

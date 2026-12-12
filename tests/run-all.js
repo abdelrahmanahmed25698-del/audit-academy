@@ -5,28 +5,28 @@
  *
  *   node tests/run-all.js
  *
- * No dependencies, no network, no build step. The logic suites load the real
- * shipped module files; the browser suite drives the real site in Chromium.
+ * No dependencies, no network, no build step. The logic suites execute the real
+ * shipped module files in a vm sandbox; the interaction suite drives the real
+ * site in Chromium. Exit code 0 means every check passed.
  */
 
-const { summary } = require('./lib/harness');
+const { summary, recordFail } = require('./lib/harness');
 
 const suites = [
-  ['calculators (numeric logic)', require('./suite-calculators')],
-  ['sampling studio (numeric logic)', require('./suite-sampling')],
-  ['core interactions (browser)', require('./suite-core-interactions')]
+  ['calculators (numeric logic)', './suite-calculators'],
+  ['sampling (domain logic)', './suite-sampling'],
+  ['core interactions (browser, both locales)', './suite-core-interactions']
 ];
 
 (async () => {
-  for (const [name, run] of suites) {
-    console.log('\n' + '='.repeat(60));
+  for (const [name, modulePath] of suites) {
+    console.log('\n' + '='.repeat(64));
     console.log('SUITE: ' + name);
-    console.log('='.repeat(60));
+    console.log('='.repeat(64));
     try {
-      await run();
+      await require(modulePath)();
     } catch (error) {
-      console.log('  SUITE CRASHED: ' + (error && error.stack ? error.stack : error));
-      process.exitCode = 1;
+      recordFail(name + ': suite crashed', error);
     }
   }
   process.exit(summary());
