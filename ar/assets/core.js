@@ -251,6 +251,7 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
   function register(definition) {
     if (modules.has(definition.id)) throw new Error("Duplicate academy module " + definition.id);
     modules.set(definition.id, definition);
+    anchorOwnerMap = null;
   }
 
   const backupType = "audit-academy-ultimate";
@@ -602,8 +603,41 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
     ["investment property", "العقار الاستثماري"], ["deferred tax", "الضريبة المؤجلة"], ["end of service", "مكافأة نهاية الخدمة"]
   ].map(pair => pair.map(normalize));
   const phrase = (haystack, needle) => (" " + haystack + " ").includes(" " + needle + " ");
+  /* Every internal link is a hash route: #route/anchor. The destination used to
+     be inferred from whichever module happened to register the record, so an
+     anchor could be published under a route that never renders it — a standard's
+     std-row-* anchor shipped under "library", which only embeds the reference
+     document in an iframe, so the fragment resolved to nothing. The anchor's real
+     owner now decides the route. A link is never emitted for a route that does
+     not exist, and an anchor no route owns is dropped rather than shipping a
+     dead fragment. */
+  let anchorOwnerMap = null;
+  function anchorOwners() {
+    if (anchorOwnerMap) return anchorOwnerMap;
+    const owners = new Map();
+    for (const [id, module] of modules) {
+      const declared = typeof module.anchors === "function" ? module.anchors() : (module.anchors || []);
+      for (const anchor of declared) if (anchor && !owners.has(anchor)) owners.set(anchor, id);
+      for (const item of module.links || []) if (item && item.anchor && !owners.has(item.anchor)) owners.set(item.anchor, id);
+    }
+    anchorOwnerMap = owners;
+    return owners;
+  }
+  function linkTarget(item, fallbackRoute) {
+    const anchor = String(item?.anchor ?? "");
+    const declared = String(item?.page || fallbackRoute || "");
+    let page = declared;
+    let target = anchor;
+    if (anchor) {
+      const owner = anchorOwners().get(anchor);
+      if (owner) page = owner;
+      else target = "";
+    }
+    if (!page || !modules.has(page)) return null;
+    return { page, anchor: target };
+  }
   function buildSearch() {
-    const records = legacyData.records.map(item => ({ ...item, page:"library" }));
+    const records = legacyData.records.map(item => ({ ...item, page:item.page || "library" }));
     for (const module of modules.values()) {
       records.push({ title:module.title, text:module.description, keywords:module.keywords, tag:module.id === "ifrs18" ? "standard" : "scenario", page:module.id });
       for (const item of module.links || []) {
@@ -620,7 +654,11 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
     const authored = new Set((Academy.content?.questions ?? []).map(item => item.id));
     records.push(...questionBank().filter(item => !item.legacyAnchor && !authored.has(item.id)).map(item =>
       ({ title:item.prompt, text:item.ref + " · " + item.feedback, tag:"question", page:"learn", anchor:"q-anchor-" + item.id })));
-    searchRecords = records.map(item => ({ ...item, titleKey:normalize(item.title), textKey:normalize(item.text + " " + (item.keywords || "")) }));
+    searchRecords = records.map(item => {
+      const target = linkTarget(item, item.page);
+      if (!target) return null;
+      return { ...item, page:target.page, anchor:target.anchor, titleKey:normalize(item.title), textKey:normalize(item.text + " " + (item.keywords || "")) };
+    }).filter(Boolean);
   }
   function highlights(value, terms) {
     const original = String(value);
@@ -710,7 +748,10 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
     // The hash router restores each view's position after it makes that view visible.
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
     register({ id:"library", title:"الدروس والحالات التطبيقية", label:"الدروس والحالات التطبيقية", description:"تصفح الفصول الأصلية والتحديثات داخل الأكاديمية.",
-      keywords:"standards updates methodology original مرجع تحديث المنهجية", render:buildLibrary });
+      keywords:"standards updates methodology original مرجع تحديث المنهجية", render:buildLibrary,
+      // This route serves the reference document's own anchors by forwarding them
+      // into the embedded frame (goLegacy), so it genuinely owns them.
+      anchors:() => [...legacyData.records.map(item => item.anchor), ...legacyData.synthetic.map(entry => entry[0])].filter(Boolean) });
     const navigation = byId("navigation");
     navigation.innerHTML = groups.map(([heading, ids]) => '<div class="nav-group"><div class="nav-heading">' + escape(heading) + '</div>' +
       ids.filter(id => modules.has(id)).map(id => '<a class="nav-link" data-page="' + id + '" href="' + href(id) + '">' + icon(id) + escape(modules.get(id).label || modules.get(id).title) + '</a>').join("") + "</div>").join("");
@@ -787,5 +828,6 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
     if (handoffNotice) showHandoffNotice(handoffNotice);
     document.querySelector("[data-home-placeholder]")?.remove();
   }
-  return { register, start, handoff: { merge: mergeProgress, pack: packHandoff, unpack: unpackHandoff, key: handoffKey, max: handoffMax, lang: handoffLang } };
+  return { register, start, handoff: { merge: mergeProgress, pack: packHandoff, unpack: unpackHandoff, key: handoffKey, max: handoffMax, lang: handoffLang },
+    links: { owners: anchorOwners, target: linkTarget, records: () => searchRecords || [] } };
 })();
