@@ -34,7 +34,8 @@ const suites = [
   ['search quality (cross-language, codes, phrasings, both locales)', './suite-search'],
   ['media weight (responsive variants, lazy loading, quality)', './suite-media'],
   ['standards library integrity (counts, anchors, cross-references, both locales)', './suite-standards'],
-  ['print experience (chrome, ink, answers and RTL on paper, both locales)', './suite-print']
+  ['print experience (chrome, ink, answers and RTL on paper, both locales)', './suite-print'],
+  ['resilience (corrupted, full and blocked storage, no-JS fallback, both locales)', './suite-resilience']
 ];
 
 (async () => {
