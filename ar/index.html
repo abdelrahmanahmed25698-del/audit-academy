@@ -45,7 +45,7 @@
 /* build-v5 route boot: hand this prerendered page over to the app (SEO content above stays for no-JS) */
 (function(){
   var SECTION = "home";
-  var KNOWN = {"standards":1,"itemexam":1,"oci":1,"prolibrary":1,"learn":1,"progress":1,"map":1,"glossary":1,"sources":1,"engagement":1,"statements":1,"ifrs18":1,"reportdoc":1,"calculators":1,"sampling":1,"quality":1,"reviewroom":1,"policyregister":1,"practicehub":1,"revenuedesk":1,"companies":1,"home":1,"catalog":1,"roadmap":1,"documents":1,"estimates":1,"assertions":1,"library":1,"isa315":1,"judgement":1};
+  var KNOWN = {"standards":1,"itemexam":1,"oci":1,"prolibrary":1,"learn":1,"progress":1,"map":1,"glossary":1,"sources":1,"engagement":1,"statements":1,"ifrs18":1,"reportdoc":1,"calculators":1,"sampling":1,"quality":1,"reviewroom":1,"policyregister":1,"practicehub":1,"revenuedesk":1,"companies":1,"home":1,"catalog":1,"roadmap":1,"videos":1,"documents":1,"estimates":1,"assertions":1,"library":1,"isa315":1,"judgement":1};
   function parts(){ var p = location.hash.slice(1).split('/'); try { return p.map(decodeURIComponent); } catch(e){ return p; } }
   if (SECTION === 'home') {
     var p = parts(), id = p[0];
