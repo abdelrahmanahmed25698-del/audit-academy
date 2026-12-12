@@ -605,6 +605,8 @@ html[data-theme="dark"] #view-documents .ref-card{box-shadow:0 1px 6px rgba(0,0,
   *,*::before,*::after{box-shadow:none!important;text-shadow:none!important;animation:none!important;transition:none!important}
   /* 1. chrome that never belongs on paper */
   .mast,.rail,.site-foot,footer,nav,#search-dialog,dialog,.ad-pal-overlay,.skip,.view-head .actions,.view-head .toolbar,.view-head .filters,.view-head button,.toolbar,.actions,.as-actions,.as-page-nav,.v3-topic-tools,.filters,.chips,.search,.progress,.local-index,.module-guide,.thread,video,iframe,.video-card,.swipe-hint,.fact-strip,input,select,textarea{display:none!important}
+  /* a .doc-row-scoped rule elsewhere in this file deliberately prints row actions; on paper they are still noise */
+  .doc-row .actions,.hub-heading .actions{display:none!important}
   /* 2. ink: dark fills become outlined text */
   .panel,.card,.as-card,.q,.metric,.lab,.note,.example,.case,.case-profile,.guide-main,.intro,.lesson,.resources,.table-wrap,.as-card-body{background:#fff!important;color:#000!important;border-color:#9aa9ad!important}
   .num,.kicker,.tag,.badge,.pill,.chip,.eyebrow{background:#fff!important;color:#000!important;border:1px solid #9aa9ad!important}
