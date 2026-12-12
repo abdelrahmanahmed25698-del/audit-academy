@@ -34,12 +34,17 @@ const ORIGINS = {
   en: 'https://auditdose-en.pages.dev',
   ar: 'https://auditdose.pages.dev'
 };
-// Origins that must never appear in a head block again. They are the previous
-// deployment targets; a page pointing at them canonicalises away from itself.
+// Origins that must never appear again. They are the previous deployment targets,
+// and each maps to the locale it actually served — an English page linking to the
+// Arabic site must land on the Arabic origin, not on its own.
 const STALE_ORIGINS = [
   'https://audit-academy-en.pages.dev',
   'https://abdelrahman-audit-academy.pages.dev'
 ];
+const STALE_MAP = {
+  'https://audit-academy-en.pages.dev': 'https://auditdose-en.pages.dev',
+  'https://abdelrahman-audit-academy.pages.dev': 'https://auditdose.pages.dev'
+};
 const OG_IMAGE = '/media/og-1200x630.webp';
 const SITE_NAME = { en: 'Audit & Accounting Academy', ar: 'جرعة مراجعة' };
 const OG_LOCALE = { en: 'en_US', ar: 'ar_SA' };
@@ -139,16 +144,20 @@ function jsonLd(loc) {
   return JSON.stringify(graph);
 }
 
+// x-default is the page a search engine shows when it cannot match the user's
+// language. The Arabic site is the primary audience, so it is the default from
+// both sides; deriving it from "the other locale" made the two trees disagree.
+const X_DEFAULT = 'ar';
+
 function headBlock(loc, route, title, desc) {
   const self = urlFor(loc, route);
-  const alt = urlFor(other(loc), route);
   const t = esc(title || '');
   const d = esc(desc || '');
   const parts = [
     `<link rel="canonical" href="${self}">`,
     `<link rel="alternate" hreflang="en" href="${urlFor('en', route)}">`,
     `<link rel="alternate" hreflang="ar" href="${urlFor('ar', route)}">`,
-    `<link rel="alternate" hreflang="x-default" href="${alt}">`,
+    `<link rel="alternate" hreflang="x-default" href="${urlFor(X_DEFAULT, route)}">`,
     `<meta property="og:type" content="website">`,
     `<meta property="og:site_name" content="${esc(SITE_NAME[loc])}">`,
     `<meta property="og:locale" content="${OG_LOCALE[loc]}">`,
@@ -179,13 +188,17 @@ const OWNED_TAGS = [
 function normalisePage(html, loc, route) {
   const headMatch = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i);
   if (!headMatch) throw new Error('no <head> in ' + loc + route);
-  let inner = headMatch[1];
-  // Retired origins are corrected wherever they appear in the head, including
-  // inside the JSON-LD graph, so structured data cannot point at a dead host.
-  for (const stale of STALE_ORIGINS) inner = inner.split(stale).join(ORIGINS[loc]);
+  // Retired origins are corrected across the whole document, not just the head:
+  // body links point cross-locale, and a dead host there is just as broken.
+  let doc = html;
+  for (const stale of STALE_ORIGINS) doc = doc.split(stale).join(STALE_MAP[stale]);
+  const corrected = doc.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i);
+  if (!corrected) throw new Error('no <head> in ' + loc + route);
+  const headMatchNow = corrected;
+  let inner = headMatchNow[1];
   for (const re of OWNED_TAGS) inner = inner.replace(re, '');
   inner = inner.replace(/[ \t]+\n/g, '\n');
-  const parsed = parseHead(html);
+  const parsed = parseHead(doc);
   const title = parsed.title || '';
   const desc = parsed.desc || '';
   // The graph is inserted *before* the block so a first run and a second run
@@ -194,7 +207,7 @@ function normalisePage(html, loc, route) {
   const graph = hasGraph ? '' : `<script type="application/ld+json">${jsonLd(loc)}</script>`;
   const block = graph + headBlock(loc, route, title, desc);
   const newInner = inner.replace(/\s*$/, '') + block;
-  return html.replace(headMatch[0], headMatch[0].replace(headMatch[1], newInner));
+  return doc.replace(headMatchNow[0], headMatchNow[0].replace(headMatchNow[1], newInner));
 }
 
 function buildSitemap(loc, routes) {
@@ -205,7 +218,7 @@ function buildSitemap(loc, routes) {
     lines.push(`  <url><loc>${urlFor(loc, route)}</loc><lastmod>${LASTMOD}</lastmod>` +
       `<xhtml:link rel="alternate" hreflang="en" href="${urlFor('en', route)}"/>` +
       `<xhtml:link rel="alternate" hreflang="ar" href="${urlFor('ar', route)}"/>` +
-      `<xhtml:link rel="alternate" hreflang="x-default" href="${urlFor(other(loc), route)}"/></url>`);
+      `<xhtml:link rel="alternate" hreflang="x-default" href="${urlFor(X_DEFAULT, route)}"/></url>`);
   }
   lines.push('</urlset>');
   return lines.join('\n') + '\n';
@@ -241,7 +254,7 @@ function checkPage(html, loc, route) {
   const hl = Object.fromEntries(p.hreflang);
   if (hl.en && hl.en !== urlFor('en', route)) errors.push(`hreflang en is ${hl.en}, expected ${urlFor('en', route)}`);
   if (hl.ar && hl.ar !== urlFor('ar', route)) errors.push(`hreflang ar is ${hl.ar}, expected ${urlFor('ar', route)}`);
-  if (hl['x-default'] && hl['x-default'] !== alt) errors.push(`hreflang x-default is ${hl['x-default']}, expected ${alt}`);
+  if (hl['x-default'] && hl['x-default'] !== urlFor(X_DEFAULT, route)) errors.push(`hreflang x-default is ${hl['x-default']}, expected ${urlFor(X_DEFAULT, route)}`);
   // Self-reference: the page's own language must point back at its canonical.
   if (hl[loc] && p.canonical[0] && hl[loc] !== p.canonical[0]) errors.push('hreflang self-reference does not match canonical');
 
@@ -363,7 +376,7 @@ function writeAll(root) {
   return changed;
 }
 
-module.exports = { ORIGINS, STALE_ORIGINS, OG_IMAGE, LASTMOD, DESC_MIN, DESC_MAX, discoverRoutes, pagePath, parseHead, normalisePage, headBlock, buildSitemap, buildRobots, checkPage, checkSitemap, checkRobots, audit, writeAll, urlFor };
+module.exports = { ORIGINS, STALE_ORIGINS, STALE_MAP, OG_IMAGE, LASTMOD, X_DEFAULT, DESC_MIN, DESC_MAX, discoverRoutes, pagePath, parseHead, normalisePage, headBlock, buildSitemap, buildRobots, checkPage, checkSitemap, checkRobots, audit, writeAll, urlFor };
 
 if (require.main === module) {
   const args = process.argv.slice(2);
