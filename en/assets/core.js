@@ -263,7 +263,7 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
     revenuedesk:["revenue.js","20261202-3"], companies:["companies.js","20261202-3"], documents:["file-library.js","20261202-2"],
     estimates:["estimates.js","20261130-3"], assertions:["assertions.js","20261130-1"], isa315:["isa315.js","20261202-2"],
     judgement:["judgement.js","20261202-2"], home:["portal.js","20261202-3"], catalog:["portal.js","20261202-3"],
-    roadmap:["portal.js","20261202-3"]
+    roadmap:["portal.js","20261202-3"], videos:["videosgallery.js","20261212-1"]
   };
   const fileLoads = new Map();
   const loadedFiles = new Set();
