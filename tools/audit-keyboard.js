@@ -194,7 +194,24 @@ async function probe(browser, origin, locale, route) {
   /* --- 3. search palette ------------------------------------------------- */
   const hasPalette = await page.evaluate(() => !!document.getElementById('open-search') && !!document.getElementById('search-dialog'));
   if (!hasPalette) {
-    add('ERROR', 'palette-missing', locale, route, 'No search trigger or dialog in the DOM.', 'Provide the palette trigger and dialog.');
+    /* Some routes (the portal-style landing page) ship without the palette. That is a
+     * product choice, not a defect — but Ctrl+K must then do something sane, not throw. */
+    const before = errors.length;
+    await page.evaluate(() => { document.body.focus(); });
+    await page.keyboard.press('Control+k');
+    await page.waitForTimeout(350);
+    const shortcut = await page.evaluate(() => {
+      const open = [...document.querySelectorAll('dialog[open]')].map(d => d.id || d.tagName);
+      const el = document.activeElement;
+      return { open, focus: el && (el.id || el.tagName) };
+    });
+    const threw = errors.length > before;
+    add(threw ? 'MAJOR' : 'MINOR', 'palette-absent', locale, route,
+      'Route has no search palette in the DOM. Ctrl+K ' + (threw
+        ? 'throws: ' + errors.slice(before).join(' | ')
+        : shortcut.open.length ? 'opens ' + shortcut.open.join(',') + ' with focus on ' + shortcut.focus
+        : 'does nothing (focus stays on ' + shortcut.focus + ')'),
+      threw ? 'Guard the shortcut when the palette is absent.' : 'Route offers no keyboard search affordance; add one or document it.');
   } else {
     await page.evaluate(() => { document.body.focus(); window.scrollTo(0, 0); });
     await page.focus('#open-search');
