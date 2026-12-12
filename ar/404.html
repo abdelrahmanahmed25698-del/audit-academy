@@ -14,7 +14,7 @@
     font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
     background: #f6f4ee; color: #1c2a26; padding: 24px;
   }
-  .card { text-align: center; max-width: 480px; }
+  .card { text-align: center; max-width: 560px; }
   .card img { width: 72px; height: 72px; }
   .code { font-size: 3.2rem; font-weight: 700; color: #103e36; margin: 12px 0 4px; }
   h1 { font-size: 1.5rem; margin: 0 0 10px; }
@@ -24,6 +24,27 @@
     padding: 12px 26px; border-radius: 10px; font-weight: 600;
   }
   a.button:hover, a.button:focus { background: #0b2c26; }
+  .search { margin: 0 0 20px; text-align: start; }
+  .search label { display: block; font-weight: 600; font-size: .92rem; margin-bottom: 8px; color: #103e36; }
+  .search-row { display: flex; gap: 8px; }
+  .search input {
+    flex: 1 1 auto; min-width: 0; padding: 11px 14px; border: 1px solid #c9c2b2; border-radius: 10px;
+    font: inherit; background: #fff; color: #1c2a26;
+  }
+  .search input:focus-visible { outline: 2px solid #103e36; outline-offset: 2px; }
+  .search button {
+    padding: 11px 20px; border: 0; border-radius: 10px; background: #103e36; color: #fff;
+    font: inherit; font-weight: 600; cursor: pointer;
+  }
+  .search button:hover, .search button:focus-visible { background: #0b2c26; }
+  nav.links { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 0 0 18px; padding: 0; }
+  nav.links a {
+    display: inline-block; padding: 8px 14px; border: 1px solid #c9c2b2; border-radius: 999px;
+    color: #103e36; text-decoration: none; font-size: .92rem; font-weight: 600; background: #fff;
+  }
+  nav.links a:hover, nav.links a:focus-visible { border-color: #103e36; background: #efece3; }
+  .alt { margin: 0; font-size: .9rem; }
+  .alt a { color: #103e36; }
 </style>
 </head>
 <body>
@@ -31,8 +52,24 @@
     <img src="/media/mark.svg" alt="">
     <div class="code" aria-hidden="true">404</div>
     <h1>الصفحة غير موجودة</h1>
-    <p>الرابط الذي فتحته لا يقود إلى صفحة في الأكاديمية، أو ربما نُقل المحتوى إلى قسم آخر. ارجع إلى الصفحة الرئيسية وتصفّح الأقسام من هناك.</p>
-    <a class="button" href="/#home">العودة إلى الرئيسية</a>
+    <p>الرابط الذي فتحته لا يقود إلى صفحة في الأكاديمية، أو ربما نُقل المحتوى إلى قسم آخر. ابحث عن الموضوع، أو افتح أحد الأقسام أدناه.</p>
+    <form class="search" role="search" action="/" method="get">
+      <label for="q">ابحث في الأكاديمية</label>
+      <div class="search-row">
+        <input id="q" name="q" type="search" placeholder="رقم معيار، أو اسم حساب، أو مصطلح" autocomplete="off">
+        <button type="submit">بحث</button>
+      </div>
+    </form>
+    <nav class="links" aria-label="أقسام الأكاديمية">
+      <a href="/">الرئيسية</a>
+      <a href="/catalog/">دليل الأكاديمية</a>
+      <a href="/standards/">المعايير الكاملة</a>
+      <a href="/calculators/">الحاسبات</a>
+      <a href="/library/">المكتبة</a>
+      <a href="/learn/">مسارات التعلّم</a>
+      <a href="/progress/">التقدم والملاحظات</a>
+    </nav>
+    <p class="alt"><a hreflang="en" lang="en" href="https://audit-academy-en.pages.dev/">English version</a></p>
   </main>
 </body>
 </html>
