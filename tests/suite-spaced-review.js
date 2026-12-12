@@ -123,6 +123,17 @@ const seed = (page, records) => page.evaluate(({ key, records }) => {
   return state.practice;
 }, { key: STORE_KEY, records });
 
+/* Replaces the practice map outright — used when a single record must be the
+   only scheduled question so its position in the queue is unambiguous. */
+const seedOnly = (page, records) => page.evaluate(({ key, records }) => {
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(key)) || {}; } catch (error) { state = {}; }
+  if (!state || typeof state !== 'object' || Array.isArray(state)) state = {};
+  state.practice = records;
+  localStorage.setItem(key, JSON.stringify(state));
+  return state.practice;
+}, { key: STORE_KEY, records });
+
 async function runLocale(browser, label, dir) {
   const { server, port } = await startServer(path.join(ROOT, dir));
   const base = 'http://127.0.0.1:' + port;
@@ -266,7 +277,7 @@ async function runLocale(browser, label, dir) {
     const heads = [];
     let correctValue = null;
     for (let value = 0; value < optionCount && correctValue === null; value++) {
-      await seed(page, { [q2]: { correct: true, streak: 4, wrong: 0, seen: 6, due: Date.now() - 1_000 } });
+      await seedOnly(page, { [q2]: { correct: true, streak: 4, wrong: 0, seen: 6, due: Date.now() - 1_000 } });
       await openProgress();
       heads.push((await readQueue(page))[0].id);
       const attempt = await answer(String(value));
