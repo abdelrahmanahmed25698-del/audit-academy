@@ -37,9 +37,11 @@ function serve() {
       if (rel === '/' || rel === '') rel = '/index.html';
       let file = path.join(ROOT, rel);
       if (!file.startsWith(ROOT)) { res.writeHead(403); res.end(); return; }
+      // Pages live at <name>/index.html, so a directory request must resolve to its index.
+      if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
+      if (!fs.existsSync(file) && fs.existsSync(file + '.html')) file += '.html';
       if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) {
-        if (fs.existsSync(file + '.html')) file += '.html';
-        else { res.writeHead(404); res.end(); return; }
+        res.writeHead(404); res.end(); return;
       }
       res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
       fs.createReadStream(file).pipe(res);
