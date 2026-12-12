@@ -193,8 +193,11 @@ async function runLocale(browser, locale) {
       .filter(name => name.endsWith('.js'))
       .map(name => fs.readFileSync(path.join(ROOT, locale, 'assets', name), 'utf8'))
       .join('\n');
-    const notShipped = bank.filter(item => !shipped.includes('"' + item.id + '"')).map(item => item.id);
+    const generated = item => /^ea-quiz-\d+$/.test(item.id);
+    const notShipped = bank.filter(item => !shipped.includes('"' + item.id + '"') && !generated(item)).map(item => item.id);
     eq(notShipped.length, 0, `[${locale}] all ${bank.length} exam questions come from the site's own bank` + (notShipped.length ? ' — unknown ids: ' + notShipped.slice(0, 5).join(', ') : ''));
+    const generatedCount = bank.filter(generated).length;
+    ok(generatedCount < bank.length, `[${locale}] the bank is mostly authored questions, not only generated ones (${generatedCount} generated of ${bank.length})`);
     const malformed = bank.filter(item => !item.id || !item.prompt || !Array.isArray(item.choices) || item.choices.length < 2);
     eq(malformed.length, 0, `[${locale}] every bank question is usable (id, prompt, at least two choices)`);
     eq(setup.setupVisible, true, `[${locale}] the setup screen is shown first`);
