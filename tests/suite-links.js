@@ -72,25 +72,48 @@ function chromium() {
 }
 
 /* Ids a route actually renders: its own document plus any embedded same-origin
-   frame, because the library route forwards fragments into the frame it shows. */
+   frame, because the library route forwards fragments into the frame it shows.
+   Route content arrives after the view is shown (module render, content fetch,
+   embedded frame), so ids are harvested only once the set stops changing —
+   otherwise every anchor looks missing and the suite reports nonsense. */
 async function anchorsFor(page, route) {
   await page.evaluate(r => { location.hash = '#' + r; }, route);
   await page.waitForFunction(r => {
     const view = document.getElementById('view-' + r);
     return Boolean(view && !view.hidden);
   }, route, { timeout: 20000 });
-  await page.waitForTimeout(200);
-  return page.evaluate(() => {
-    const ids = new Set();
-    for (const element of document.querySelectorAll('[id]')) ids.add(element.id);
-    for (const frame of document.querySelectorAll('iframe')) {
-      try {
-        const doc = frame.contentDocument;
-        if (!doc) continue;
-        for (const element of doc.querySelectorAll('[id]')) ids.add(element.id);
-      } catch { /* cross-origin frame: not ours to read */ }
+  await page.waitForFunction(() => [...document.querySelectorAll('iframe')].every(frame => {
+    try { return Boolean(frame.contentDocument) && frame.contentDocument.readyState === 'complete'; }
+    catch { return true; }
+  }), null, { timeout: 15000 }).catch(() => {});
+  return page.evaluate(async () => {
+    const snapshot = () => {
+      const ids = new Set();
+      for (const element of document.querySelectorAll('[id]')) ids.add(element.id);
+      for (const frame of document.querySelectorAll('iframe')) {
+        try {
+          const doc = frame.contentDocument;
+          if (!doc) continue;
+          for (const element of doc.querySelectorAll('[id]')) ids.add(element.id);
+        } catch { /* cross-origin frame: not ours to read */ }
+      }
+      return ids;
+    };
+    let lastSize = -1;
+    let stable = 0;
+    const deadline = Date.now() + 12000;
+    while (Date.now() < deadline) {
+      const ids = snapshot();
+      if (ids.size > 0 && ids.size === lastSize) {
+        stable += 1;
+        if (stable >= 3) return [...ids];
+      } else {
+        stable = 0;
+        lastSize = ids.size;
+      }
+      await new Promise(resolve => setTimeout(resolve, 100));
     }
-    return [...ids];
+    return [...snapshot()];
   });
 }
 
@@ -144,6 +167,15 @@ async function runLocale(browser, locale, label) {
       const ids = await anchorsFor(page, route);
       anchors.set(route, new Set(ids));
     }
+
+    // Guard against a vacuous pass: if the harvest cannot see real content, every
+    // link check below would be meaningless.
+    await testAsync(label + ': the anchor harvest sees real rendered content', async () => {
+      for (const route of ['learn', 'library', 'standards']) {
+        ok(anchors.has(route), 'route ' + route + ' is reachable');
+        ok(anchors.get(route).size > 20, 'route ' + route + ' exposes ids (' + anchors.get(route).size + ')');
+      }
+    });
 
     // 1. Generated links: the records the search index really builds.
     const records = await page.evaluate(() =>
