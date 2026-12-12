@@ -134,6 +134,14 @@ async function cacheNames(page) {
       .catch(() => '');
     check('online visit ' + route, visit.ok && visit.status === 200, visit.error || 'status ' + visit.status);
   }
+  /* Capture the versioned URL the page really requests, so the offline asset
+   * check exercises a URL that matters rather than a bare path. */
+  const assetUrl = await page.evaluate(() => {
+    const script = document.querySelector('script[src*="core.js"]');
+    return script ? script.getAttribute('src') : null;
+  });
+  check('a page asset URL was captured for the offline check', Boolean(assetUrl), String(assetUrl));
+
   const shellEntries = await page.evaluate(async () => {
     const names = await caches.keys();
     const out = {};
@@ -176,13 +184,13 @@ async function cacheNames(page) {
   check('the offline document itself opens offline', offlineDoc.ok && offlineDoc.status === 200,
     offlineDoc.error || 'status ' + offlineDoc.status);
 
-  const cachedAsset = await page.evaluate(async () => {
+  const cachedAsset = await page.evaluate(async (url) => {
     try {
-      const response = await fetch('/assets/core.js');
+      const response = await fetch(url);
       return { ok: response.ok, status: response.status, size: (await response.text()).length };
     } catch (error) { return { ok: false, error: String(error) }; }
-  });
-  check('a precached asset is usable offline',
+  }, assetUrl || '/assets/core.js');
+  check('a page asset is usable offline',
     cachedAsset.ok && cachedAsset.size > 1000, JSON.stringify(cachedAsset));
 
   /* Self-containment: the offline document must render with its own styles and
@@ -253,7 +261,7 @@ async function cacheNames(page) {
     document.querySelector('link[rel="manifest"]')?.getAttribute('href') || null);
   check('core.js injects the manifest link', manifestLink === '/manifest.webmanifest', String(manifestLink));
 
-  const client = await mobile.context().newCDPSession(mobilePage);
+  const client = await mobile.newCDPSession(mobilePage);
   await client.send('Page.enable');
   const parsed = await client.send('Page.getAppManifest').catch((error) => ({ errors: [{ message: error.message }] }));
   const manifestErrors = (parsed.errors || []).filter((entry) => entry.critical !== false);
