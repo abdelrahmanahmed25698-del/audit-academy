@@ -80,6 +80,7 @@ const READ = () => {
     h1Count: document.querySelectorAll('h1').length,
     outline,
     pathLength: document.querySelectorAll('#academy-lesson option').length,
+    selected: (document.querySelector('#academy-lesson') || {}).value,
     refHref: (() => {
       const link = [...document.querySelectorAll('#academy-reading a')]
         .find(a => /library|الفصل المرجعي|reference chapter/i.test(a.getAttribute('href') + ' ' + a.textContent));
@@ -160,11 +161,17 @@ async function runLocale(browser, locale) {
     eq(afterReload.done.pressed, 'true', `[${locale}] reload restores the completed state`);
 
     /* 4. addressability: a deep link renders that lesson */
-    await page.goto(base + '/learn/#lesson-risk', { waitUntil: 'domcontentloaded' });
+    const linkable = await page.evaluate(() => {
+      const option = document.querySelectorAll('#academy-lesson option')[1];
+      return option ? { id: option.value, title: option.textContent.trim() } : null;
+    });
+    ok(!!linkable, `[${locale}] lesson picker offers a second lesson to link to`);
+    await page.goto(base + '/learn/#lesson-' + linkable.id, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#academy-reading article', { timeout: 15000 });
     await page.waitForTimeout(400);
     const deep = await page.evaluate(READ);
-    eq(deep.lessonId, 'risk', `[${locale}] #lesson-risk deep link renders the risk lesson`);
+    eq(deep.lessonId, linkable.id, `[${locale}] #lesson-${linkable.id} deep link renders that lesson`);
+    eq(deep.selected, linkable.id, `[${locale}] the lesson picker agrees with the deep-linked lesson`);
     ok(deep.docTitle.startsWith(deep.title || '\u0000'), `[${locale}] deep link sets the document title`);
 
     /* 6. related links resolve */
