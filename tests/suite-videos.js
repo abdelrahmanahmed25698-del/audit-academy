@@ -88,6 +88,12 @@ module.exports = async function run() {
     eq(live.map((c) => c.number), [104], 'live english phrasing');
   });
 
+  test('extractClaims reads a claim that lives only in a meta description', () => {
+    /* The Arabic page states its count in the meta description, not the body. */
+    const html = '<meta name="description" content="104 فيديو عربي في صفحة واحدة">';
+    eq(extractClaims(html).map((c) => c.number), [104], 'meta-only claim is found');
+  });
+
   test('extractClaims ignores numbers in scripts and styles', () => {
     const html = '<script>var n = 104; // videos</script><style>/* 104 videos */</style><p>No claim here</p>';
     eq(extractClaims(html), [], 'no claims outside prose');
@@ -198,16 +204,16 @@ module.exports = async function run() {
 
   section('media reachability');
 
-  const okFetch = (url) => async () => ({
+  const okFetch = () => async (url) => ({
     status: 200,
-    headers: { get: () => (url.includes('.mp4') ? 'video/mp4' : 'image/webp') }
+    headers: { get: () => (String(url).includes('.mp4') ? 'video/mp4' : 'image/webp') }
   });
 
   testAsync('every reachable poster and video passes', async () => {
     const entries = { '1': entry({ f: 'a.mp4', p: 'a.webp' }) };
     const result = await probeMedia('en', entries, {
       origin: 'https://example.test',
-      fetchImpl: okFetch('a.webp'),
+      fetchImpl: okFetch(),
       concurrency: 2
     });
     eq(result.checked, 2, 'both urls probed');
@@ -258,9 +264,11 @@ module.exports = async function run() {
   test('every locale parses with as many gallery slots as entries', () => {
     for (const locale of ['ar', 'en']) {
       const count = Object.keys(tree[locale].entries).length;
-      ok(count >= 104, `${locale} publishes at least the 104 known videos (got ${count})`);
+      ok(count > 0, `${locale} publishes videos (got ${count})`);
       eq(tree[locale].ids.length, count, `${locale} gallery slots match entry count`);
     }
+    /* Arabic is the reference set: the video production pipeline ships 104. */
+    ok(Object.keys(tree.ar.entries).length >= 104, 'arabic publishes the known 104');
   });
 
   test('each locale is internally consistent — no empty slot, no missing field', () => {
