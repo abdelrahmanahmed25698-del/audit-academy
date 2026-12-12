@@ -81,7 +81,7 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
     ["Learn", ["home","catalog","roadmap","learn","progress"]],
     ["Labs & Cases", ["engagement", "statements", "ifrs18", "reportdoc", "calculators", "map"]],
     ["Professional Practice", ["practicehub", "quality", "sampling", "revenuedesk", "reviewroom", "policyregister", "itemexam", "judgement"]],
-    ["References", ["documents", "standards", "isa315", "prolibrary", "library", "glossary", "sources"]]
+    ["References", ["documents", "standards", "isa315", "prolibrary", "library", "glossary", "termdrill", "sources"]]
   ];
   const iconPaths = {
     home:"M3 10 12 3l9 7v10H3z M9 20v-6h6v6", learn:"M4 5h7l1 2 1-2h7v14h-7l-1 2-1-2H4z M12 7v14",
