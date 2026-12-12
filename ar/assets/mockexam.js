@@ -430,7 +430,7 @@
       host.innerHTML =
         '<section class="panel stack" id="exam-results" aria-labelledby="exam-results-heading">' +
         '<h2 id="exam-results-heading">' + esc(S.results) + '</h2>' +
-        (auto ? '<p class="notice" role="status">' + esc(expired ? S.expired : S.timeUp) + '</p>' : '') +
+        (auto ? '<p class="notice" id="exam-auto-note" role="status">' + esc(expired ? S.expired : S.timeUp) + '</p>' : '') +
         '<p id="exam-score"><strong>' + esc(S.score) + ':</strong> <bdi dir="ltr"><span id="exam-score-value">' + result.score + '</span> / ' + result.count + '</bdi> — <bdi dir="ltr" id="exam-percent">' + pct + '%</bdi></p>' +
         '<h3>' + esc(S.breakdown) + '</h3>' +
         '<div class="table-wrap"><table id="exam-breakdown"><caption class="sr-only">' + esc(S.breakdown) + '</caption><thead><tr>' +
