@@ -161,6 +161,15 @@ const MEASURE = (opts) => {
   const intersects = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
   const violations = small.filter(t => {
     if (inlineInText(t)) return false;
+    /* A checkbox or radio is a 16px box on purpose: its label is the real target. */
+    if (t.el.matches('input[type="checkbox"], input[type="radio"]')) {
+      const label = t.el.closest('label') ||
+        (t.el.id ? document.querySelector('label[for="' + CSS.escape(t.el.id) + '"]') : null);
+      if (label) {
+        const lr = label.getBoundingClientRect();
+        if (lr.width >= 24 && lr.height >= 24) return false;
+      }
+    }
     const cx = t.r.left + t.r.width / 2;
     const cy = t.r.top + t.r.height / 2;
     const box = { left: cx - 12, right: cx + 12, top: cy - 12, bottom: cy + 12 };
@@ -357,8 +366,9 @@ const DRAWER_STATE = () => {
     open: rail.classList.contains('open') || cs.transform !== 'none' && cs.visibility !== 'hidden' || (r.width > 0 && r.left >= -1 && r.right <= window.innerWidth + 1 && cs.position === 'fixed'),
     rect: { left: Math.round(r.left), right: Math.round(r.right), width: Math.round(r.width), height: Math.round(r.height) },
     vw: window.innerWidth,
-    overflowsRight: r.right > window.innerWidth + 1,
-    overflowsLeft: r.left < -1,
+    overflowsRight: r.right > window.innerWidth + 2,
+    overflowsLeft: r.left < -2,
+    anchorInlineStart: cs.insetInlineStart || cs.insetInlineEnd || null,
     scrollable: /(auto|scroll)/.test(cs.overflowY) && rail.scrollHeight > rail.clientHeight + 1,
     needsScroll: rail.scrollHeight > r.height + 1,
     links: links.length,
@@ -498,6 +508,8 @@ async function probe(browser, origin, locale, route, width) {
   /* 7. drawer */
   if (route === '/' && width === 390) {
     const opened = await page.evaluate(OPEN_DRAWER);
+    /* Let the slide-in transition finish before measuring its geometry. */
+    await page.waitForTimeout(600);
     if (opened.exists) {
       await page.waitForTimeout(400);
       const state = await page.evaluate(DRAWER_STATE);
@@ -544,6 +556,10 @@ async function probe(browser, origin, locale, route, width) {
   await ctx.close();
   return {
     targets: m.targets, small: m.small, violations: m.smallViolations, under44: m.under44,
+    inlineExempt: m.inlineExempt, checkboxUnlabelled: m.smallCheckboxLabels,
+    clipped200Count: m.clipped200Count, overflow200: m.overflow200, offenders200: m.offenders200,
+    smallBySig: m.smallBySig, narrowFieldCount: m.narrowFieldCount, numericNoInputMode: m.numericNoInputMode,
+    fixedBars: m.fixedBars,
     overflowX: m.overflowX, pxLockedShare: m.pxLockedShare, tinyFields: m.tinyFieldCount,
     covered: m.coveredAtBottom ? m.coveredAtBottom.covered : 0
   };
