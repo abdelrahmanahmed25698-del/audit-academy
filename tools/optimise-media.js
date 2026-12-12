@@ -330,19 +330,24 @@ function cmdReport() {
   if (before) console.log(`\ntotal ${before} B -> ${after} B (${Math.round((1 - after / before) * 100)}% smaller)`);
 }
 
-/* ---------- main ---------- */
-const cmd = process.argv[2];
-if (cmd === "variants") cmdVariants();
-else if (cmd === "apply") cmdApply();
-else if (cmd === "check") cmdCheck();
-else if (cmd === "report") cmdReport();
-else {
-  console.log("usage: node tools/optimise-media.js <variants|apply|check|report>");
-  process.exit(2);
-}
+/* ---------- exports (for tests) ---------- */
+module.exports = { rewriteImg, RESPONSIVE, VARIANTS, QUALITY, MAX_RMSE, dimensions, bytes, rmse, htmlFiles, ROOT };
 
-for (const i of results.info) console.log(`INFO  ${i.code.padEnd(14)} ${i.msg}`);
-for (const w of results.warnings) console.log(`WARN  ${w.code.padEnd(14)} ${w.msg}`);
-for (const e of results.errors) console.log(`ERROR ${e.code.padEnd(14)} ${e.msg}`);
-console.log(`\n${results.errors.length} error(s), ${results.warnings.length} warning(s)`);
-if (results.errors.length) process.exit(1);
+/* ---------- main ---------- */
+if (require.main === module) {
+  const cmd = process.argv[2];
+  if (cmd === "variants") cmdVariants();
+  else if (cmd === "apply") cmdApply();
+  else if (cmd === "check") cmdCheck();
+  else if (cmd === "report") cmdReport();
+  else {
+    console.log("usage: node tools/optimise-media.js <variants|apply|check|report>");
+    process.exit(2);
+  }
+
+  for (const i of results.info) console.log(`INFO  ${i.code.padEnd(14)} ${i.msg}`);
+  for (const w of results.warnings) console.log(`WARN  ${w.code.padEnd(14)} ${w.msg}`);
+  for (const e of results.errors) console.log(`ERROR ${e.code.padEnd(14)} ${e.msg}`);
+  console.log(`\n${results.errors.length} error(s), ${results.warnings.length} warning(s)`);
+  if (results.errors.length) process.exit(1);
+}
