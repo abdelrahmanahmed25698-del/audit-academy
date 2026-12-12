@@ -4,13 +4,15 @@
  * What it answers, per locale and across the pair:
  *   1. term count parity between ar/ and en/ (repo) and between the two origins (live)
  *   2. ids present in one language and missing from the other
- *   3. missing or stub definitions (empty text, text shorter than the floor)
- *   4. duplicate terms: repeated id, repeated Arabic title, repeated English term,
+ *   3. missing or stub definitions (empty text, text far below the median)
+ *   4. duplicate terms: repeated id, repeated Arabic term, repeated English term,
  *      and near-duplicate pairs (token similarity >= 0.85)
- *   5. Arabic terms with no usable English counterpart, and English terms with no
+ *   5. Arabic terms with no usable English counterpart and English terms with no
  *      usable Arabic counterpart (empty, identical, or written in the wrong script)
- *   6. the count the page claims ("عرض N من M") versus the cards it actually renders
- *   7. drift between the repository snapshot and the live pages
+ *   6. the count the page claims ("عرض N من M" / "Showing N of M") versus the
+ *      cards it actually renders
+ *   7. the same id carrying different wording in the two trees
+ *   8. drift between the repository snapshot and the live pages
  *
  * Usage:
  *   node tools/audit-glossary.js            # repository only
@@ -63,18 +65,44 @@ function similarity(a, b) {
   return shared / Math.max(ta.length, tb.length);
 }
 
-const esc = value => String(value == null ? "" : value);
 const stripTags = html => html.replace(/<[^>]*>/g, " ");
 const decode = html => stripTags(html)
   .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<")
-  .replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+  .replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#x27;/g, "'")
+  .replace(/&#39;/g, "'").replace(/&mdash;/g, "—").replace(/&middot;/g, "·")
   .replace(/\s+/g, " ").trim();
+
+const median = values => {
+  const list = values.filter(value => Number.isFinite(value)).sort((a, b) => a - b);
+  return list.length ? list[Math.floor(list.length / 2)] : 0;
+};
 
 /* --------------------------------------------------- repository glossary */
 
 function readRepoGlossary(locale) {
   const file = path.join(ROOT, locale, "assets", "learning.js");
   const source = fs.readFileSync(file, "utf8");
+
+  /* The Arabic counterparts in the English tree live in a separate map. */
+  const arMap = {};
+  const mapMarker = source.indexOf("const glossaryAr = {");
+  if (mapMarker >= 0) {
+    const start = source.indexOf("{", mapMarker);
+    let depth = 0, index = start, inString = false, quote = "";
+    for (; index < source.length; index += 1) {
+      const char = source[index];
+      if (inString) {
+        if (char === "\\") { index += 1; continue; }
+        if (char === quote) inString = false;
+        continue;
+      }
+      if (char === '"' || char === "'") { inString = true; quote = char; continue; }
+      if (char === "{") depth += 1;
+      else if (char === "}") { depth -= 1; if (!depth) break; }
+    }
+    Object.assign(arMap, vm.runInNewContext("(" + source.slice(start, index + 1) + ")"));
+  }
+
   const marker = source.indexOf("const glossary = [");
   if (marker < 0) throw new Error("no glossary array in " + locale + "/assets/learning.js");
   const start = source.indexOf("[", marker);
@@ -93,10 +121,15 @@ function readRepoGlossary(locale) {
   const rows = vm.runInNewContext("(" + source.slice(start, index + 1) + ")");
   return rows.map(row => {
     const [id, title, en, text, ref, page, anchor] = row;
+    const rawTitle = String(title || "");
+    const rawEn = String(en || "");
+    /* ar/ stores the Arabic term in `title`; en/ keeps it in glossaryAr[id]. */
+    const ar = ARABIC.test(rawTitle) ? rawTitle : String(arMap[id] || "");
+    const english = LATIN.test(rawEn) ? rawEn : LATIN.test(rawTitle) ? rawTitle : "";
     return {
       id: String(id || ""),
-      title: String(title || ""),
-      en: String(en || ""),
+      ar,
+      en: english,
       text: String(text || ""),
       ref: String(ref || ""),
       page: String(page || ""),
@@ -114,6 +147,9 @@ async function fetchText(url) {
   return response.text();
 }
 
+/* Live cards carry the page-language term in <h2> and the counterpart in the
+   muted paragraph: Arabic pages wrap it in <bdi lang="en">, English pages in
+   <span lang="ar">. Read the counterpart, then sort the two sides by script. */
 function parseLiveGlossary(html) {
   const terms = [];
   const cardRe = /<article class="panel" id="term-([^"]+)">([\s\S]*?)<\/article>/g;
@@ -121,16 +157,21 @@ function parseLiveGlossary(html) {
   while ((match = cardRe.exec(html))) {
     const body = match[2];
     const h2 = /<h2[^>]*>([\s\S]*?)<\/h2>/.exec(body);
-    const en = /<bdi[^>]*lang="en"[^>]*>([\s\S]*?)<\/bdi>/.exec(body);
-    const paragraphs = [...body.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)]
-      .map(item => decode(item[1]))
-      .filter(Boolean);
+    const muted = /<p class="muted">([\s\S]*?)<\/p>/.exec(body);
     const small = /<small[^>]*>([\s\S]*?)<\/small>/.exec(body);
+    const heading = h2 ? decode(h2[1]) : "";
+    const counterpart = muted ? decode(muted[1]) : "";
+    const definition = [...body.matchAll(/<p(?![^>]*class="muted")[^>]*>([\s\S]*?)<\/p>/g)]
+      .map(item => decode(item[1]))
+      .filter(Boolean)
+      .sort((a, b) => b.length - a.length)[0] || "";
+    const ar = ARABIC.test(heading) ? heading : ARABIC.test(counterpart) ? counterpart : "";
+    const en = ARABIC.test(heading) ? counterpart : heading;
     terms.push({
       id: match[1],
-      title: h2 ? decode(h2[1]) : "",
-      en: en ? decode(en[1]) : "",
-      text: paragraphs.find(text => text.length > (small ? decode(small[1]).length : 0)) || "",
+      ar,
+      en,
+      text: definition,
       ref: small ? decode(small[1]) : "",
       source: "live"
     });
@@ -139,9 +180,10 @@ function parseLiveGlossary(html) {
 }
 
 function claimedCount(html) {
-  const arabic = /عرض\s+(\d+)\s+من\s+(\d+)/.exec(decode(html));
+  const text = decode(html);
+  const arabic = /عرض\s+(\d+)\s+من\s+(\d+)/.exec(text);
   if (arabic) return { shown: Number(arabic[1]), total: Number(arabic[2]), phrase: arabic[0] };
-  const english = /showing\s+(\d+)\s+of\s+(\d+)/i.exec(decode(html));
+  const english = /showing\s+(\d+)\s+of\s+(\d+)/i.exec(text);
   if (english) return { shown: Number(english[1]), total: Number(english[2]), phrase: english[0] };
   return null;
 }
@@ -152,6 +194,7 @@ function auditLocale(label, terms, findings) {
   const seenIds = new Map();
   const seenAr = new Map();
   const seenEn = new Map();
+  const floor = median(terms.map(term => term.text.trim().length));
 
   for (const term of terms) {
     const where = label + " · " + (term.id || "(no id)");
@@ -161,7 +204,7 @@ function auditLocale(label, terms, findings) {
     }
     seenIds.set(term.id, where);
 
-    const ar = normAr(term.title);
+    const ar = normAr(term.ar);
     const en = normEn(term.en);
 
     if (!term.text || term.text.trim().length < MIN_DEFINITION) {
@@ -169,24 +212,27 @@ function auditLocale(label, terms, findings) {
         severity: "ERROR", code: "missing-definition", where,
         detail: "definition is " + (term.text ? term.text.trim().length + " chars" : "empty") + " (floor " + MIN_DEFINITION + ")"
       });
+    } else if (floor && term.text.trim().length < floor * 0.35) {
+      findings.push({
+        severity: "WARN", code: "thin-definition", where,
+        detail: term.text.trim().length + " chars versus a median of " + floor
+      });
     }
-    if (!ar) findings.push({ severity: "ERROR", code: "no-arabic-term", where, detail: "Arabic title missing" });
-    if (!en) findings.push({ severity: "ERROR", code: "no-english-term", where, detail: "English term missing" });
 
-    /* wrong script on either side */
-    if (ar && !ARABIC.test(term.title)) {
-      findings.push({ severity: "ERROR", code: "arabic-side-not-arabic", where, detail: "Arabic field holds no Arabic: " + term.title });
+    if (!ar) findings.push({ severity: "ERROR", code: "no-arabic-term", where, detail: "no Arabic term on either side" });
+    if (!en) findings.push({ severity: "ERROR", code: "no-english-term", where, detail: "no English term on either side" });
+    if (ar && term.ar && !ARABIC.test(term.ar)) {
+      findings.push({ severity: "ERROR", code: "arabic-side-not-arabic", where, detail: "Arabic side holds no Arabic: " + term.ar });
     }
-    if (en && !LATIN.test(term.en)) {
-      findings.push({ severity: "ERROR", code: "english-side-not-latin", where, detail: "English field holds no Latin text: " + term.en });
+    if (en && term.en && !LATIN.test(term.en)) {
+      findings.push({ severity: "ERROR", code: "english-side-not-latin", where, detail: "English side holds no Latin text: " + term.en });
     }
-    if (term.title && term.en && normAr(term.title) === normEn(term.en)) {
+    if (ar && en && normAr(term.ar) === normEn(term.en)) {
       findings.push({ severity: "ERROR", code: "same-on-both-sides", where, detail: "both sides identical: " + term.en });
     }
 
-    /* duplicate titles / terms inside a locale */
     if (ar) {
-      if (seenAr.has(ar)) findings.push({ severity: "ERROR", code: "duplicate-arabic-term", where, detail: "same Arabic title as " + seenAr.get(ar) + " (" + term.title + ")" });
+      if (seenAr.has(ar)) findings.push({ severity: "ERROR", code: "duplicate-arabic-term", where, detail: "same Arabic term as " + seenAr.get(ar) + " (" + term.ar + ")" });
       else seenAr.set(ar, where);
     }
     if (en) {
@@ -195,38 +241,22 @@ function auditLocale(label, terms, findings) {
     }
   }
 
-  /* near-duplicates: same concept entered twice under two ids */
+  /* near-duplicates: the same concept entered twice under two ids */
   for (let i = 0; i < terms.length; i += 1) {
     for (let j = i + 1; j < terms.length; j += 1) {
       const a = terms[i], b = terms[j];
-      const arScore = similarity(normAr(a.title), normAr(b.title));
-      const enScore = similarity(normEn(a.en), normEn(b.en));
-      const score = Math.max(arScore, enScore);
+      const score = Math.max(similarity(normAr(a.ar), normAr(b.ar)), similarity(normEn(a.en), normEn(b.en)));
       if (score >= NEAR_DUPLICATE) {
         findings.push({
           severity: "WARN", code: "near-duplicate", where: label + " · " + a.id + " vs " + b.id,
-          detail: "similarity " + score.toFixed(2) + ": «" + a.title + "» / «" + b.title + "» · " + a.en + " / " + b.en
+          detail: "similarity " + score.toFixed(2) + ": «" + a.ar + "» / «" + b.ar + "» · " + a.en + " / " + b.en
         });
       }
     }
   }
-
-  /* stubs that pass the floor but say almost nothing */
-  const median = (() => {
-    const lengths = terms.map(term => term.text.trim().length).sort((x, y) => x - y);
-    return lengths.length ? lengths[Math.floor(lengths.length / 2)] : 0;
-  })();
-  for (const term of terms) {
-    const length = term.text.trim().length;
-    if (length >= MIN_DEFINITION && median && length < median * 0.35) {
-      findings.push({
-        severity: "WARN", code: "thin-definition", where: label + " · " + term.id,
-        detail: length + " chars versus a median of " + median
-      });
-    }
-  }
 }
 
+/* Same id, two trees: the pairing must not drift apart. */
 function auditPair(arTerms, enTerms, label, findings) {
   const arIds = new Map(arTerms.map(term => [term.id, term]));
   const enIds = new Map(enTerms.map(term => [term.id, term]));
@@ -239,7 +269,7 @@ function auditPair(arTerms, enTerms, label, findings) {
   }
   for (const [id, term] of arIds) {
     if (!enIds.has(id)) {
-      findings.push({ severity: "ERROR", code: "missing-in-en", where: label + " · " + id, detail: "Arabic-only term: «" + term.title + "»" });
+      findings.push({ severity: "ERROR", code: "missing-in-en", where: label + " · " + id, detail: "Arabic-only term: «" + term.ar + "»" });
     }
   }
   for (const [id, term] of enIds) {
@@ -250,18 +280,22 @@ function auditPair(arTerms, enTerms, label, findings) {
   for (const [id, term] of arIds) {
     const twin = enIds.get(id);
     if (!twin) continue;
-    if (!LATIN.test(twin.en)) {
-      findings.push({ severity: "ERROR", code: "ar-term-without-en-equivalent", where: label + " · " + id, detail: "en side is not English: " + (twin.en || "(empty)") });
+    if (!term.en) {
+      findings.push({ severity: "ERROR", code: "ar-term-without-en-equivalent", where: label + " · " + id, detail: "«" + term.ar + "» has no English term" });
     }
-    if (!ARABIC.test(term.title)) {
-      findings.push({ severity: "ERROR", code: "en-term-without-ar-equivalent", where: label + " · " + id, detail: "ar side is not Arabic: " + (term.title || "(empty)") });
+    if (!twin.ar) {
+      findings.push({ severity: "ERROR", code: "en-term-without-ar-equivalent", where: label + " · " + id, detail: "«" + twin.en + "» has no Arabic term" });
     }
-    /* the same English term must not describe two different Arabic terms */
-    const duplicateEn = enTerms.filter(other => normEn(other.en) === normEn(twin.en));
-    if (duplicateEn.length > 1) {
+    if (term.en && twin.en && normEn(term.en) !== normEn(twin.en)) {
       findings.push({
-        severity: "WARN", code: "en-term-ambiguous", where: label + " · " + id,
-        detail: "English term shared by " + duplicateEn.map(other => other.id).join(", ")
+        severity: "WARN", code: "english-term-drift", where: label + " · " + id,
+        detail: "ar tree: \"" + term.en + "\" vs en tree: \"" + twin.en + "\""
+      });
+    }
+    if (term.ar && twin.ar && normAr(term.ar) !== normAr(twin.ar)) {
+      findings.push({
+        severity: "WARN", code: "arabic-term-drift", where: label + " · " + id,
+        detail: "ar tree: «" + term.ar + "» vs en tree: «" + twin.ar + "»"
       });
     }
   }
@@ -278,7 +312,10 @@ function printReport(report) {
   for (const locale of ["ar", "en"]) {
     const counts = report.counts[locale];
     lines.push(locale + ": repo " + counts.repo + " terms" + (counts.live == null ? "" : ", live " + counts.live + " rendered cards"));
-    if (counts.claim) lines.push("   claim: \"" + counts.claim.phrase + "\" -> " + (counts.claim.total === counts.live ? "matches rendered count" : "MISMATCH with " + counts.live + " cards"));
+    if (counts.claim) {
+      const verdict = counts.claim.total === counts.live ? "matches rendered count" : "MISMATCH with " + counts.live + " cards";
+      lines.push("   claim: \"" + counts.claim.phrase + "\" -> " + verdict);
+    }
     if (counts.median) lines.push("   median definition length: " + counts.median + " chars");
   }
   lines.push("");
@@ -310,20 +347,18 @@ async function main() {
   const counts = {};
 
   for (const locale of ["ar", "en"]) {
-    const lengths = repo[locale].map(term => term.text.trim().length).sort((a, b) => a - b);
     counts[locale] = {
       repo: repo[locale].length,
       live: null,
       claim: null,
-      median: lengths.length ? lengths[Math.floor(lengths.length / 2)] : 0
+      median: median(repo[locale].map(term => term.text.trim().length))
     };
     auditLocale("repo " + locale, repo[locale], findings);
   }
   auditPair(repo.ar, repo.en, "repo ar/en", findings);
 
-  let liveTerms = null;
   if (live) {
-    liveTerms = { ar: [], en: [] };
+    const liveTerms = { ar: [], en: [] };
     for (const locale of ["ar", "en"]) {
       const url = ORIGINS[locale] + ROUTE;
       try {
@@ -332,6 +367,7 @@ async function main() {
         liveTerms[locale] = terms;
         counts[locale].live = terms.length;
         counts[locale].claim = claimedCount(html);
+        counts[locale].liveMedian = median(terms.map(term => term.text.trim().length));
         if (counts[locale].claim && counts[locale].claim.total !== terms.length) {
           findings.push({
             severity: "ERROR", code: "claim-mismatch", where: "live " + locale,
@@ -353,8 +389,20 @@ async function main() {
       if (!liveTerms[locale].length) continue;
       const repoIds = new Set(repo[locale].map(term => term.id));
       const liveIds = new Set(liveTerms[locale].map(term => term.id));
-      for (const id of liveIds) if (!repoIds.has(id)) findings.push({ severity: "WARN", code: "repo-behind", where: "live " + locale + " · " + id, detail: "live term absent from the repository snapshot" });
-      for (const id of repoIds) if (!liveIds.has(id)) findings.push({ severity: "WARN", code: "repo-ahead", where: "repo " + locale + " · " + id, detail: "repository term not published" });
+      const behind = [...liveIds].filter(id => !repoIds.has(id));
+      const ahead = [...repoIds].filter(id => !liveIds.has(id));
+      if (behind.length) {
+        findings.push({
+          severity: "WARN", code: "repo-behind", where: "repo " + locale,
+          detail: behind.length + " live term(s) absent from the snapshot, e.g. " + behind.slice(0, 8).join(", ")
+        });
+      }
+      if (ahead.length) {
+        findings.push({
+          severity: "WARN", code: "repo-ahead", where: "repo " + locale,
+          detail: ahead.length + " snapshot term(s) not published, e.g. " + ahead.slice(0, 8).join(", ")
+        });
+      }
     }
   }
 
