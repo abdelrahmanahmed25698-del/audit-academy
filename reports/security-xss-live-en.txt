@@ -1,0 +1,24 @@
+  ok   en/search-input  img-onerror    no #academy-query on the home page
+  ok   en/search-input  attr-breakout  no #academy-query on the home page
+  ok   en/search-input  script-tag     no #academy-query on the home page
+  ok   en/search-param  img-onerror    clean
+  ok   en/search-param  attr-breakout  clean
+  ok   en/search-param  script-tag     clean
+  ok   en/hash-route    img-onerror    clean
+  ok   en/hash-route    attr-breakout  clean
+  ok   en/hash-route    script-tag     clean
+  ok   en/notes         img-onerror    clean
+  ok   en/notes         attr-breakout  clean
+  ok   en/notes         script-tag     clean
+  ok   en/share-params  img-onerror    clean
+  ok   en/share-params  attr-breakout  clean
+  ok   en/share-params  script-tag     clean
+  ok   en/carry-link    img-onerror    clean
+  ok   en/carry-link    attr-breakout  clean
+  ok   en/carry-link    script-tag     clean
+  ok   en/store-poison  img-onerror    clean
+  ok   en/store-poison  attr-breakout  clean
+  ok   en/store-poison  script-tag     clean
+
+21 probes, 0 hole(s) on https://auditdose-en.pages.dev
+report written: reports/security-xss-live-auditdose-en.json

@@ -1,0 +1,402 @@
+{
+  "target": "https://auditdose-en.pages.dev",
+  "findings": [
+    {
+      "locale": "en",
+      "attack": "search-input",
+      "surface": "search box",
+      "payload": "img-onerror",
+      "skipped": "no #academy-query on the home page",
+      "error": null,
+      "result": null,
+      "detail": null,
+      "verdict": "no #academy-query on the home page",
+      "pageErrors": []
+    },
+    {
+      "locale": "en",
+      "attack": "search-input",
+      "surface": "search box",
+      "payload": "attr-breakout",
+      "skipped": "no #academy-query on the home page",
+      "error": null,
+      "result": null,
+      "detail": null,
+      "verdict": "no #academy-query on the home page",
+      "pageErrors": []
+    },
+    {
+      "locale": "en",
+      "attack": "search-input",
+      "surface": "search box",
+      "payload": "script-tag",
+      "skipped": "no #academy-query on the home page",
+      "error": null,
+      "result": null,
+      "detail": null,
+      "verdict": "no #academy-query on the home page",
+      "pageErrors": []
+    },
+    {
+      "locale": "en",
+      "attack": "search-param",
+      "surface": "?q= search parameter",
+      "payload": "img-onerror",
+      "skipped": null,
+      "error": null,
+      "result": {
+        "executed": 0,
+        "injected": false,
+        "markup": 0,
+        "escapedAsText": false
+      },
+      "detail": {
+        "verdict": "clean"
+      },
+      "verdict": "clean",
+      "pageErrors": []
+    },
+    {
+      "locale": "en",
+      "attack": "search-param",
+      "surface": "?q= search parameter",
+      "payload": "attr-breakout",
+      "skipped": null,
+      "error": null,
+      "result": {
+        "executed": 0,
+        "injected": false,
+        "markup": 0,
+        "escapedAsText": false
+      },
+      "detail": {
+        "verdict": "clean"
+      },
+      "verdict": "clean",
+      "pageErrors": []
+    },
+    {
+      "locale": "en",
+      "attack": "search-param",
+      "surface": "?q= search parameter",
+      "payload": "script-tag",
+      "skipped": null,
+      "error": null,
+      "result": {
+        "executed": 0,
+        "injected": false,
+        "markup": 0,
+        "escapedAsText": false
+      },
+      "detail": {
+        "verdict": "clean"
+      },
+      "verdict": "clean",
+      "pageErrors": []
+    },
+    {
+      "locale": "en",
+      "attack": "hash-route",
+      "surface": "URL fragment router",
+      "payload": "img-onerror",
+      "skipped": null,
+      "error": null,
+      "result": {
+        "executed": 0,
+        "injected": false,
+        "markup": 0,
+        "escapedAsText": true
+      },
+      "detail": {
+        "verdict": "clean"
+      },
+      "verdict": "clean",
+      "pageErrors": []
+    },
+    {
+      "locale": "en",
+      "attack": "hash-route",
+      "surface": "URL fragment router",
+      "payload": "attr-breakout",
+      "skipped": null,
+      "error": null,
+      "result": {
+        "executed": 0,
+        "injected": false,
+        "markup": 0,
+        "escapedAsText": true
+      },
+      "detail": {
+        "verdict": "clean"
+      },
+      "verdict": "clean",
+      "pageErrors": []
+    },
+    {
+      "locale": "en",
+      "attack": "hash-route",
+      "surface": "URL fragment router",
+      "payload": "script-tag",
+      "skipped": null,
+      "error": null,
+      "result": {
+        "executed": 0,
+        "injected": false,
+        "markup": 0,
+        "escapedAsText": true
+      },
+      "detail": {
+        "verdict": "clean"
+      },
+      "verdict": "clean",
+      "pageErrors": []
+    },
+    {
+      "locale": "en",
+      "attack": "notes",
+      "surface": "reference notes",
+      "payload": "img-onerror",
+      "skipped": null,
+      "error": null,
+      "result": {
+        "executed": 0,
+        "injected": false,
+        "markup": 0,
+        "escapedAsText": false
+      },
+      "detail": {
+        "storedHasPayload": true,
+        "roundTripIsLiteralText": true,
+        "verdict": "clean"
+      },
+      "verdict": "clean",
+      "pageErrors": []
+    },
+    {
+      "locale": "en",
+      "attack": "notes",
+      "surface": "reference notes",
+      "payload": "attr-breakout",
+      "skipped": null,
+      "error": null,
+      "result": {
+        "executed": 0,
+        "injected": false,
+        "markup": 0,
+        "escapedAsText": false
+      },
+      "detail": {
+        "storedHasPayload": true,
+        "roundTripIsLiteralText": true,
+        "verdict": "clean"
+      },
+      "verdict": "clean",
+      "pageErrors": []
+    },
+    {
+      "locale": "en",
+      "attack": "notes",
+      "surface": "reference notes",
+      "payload": "script-tag",
+      "skipped": null,
+      "error": null,
+      "result": {
+        "executed": 0,
+        "injected": false,
+        "markup": 0,
+        "escapedAsText": false
+      },
+      "detail": {
+        "storedHasPayload": false,
+        "roundTripIsLiteralText": false,
+        "verdict": "clean"
+      },
+      "verdict": "clean",
+      "pageErrors": []
+    },
+    {
+      "locale": "en",
+      "attack": "share-params",
+      "surface": "calculator share parameters",
+      "payload": "img-onerror",
+      "skipped": null,
+      "error": null,
+      "result": {
+        "executed": 0,
+        "injected": false,
+        "markup": 0,
+        "escapedAsText": false
+      },
+      "detail": {
+        "notice": "Think first: profit is unusually low this year. Which benchmark would you use, and what evidence supports it?",
+        "verdict": "clean"
+      },
+      "verdict": "clean",
+      "pageErrors": []
+    },
+    {
+      "locale": "en",
+      "attack": "share-params",
+      "surface": "calculator share parameters",
+      "payload": "attr-breakout",
+      "skipped": null,
+      "error": null,
+      "result": {
+        "executed": 0,
+        "injected": false,
+        "markup": 0,
+        "escapedAsText": false
+      },
+      "detail": {
+        "notice": "Think first: profit is unusually low this year. Which benchmark would you use, and what evidence supports it?",
+        "verdict": "clean"
+      },
+      "verdict": "clean",
+      "pageErrors": []
+    },
+    {
+      "locale": "en",
+      "attack": "share-params",
+      "surface": "calculator share parameters",
+      "payload": "script-tag",
+      "skipped": null,
+      "error": null,
+      "result": {
+        "executed": 0,
+        "injected": false,
+        "markup": 0,
+        "escapedAsText": false
+      },
+      "detail": {
+        "notice": "Think first: profit is unusually low this year. Which benchmark would you use, and what evidence supports it?",
+        "verdict": "clean"
+      },
+      "verdict": "clean",
+      "pageErrors": []
+    },
+    {
+      "locale": "en",
+      "attack": "carry-link",
+      "surface": "carry-over (#carry=) link",
+      "payload": "img-onerror",
+      "skipped": null,
+      "error": null,
+      "result": {
+        "executed": 0,
+        "injected": false,
+        "markup": 0,
+        "escapedAsText": false
+      },
+      "detail": {
+        "strip": "<small>Study space</small><h2>Start your personal path</h2><p>Choose your role, answer a question, and your progress is saved in this browser.</p><a class=\"action-main\" href=\"#learn\">Choose your role</a>",
+        "notice": "",
+        "verdict": "clean"
+      },
+      "verdict": "clean",
+      "pageErrors": []
+    },
+    {
+      "locale": "en",
+      "attack": "carry-link",
+      "surface": "carry-over (#carry=) link",
+      "payload": "attr-breakout",
+      "skipped": null,
+      "error": null,
+      "result": {
+        "executed": 0,
+        "injected": false,
+        "markup": 0,
+        "escapedAsText": false
+      },
+      "detail": {
+        "strip": "<small>Study space</small><h2>Start your personal path</h2><p>Choose your role, answer a question, and your progress is saved in this browser.</p><a class=\"action-main\" href=\"#learn\">Choose your role</a>",
+        "notice": "",
+        "verdict": "clean"
+      },
+      "verdict": "clean",
+      "pageErrors": []
+    },
+    {
+      "locale": "en",
+      "attack": "carry-link",
+      "surface": "carry-over (#carry=) link",
+      "payload": "script-tag",
+      "skipped": null,
+      "error": null,
+      "result": {
+        "executed": 0,
+        "injected": false,
+        "markup": 0,
+        "escapedAsText": false
+      },
+      "detail": {
+        "strip": "<small>Study space</small><h2>Start your personal path</h2><p>Choose your role, answer a question, and your progress is saved in this browser.</p><a class=\"action-main\" href=\"#learn\">Choose your role</a>",
+        "notice": "",
+        "verdict": "clean"
+      },
+      "verdict": "clean",
+      "pageErrors": []
+    },
+    {
+      "locale": "en",
+      "attack": "store-poison",
+      "surface": "poisoned localStorage",
+      "payload": "img-onerror",
+      "skipped": null,
+      "error": null,
+      "result": {
+        "executed": 0,
+        "injected": false
+      },
+      "detail": {
+        "executedOn": [],
+        "reportPanel": "",
+        "strip": "<small>Study space</small><h2>Start your personal path</h2><p>Choose your role, answer a question, and your progress is saved in this browser.</p><a class=\"action-main\" href=\"#learn\">Choose your role</a>"
+      },
+      "verdict": "clean",
+      "pageErrors": [
+        "SyntaxError: Failed to execute 'querySelector' on 'Document': '[data-slug=\"<img src=x id=\"xss-marker\" onerror=\"window.__xss=1\">\"]' is not a valid selector."
+      ]
+    },
+    {
+      "locale": "en",
+      "attack": "store-poison",
+      "surface": "poisoned localStorage",
+      "payload": "attr-breakout",
+      "skipped": null,
+      "error": null,
+      "result": {
+        "executed": 0,
+        "injected": false
+      },
+      "detail": {
+        "executedOn": [],
+        "reportPanel": "",
+        "strip": "<small>Study space</small><h2>Start your personal path</h2><p>Choose your role, answer a question, and your progress is saved in this browser.</p><a class=\"action-main\" href=\"#learn\">Choose your role</a>"
+      },
+      "verdict": "clean",
+      "pageErrors": [
+        "SyntaxError: Failed to execute 'querySelector' on 'Document': '[data-slug=\"\"><svg id=\"xss-marker\" onload=\"window.__xss=2\">\"]' is not a valid selector."
+      ]
+    },
+    {
+      "locale": "en",
+      "attack": "store-poison",
+      "surface": "poisoned localStorage",
+      "payload": "script-tag",
+      "skipped": null,
+      "error": null,
+      "result": {
+        "executed": 0,
+        "injected": false
+      },
+      "detail": {
+        "executedOn": [],
+        "reportPanel": "",
+        "strip": "<small>Study space</small><h2>Start your personal path</h2><p>Choose your role, answer a question, and your progress is saved in this browser.</p><a class=\"action-main\" href=\"#learn\">Choose your role</a>"
+      },
+      "verdict": "clean",
+      "pageErrors": []
+    }
+  ]
+}
