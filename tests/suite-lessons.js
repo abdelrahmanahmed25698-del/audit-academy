@@ -79,6 +79,7 @@ const READ = () => {
     docTitle: document.title,
     h1Count: document.querySelectorAll('h1').length,
     outline,
+    pathLength: document.querySelectorAll('#academy-lesson option').length,
     refHref: (() => {
       const link = [...document.querySelectorAll('#academy-reading a')]
         .find(a => /library|الفصل المرجعي|reference chapter/i.test(a.getAttribute('href') + ' ' + a.textContent));
@@ -104,8 +105,12 @@ async function runLocale(browser, locale) {
     ok(first.hasProgress, `[${locale}] reader shows a progress element`);
     ok(!!first.position, `[${locale}] reader states the position in the path`);
     const posOf = text => { const found = (text || '').match(/(\d+)/); return found ? Number(found[1]) : null; };
-    eq(posOf(first.position), 1, `[${locale}] first lesson reports position 1`);
-    eq(first.progressMax, 90, `[${locale}] progress max is the full lesson count`);
+    const numbersOf = text => (text || '').match(/\d+/g) ? (text.match(/\d+/g) || []).map(Number) : [];
+    const [firstPos, firstTotal] = numbersOf(first.position);
+    eq(firstPos, 1, `[${locale}] first lesson reports position 1`);
+    ok(firstTotal > 0, `[${locale}] reader states a path length (${firstTotal})`);
+    eq(first.progressMax, firstTotal, `[${locale}] progress max matches the stated path length`);
+    eq(first.progressMax, first.pathLength, `[${locale}] position is scoped to the learner's path (${first.pathLength} lessons in the picker)`);
     eq(first.progressValue, 0, `[${locale}] nothing completed before marking`);
 
     /* 5. structure */
