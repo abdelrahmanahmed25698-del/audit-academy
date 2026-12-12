@@ -829,5 +829,5 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
     document.querySelector("[data-home-placeholder]")?.remove();
   }
   return { register, start, handoff: { merge: mergeProgress, pack: packHandoff, unpack: unpackHandoff, key: handoffKey, max: handoffMax, lang: handoffLang },
-    links: { owners: anchorOwners, target: linkTarget, records: () => searchRecords || [] } };
+    links: { owners: anchorOwners, target: linkTarget, records: () => searchRecords || (buildSearch(), searchRecords) || [] } };
 })();
