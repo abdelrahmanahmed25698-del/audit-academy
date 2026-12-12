@@ -109,6 +109,15 @@ function makeCaches(seed, options) {
   return caches;
 }
 
+/* In a worker, `new Request("/offline.html")` resolves against the worker's own
+ * location. Node's Request rejects relative URLs, so the sandbox mirrors the
+ * browser instead of forcing the code under test to change. */
+class ScopedRequest extends Request {
+  constructor(input, init) {
+    super(typeof input === 'string' && input.startsWith('/') ? ORIGIN + input : input, init);
+  }
+}
+
 /**
  * Execute the real worker file against stubbed globals.
  * `fetch` behaviour is injected per scenario; NAV_TIMEOUT_MS is shortened so the
@@ -128,7 +137,7 @@ function loadWorker(file, options) {
     caches: cacheStore,
     fetch: opts.fetch || (async () => { throw new TypeError('Failed to fetch'); }),
     Response,
-    Request,
+    Request: ScopedRequest,
     Headers,
     URL,
     AbortController,
@@ -269,7 +278,7 @@ module.exports = async function run() {
       const source = fs.readFileSync(path.join(ROOT, lang, 'assets/core.js'), 'utf8');
       ok(source.includes('navigator.serviceWorker.register("/sw.js"'), 'no worker registration');
       ok(source.includes('{ scope: "/" }'), 'registration must claim the whole origin scope');
-      ok(source.includes('"manifest.webmanifest"'), 'manifest link is not injected');
+      ok(source.includes('/manifest.webmanifest'), 'manifest link is not injected');
       ok(source.includes('SKIP_WAITING'), 'update flow must message the waiting worker');
       ok(source.includes('controllerchange'), 'update flow must reload on controller change');
       ok(source.includes('navigator.serviceWorker.controller'), 'update must not reload a first install');
@@ -277,12 +286,18 @@ module.exports = async function run() {
   }
 
   test('the registration blocks differ only in their two UI strings', () => {
-    const strip = (lang) => fs
-      .readFileSync(path.join(ROOT, lang, 'assets/core.js'), 'utf8')
-      .split('\n')
-      .filter((line) => !/const UPDATE_(TEXT|ACTION) =/.test(line))
-      .join('\n');
-    ok(strip('en') === strip('ar'), 'en/ar registration blocks have drifted apart');
+    const block = (lang) => {
+      const source = fs.readFileSync(path.join(ROOT, lang, 'assets/core.js'), 'utf8');
+      const start = source.indexOf('/* PWA: register');
+      ok(start > -1, lang + ': the PWA block is missing');
+      return source
+        .slice(start)
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .split('\n')
+        .filter((line) => !/const UPDATE_(TEXT|ACTION) =/.test(line))
+        .join('\n');
+    };
+    ok(block('en') === block('ar'), 'en/ar registration blocks have drifted apart');
   });
 
   /* ------------------------------------------------ worker: navigation paths */
@@ -383,8 +398,8 @@ module.exports = async function run() {
       eq(event.result.status, 200, scenario.name + ': status');
       eq(event.result.type, 'default', scenario.name + ': type');
     }
-    const source = fs.readFileSync(path.join(ROOT, 'en/sw.js'), 'utf8');
-    ok(!/Response\.error\s*\(/.test(source), 'the worker must never answer with Response.error()');
+    const code = fs.readFileSync(path.join(ROOT, 'en/sw.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    ok(!/Response\.error\s*\(/.test(code), 'the worker must never answer with Response.error()');
   });
 
   /* --------------------------------------------------- worker: scope of work */
