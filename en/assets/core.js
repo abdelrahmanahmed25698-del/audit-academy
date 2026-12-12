@@ -221,8 +221,7 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
         '<header class="view-head"><div><h1 id="title-' + id + '" tabindex="-1">' + escape(definition.title) +
         '</h1><p>' + escape(definition.description) + '</p></div></header>';
       view.innerHTML = head + '<div class="view-body"></div>';
-      if (head) view.setAttribute("aria-labelledby", "title-" + id);
-      else view.setAttribute("aria-label", "Home");
+      view.setAttribute("aria-labelledby", "title-" + id);
       byId("main").append(view);
       mounted.set(id, view);
       try {
