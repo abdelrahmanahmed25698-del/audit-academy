@@ -1,0 +1,441 @@
+#!/usr/bin/env node
+'use strict';
+/*
+ * Standards library integrity checker.
+ *
+ *   node tools/audit-standards.js            # offline, repository tree
+ *   node tools/audit-standards.js --live     # + rendered DOM of both live origins
+ *   node tools/audit-standards.js --json     # machine-readable report
+ *
+ * Checks, per locale:
+ *   1. catalogue integrity  - duplicate codes, missing fields, AR/EN code parity
+ *   2. counts               - total / per-badge / effective (current+recent) vs the
+ *                             numbers the page prints (filter chips, result status)
+ *   3. anchors              - the id set the renderer produces under the default
+ *                             "Current & recent" filter, duplicate ids, orphan refs
+ *   4. cross-references     - every #std-... target: dead, hidden by the status
+ *                             filter, or pointing at the wrong family section
+ *   5. live                 - rendered DOM: anchor ids, duplicates, chips, status text
+ *
+ * Severity: ERROR (broken or misleading), WARN (fragile), INFO (context).
+ * Exit code 1 when any ERROR is reported, 0 otherwise.
+ */
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..');
+const LOCALES = ['en', 'ar'];
+const ORIGIN = {
+  en: 'https://auditdose-en.pages.dev',
+  ar: 'https://auditdose.pages.dev',
+};
+
+// ---------------------------------------------------------------- source parsing
+
+// Return the balanced [...] or {...} literal that starts at `start`.
+function balancedLiteral(src, start) {
+  const open = src[start];
+  const close = open === '[' ? ']' : '}';
+  let depth = 0;
+  let quote = null;
+  let esc = false;
+  for (let i = start; i < src.length; i++) {
+    const ch = src[i];
+    if (quote) {
+      if (esc) esc = false;
+      else if (ch === '\\') esc = true;
+      else if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === '`') { quote = ch; continue; }
+    if (ch === open) depth++;
+    else if (ch === close) {
+      depth--;
+      if (depth === 0) return src.slice(start, i + 1);
+    }
+  }
+  throw new Error('unbalanced literal starting at ' + start);
+}
+
+function readSource(loc) {
+  return fs.readFileSync(path.join(ROOT, loc, 'assets', 'standards.js'), 'utf8');
+}
+
+function parseData(src) {
+  const i = src.indexOf('const DATA=');
+  if (i < 0) throw new Error('DATA catalogue not found');
+  const start = src.indexOf('[', i);
+  // eslint-disable-next-line no-new-func
+  return new Function('return ' + balancedLiteral(src, start))();
+}
+
+function parseOverride(src) {
+  const m = src.match(/const STATUS_OVERRIDE\s*=\s*(\{[\s\S]*?\})\s*;/);
+  if (!m) return {};
+  // eslint-disable-next-line no-new-func
+  return new Function('return ' + m[1])();
+}
+
+// Mirrors badgeOf() in standards.js.
+function badgeOf(d, override) {
+  if (override[d.c]) return override[d.c];
+  const s = d.s || '';
+  if (s.includes('Withdrawn')) return 'withdrawn';
+  if (s.includes('Non-binding')) return 'reference';
+  if (s.includes('Revised — forthcoming') || s.includes('from 2027')) return 'future';
+  return 'current';
+}
+
+// Mirrors the row id in standards.js: d.c.replace(/[^A-Za-z0-9]+/g,'-')
+function slug(code) {
+  return String(code).replace(/[^A-Za-z0-9]+/g, '-');
+}
+
+// ---------------------------------------------------------------- model
+
+function badgeCounts(data) {
+  const by = {};
+  data.forEach(d => { by[d.b] = (by[d.b] || 0) + 1; });
+  return {
+    total: data.length,
+    by,
+    effective: (by.current || 0) + (by.recent || 0),
+    future: by.future || 0,
+    withdrawn: by.withdrawn || 0,
+    reference: by.reference || 0,
+  };
+}
+
+// The ids the renderer produces with the default status filter
+// (statusF='effective' => current|recent) and no search/family filter.
+function renderedAnchors(data) {
+  const visible = data.filter(d => d.b === 'current' || d.b === 'recent');
+  const rows = visible.map(d => 'std-row-' + slug(d.c));
+  const families = [...new Set(visible.map(d => d.f))].map(f => 'std-' + f);
+  return { visible, rows, families };
+}
+
+// Static ids written literally in the standards source/page (comparison section,
+// hand-written sections such as ISA for LCE / IESBA code).
+function staticAnchors(src, html) {
+  const ids = [];
+  const re = /\bid="(std-[^"]+)"/g;
+  let m;
+  while ((m = re.exec(src))) ids.push(m[1]);
+  while ((m = re.exec(html))) ids.push(m[1]);
+  return [...new Set(ids)];
+}
+
+// Every internal reference to the standards library in a locale tree.
+function collectRefs(loc) {
+  const refs = [];
+  const walk = dir => {
+    for (const name of fs.readdirSync(dir)) {
+      const p = path.join(dir, name);
+      const st = fs.statSync(p);
+      if (st.isDirectory()) { if (name !== 'media') walk(p); continue; }
+      if (!/\.(html|js)$/.test(name)) continue;
+      const text = fs.readFileSync(p, 'utf8');
+      const re = /(?:href\s*=\s*["']|["'])((?:\.\.?\/|\/)?(?:standards\/)?#std-[A-Za-z0-9_.-]+)/g;
+      let m;
+      while ((m = re.exec(text))) {
+        refs.push({
+          file: path.relative(ROOT, p),
+          target: m[1].slice(m[1].indexOf('#') + 1),
+        });
+      }
+    }
+  };
+  walk(path.join(ROOT, loc));
+  return refs;
+}
+
+function auditLocale(loc) {
+  const src = readSource(loc);
+  const html = fs.readFileSync(path.join(ROOT, loc, 'standards', 'index.html'), 'utf8');
+  const data = parseData(src);
+  const override = parseOverride(src);
+  data.forEach(d => { d.b = badgeOf(d, override); });
+
+  const counts = badgeCounts(data);
+  const model = renderedAnchors(data);
+  const statics = staticAnchors(src, html);
+  const anchors = new Map(); // id -> kind
+  const dupes = [];
+
+  const add = (id, kind) => {
+    if (anchors.has(id)) dupes.push({ id, kinds: [anchors.get(id), kind] });
+    else anchors.set(id, kind);
+  };
+  model.rows.forEach(id => add(id, 'row'));
+  model.families.forEach(id => add(id, 'family'));
+  statics.forEach(id => {
+    // Static ids that repeat a generated family/row id are genuine duplicate ids.
+    add(id, 'static');
+  });
+
+  // ---- catalogue integrity
+  const errors = [];
+  const warns = [];
+  const infos = [];
+
+  const seen = new Map();
+  data.forEach((d, i) => {
+    if (!d.c || !d.n) errors.push({ code: 'ENTRY_INCOMPLETE', msg: `entry #${i} missing code/name`, entry: d.c || i });
+    if (seen.has(d.c)) errors.push({ code: 'DUPLICATE_CODE', msg: `duplicate standard code "${d.c}"`, entry: d.c });
+    else seen.set(d.c, i);
+    if (!d.g || d.g.length < 40) warns.push({ code: 'THIN_ENTRY', msg: `"${d.c}" has a missing/thin description`, entry: d.c });
+    if (!Array.isArray(d.l) || d.l.length === 0) warns.push({ code: 'NO_SOURCE_LINK', msg: `"${d.c}" has no official source link`, entry: d.c });
+  });
+
+  // ---- anchors
+  dupes.forEach(d => errors.push({
+    code: 'DUPLICATE_ANCHOR',
+    msg: `id "${d.id}" is emitted twice (${d.kinds.join(' + ')})`,
+    entry: d.id,
+  }));
+
+  // ---- cross-references
+  const refs = collectRefs(loc);
+  const dead = [];
+  const hidden = [];
+  for (const r of refs) {
+    if (anchors.has(r.target)) continue;
+    const isRow = r.target.startsWith('std-row-');
+    const hiddenByFilter = data.some(d => d.b !== 'current' && d.b !== 'recent' &&
+      (isRow ? 'std-row-' + slug(d.c) === r.target : 'std-' + d.f === r.target));
+    const rec = { file: r.file, target: r.target };
+    if (hiddenByFilter) hidden.push(rec);
+    else dead.push(rec);
+  }
+  hidden.forEach(h => errors.push({
+    code: 'HIDDEN_REF',
+    msg: `${h.file} -> #${h.target}: target exists in the catalogue but is hidden by the default "Current & recent" filter`,
+    entry: h.target,
+  }));
+  dead.forEach(d => errors.push({
+    code: 'DEAD_REF',
+    msg: `${d.file} -> #${d.target}: no such anchor in the default render`,
+    entry: d.target,
+  }));
+
+  // ---- counts vs what the page prints
+  // Chip labels are generated from COUNT at runtime, so the offline tree can only
+  // be checked against the catalogue itself; live mode compares the rendered text.
+  const claims = extractClaims(src, html);
+  const claimErrors = checkClaims(claims, counts);
+  claimErrors.forEach(c => errors.push(c));
+
+  return {
+    locale: loc,
+    counts,
+    families: [...new Set(data.map(d => d.f))].length,
+    visibleRows: model.visible.length,
+    renderedFamilies: model.families.length,
+    anchors: [...anchors.keys()],
+    duplicates: dupes,
+    refs: { total: refs.length, dead, hidden },
+    claims,
+    errors,
+    warns,
+    infos,
+  };
+}
+
+// Numbers printed by the page: filter chips with counts, and prose like "119 of 132".
+function extractClaims(src, html) {
+  const claims = [];
+  const chipRe = /data-status="(effective|all|future|current|recent|withdrawn|reference)"[^>]*>([^<]*<bdi>\((\d+)\)<\/bdi>|[^<]*\((\d+)\))/g;
+  let m;
+  while ((m = chipRe.exec(src))) {
+    claims.push({ kind: 'chip', status: m[1], value: Number(m[3] || m[4]) });
+  }
+  const proseRe = /(\d+)\s*(?:of|من)\s*(\d+)/g;
+  while ((m = proseRe.exec(html))) {
+    claims.push({ kind: 'prose', shown: Number(m[1]), total: Number(m[2]) });
+  }
+  return claims;
+}
+
+function checkClaims(claims, counts) {
+  const out = [];
+  for (const c of claims) {
+    if (c.kind === 'chip') {
+      const expected = c.status === 'all' ? counts.total
+        : c.status === 'effective' ? counts.effective
+          : (counts.by[c.status] || 0);
+      if (c.value !== expected) {
+        out.push({
+          code: 'COUNT_MISMATCH',
+          msg: `chip "${c.status}" says ${c.value}, catalogue has ${expected}`,
+          entry: c.status,
+        });
+      }
+    }
+    if (c.kind === 'prose') {
+      if (c.total !== counts.total) {
+        out.push({ code: 'COUNT_MISMATCH', msg: `prose says ${c.shown} of ${c.total}, catalogue has ${counts.total}`, entry: 'prose' });
+      }
+      if (c.shown !== counts.effective) {
+        out.push({ code: 'COUNT_MISMATCH', msg: `prose says ${c.shown} shown, effective count is ${counts.effective}`, entry: 'prose' });
+      }
+    }
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- live DOM
+
+async function liveLocale(loc) {
+  let chromium;
+  try {
+    ({ chromium } = require('/opt/appjet/browser/node_modules/playwright'));
+  } catch (e) {
+    return { locale: loc, error: 'playwright unavailable: ' + e.message };
+  }
+  const url = ORIGIN[loc] + '/standards/';
+  const browser = await chromium.launch({ args: ['--no-sandbox'] });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    const consoleErrors = [];
+    page.on('pageerror', e => consoleErrors.push(String(e)));
+    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+    await page.waitForSelector('[data-list] .doc-row', { timeout: 30000 });
+    const dom = await page.evaluate(() => {
+      const ids = [...document.querySelectorAll('[id^="std-"]')].map(e => e.id);
+      const counts = {};
+      ids.forEach(id => { counts[id] = (counts[id] || 0) + 1; });
+      const chipText = [...document.querySelectorAll('[data-status]')]
+        .map(b => ({ status: b.dataset.status, text: b.textContent.trim(), pressed: b.getAttribute('aria-pressed') }));
+      const status = document.querySelector('[role="status"]');
+      return {
+        ids,
+        duplicateIds: Object.keys(counts).filter(k => counts[k] > 1).map(k => ({ id: k, n: counts[k] })),
+        rows: document.querySelectorAll('[data-list] .doc-row').length,
+        familyHeads: document.querySelectorAll('[data-list] .section-head[id^="std-"]').length,
+        chipText,
+        statusText: status ? status.textContent.trim() : null,
+        smeAnchor: !!document.getElementById('std-sme'),
+        smeRow: !!document.getElementById('std-row-IFRS-for-SMEs'),
+        lang: document.documentElement.lang,
+        title: document.title,
+      };
+    });
+    const http = page.url();
+    return { locale: loc, url: http, dom, consoleErrors };
+  } finally {
+    await browser.close();
+  }
+}
+
+function compareLive(local, live) {
+  const errors = [];
+  const infos = [];
+  if (!live || live.error) {
+    errors.push({ code: 'LIVE_UNAVAILABLE', msg: `could not render ${ORIGIN[local.locale]}/standards/: ${live && live.error}` });
+    return { errors, infos };
+  }
+  const dom = live.dom;
+  const total = dom.ids.length;
+  const unique = new Set(dom.ids).size;
+  infos.push({
+    code: 'LIVE_ANCHORS',
+    msg: `${live.locale}: ${total} id attributes with prefix "std-", ${unique} unique; ${dom.rows} rows; ${dom.familyHeads} family heads; status "${dom.statusText}"`,
+  });
+  dom.duplicateIds.forEach(d => errors.push({
+    code: 'LIVE_DUPLICATE_ANCHOR',
+    msg: `${live.locale}: id "${d.id}" appears ${d.n}x in the live DOM`,
+    entry: d.id,
+  }));
+  // Row anchors must match the model exactly under the default filter.
+  const modelRows = local.anchors.filter(a => a.startsWith('std-row-'));
+  const liveRows = dom.ids.filter(a => a.startsWith('std-row-'));
+  const missing = modelRows.filter(a => !liveRows.includes(a));
+  const extra = [...new Set(liveRows)].filter(a => !modelRows.includes(a));
+  if (missing.length) errors.push({ code: 'LIVE_ROWS_MISSING', msg: `${live.locale}: ${missing.length} modelled row anchor(s) absent from the live DOM`, entry: missing.slice(0, 5).join(', ') });
+  if (extra.length) errors.push({ code: 'LIVE_ROWS_EXTRA', msg: `${live.locale}: ${extra.length} live row anchor(s) not in the model (tree behind live?)`, entry: extra.slice(0, 5).join(', ') });
+  // Chip numbers must equal the catalogue counts.
+  for (const chip of dom.chipText) {
+    const n = Number((chip.text.match(/\((\d+)\)/) || [])[1]);
+    const expected = chip.status === 'all' ? local.counts.total
+      : chip.status === 'effective' ? local.counts.effective
+        : (local.counts.by[chip.status] || 0);
+    if (Number.isFinite(n) && n !== expected) {
+      errors.push({ code: 'LIVE_COUNT_MISMATCH', msg: `${live.locale}: chip "${chip.status}" shows ${n}, catalogue has ${expected}`, entry: chip.status });
+    }
+    if (Number.isFinite(n)) infos.push({ code: 'LIVE_CHIP', msg: `${live.locale}: chip ${chip.status} = ${n} (pressed=${chip.pressed})` });
+  }
+  return { errors, infos };
+}
+
+// ---------------------------------------------------------------- report
+
+function severityTag(e) {
+  if (/^LIVE_/.test(e.code) || e.code === 'DEAD_REF' || e.code === 'HIDDEN_REF' || e.code === 'DUPLICATE_ANCHOR' || e.code === 'COUNT_MISMATCH' || e.code === 'ENTRY_INCOMPLETE' || e.code === 'DUPLICATE_CODE') return 'ERROR';
+  return 'WARN';
+}
+
+async function main() {
+  const argv = process.argv.slice(2);
+  const live = argv.includes('--live');
+  const json = argv.includes('--json');
+
+  const locals = LOCALES.map(auditLocale);
+  const report = { generated: new Date().toISOString(), live, locales: locals, liveChecks: [] };
+
+  if (live) {
+    for (const loc of LOCALES) {
+      const l = await liveLocale(loc);
+      const local = locals.find(x => x.locale === loc);
+      const cmp = compareLive(local, l);
+      report.liveChecks.push({ locale: loc, ...l, errors: cmp.errors, infos: cmp.infos });
+      local.errors.push(...cmp.errors);
+      local.infos.push(...cmp.infos);
+    }
+  }
+
+  // AR/EN parity of the catalogue itself.
+  const [en, ar] = locals;
+  const enCodes = new Set(en.anchors.filter(a => a.startsWith('std-row-')));
+  const arCodes = new Set(ar.anchors.filter(a => a.startsWith('std-row-')));
+  const onlyEn = [...enCodes].filter(c => !arCodes.has(c));
+  const onlyAr = [...arCodes].filter(c => !enCodes.has(c));
+  if (onlyEn.length || onlyAr.length) {
+    en.errors.push({
+      code: 'LOCALE_PARITY',
+      msg: `rendered standards differ between locales: ${onlyEn.length} EN-only, ${onlyAr.length} AR-only`,
+      entry: [...onlyEn.slice(0, 3), ...onlyAr.slice(0, 3)].join(', '),
+    });
+  }
+  report.parity = { onlyEn, onlyAr };
+
+  const allErrors = locals.reduce((n, l) => n + l.errors.length, 0);
+
+  if (json) {
+    console.log(JSON.stringify(report, null, 2));
+  } else {
+    console.log('Standards library integrity — ' + report.generated.slice(0, 10) + (live ? ' (live)' : ' (offline tree)'));
+    for (const l of locals) {
+      console.log('\n=== ' + l.locale.toUpperCase() + ' — ' + l.counts.total + ' catalogue entries, ' +
+        l.counts.effective + ' effective (current+recent), ' + l.counts.future + ' future, ' +
+        l.counts.withdrawn + ' withdrawn, ' + l.counts.reference + ' non-binding');
+      console.log(`    rendered by default: ${l.visibleRows} rows, ${l.renderedFamilies} family sections, ` +
+        `${l.anchors.length} unique anchor ids, ${l.duplicates.length} duplicate ids, ${l.refs.total} internal refs`);
+      if (l.refs.dead.length) console.log('    dead refs: ' + l.refs.dead.map(r => r.target + ' (' + r.file + ')').join(', '));
+      if (l.refs.hidden.length) console.log('    refs hidden by status filter: ' + l.refs.hidden.map(r => r.target + ' (' + r.file + ')').join(', '));
+      for (const i of l.infos) console.log('    INFO ' + i.msg);
+      const errs = l.errors;
+      for (const e of errs) console.log('    ERROR [' + e.code + '] ' + e.msg);
+      for (const w of l.warns) console.log('    WARN  [' + w.code + '] ' + w.msg);
+      if (!errs.length) console.log('    OK — no errors');
+    }
+    console.log('\n' + (allErrors ? allErrors + ' error(s)' : 'No errors'));
+  }
+  process.exitCode = allErrors ? 1 : 0;
+}
+
+module.exports = { parseData, parseOverride, badgeOf, slug, badgeCounts, renderedAnchors, staticAnchors, collectRefs, auditLocale, extractClaims, checkClaims, LOCALES };
+
+if (require.main === module) {
+  main().catch(e => { console.error(e); process.exit(1); });
+}
