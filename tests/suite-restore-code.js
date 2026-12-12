@@ -77,11 +77,11 @@ async function applyCode(page, code) {
 /* The module ids a learner's data actually uses, read from the running app so
  * the fixtures cannot drift from the shipped content. */
 async function fixtures(page, base) {
-  await page.goto(base + '/glossary/', { waitUntil: 'domcontentloaded' });
-  await page.waitForTimeout(500);
+  await page.goto(base + '/learn/', { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(700);
   const termId = await page.evaluate(() => document.querySelector('[data-term]')?.getAttribute('data-term') || '');
   await page.goto(base + '/progress/', { waitUntil: 'domcontentloaded' });
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(600);
   /* `Academy` is a lexical global, not a window property, so it is read by name
      inside a try/catch; the DOM ids are the fallback if the module is slow. */
   const rest = await page.evaluate(() => {
@@ -139,8 +139,8 @@ async function run() {
       const found = await fixtures(await (await browser.newContext()).newPage(), base);
       const source = sourcePayload(found);
       check(`[${locale}] fixtures resolved (question, term, two topics)`,
-        !!(Object.keys(source.practice).length === 2 && found.topicA && found.topicB && found.topicA !== found.topicB),
-        `fixtures: ${JSON.stringify(Object.keys(source.practice))} topics=${JSON.stringify(found.topicA)}/${JSON.stringify(found.topicB)}`);
+        !!(Object.keys(source.practice).length === 2 && found.termId && found.topicA && found.topicB && found.topicA !== found.topicB),
+        `fixtures: ${JSON.stringify(Object.keys(source.practice))} term=${JSON.stringify(found.termId)} topics=${JSON.stringify(found.topicA)}/${JSON.stringify(found.topicB)}`);
       const fx = { topicA: found.topicA, topicB: found.topicB, questionId: found.questionId, termId: found.termId };
 
       /* 1. The code is a short, typeable, self-describing string. */
