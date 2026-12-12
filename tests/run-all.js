@@ -21,7 +21,8 @@ const suites = [
   ['accessibility (unlabelled controls, both locales)', './suite-a11y'],
   ['practice grading (browser, both locales)', './suite-progress-practice'],
   ['spaced repetition (browser, both locales)', './suite-spaced-review'],
-  ['lazy modules (route weight, browser, both locales)', './suite-lazy-js']
+  ['lazy modules (route weight, browser, both locales)', './suite-lazy-js'],
+  ['response headers (CSP + HSTS enforced locally, both locales)', './suite-headers']
 ];
 
 (async () => {
