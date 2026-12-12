@@ -180,9 +180,9 @@ function auditTokens(locale) {
 function samplePage() {
   const out = { text: [], focus: [], status: [] };
   const parse = v => {
-    const m = String(v || "").match(/rgba?\\(([^)]+)\\)/);
+    const m = String(v || "").match(/rgba?\(([^)]+)\)/);
     if (!m) return null;
-    const p = m[1].split(/[,\\s\\/]+/).filter(Boolean).map(Number);
+    const p = m[1].split(/[,\s\/]+/).filter(Boolean).map(Number);
     return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
   };
   const over = (fg, bg) => {
@@ -200,7 +200,7 @@ function samplePage() {
     let node = el;
     for (let i = 0; i < 3 && node; i++, node = node.parentElement) {
       if (node.id) bits.push("#" + node.id);
-      const cls = (node.className || "").toString().trim().split(/\\s+/).filter(Boolean).slice(0, 2);
+      const cls = (node.className || "").toString().trim().split(/\s+/).filter(Boolean).slice(0, 2);
       if (cls.length) bits.push("." + cls.join("."));
     }
     return bits.join(" ") || el.tagName.toLowerCase();
