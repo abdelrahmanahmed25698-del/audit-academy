@@ -31,7 +31,8 @@ const suites = [
   ['video library integrity (claims vs gallery vs entries, AR/EN parity, media)', './suite-videos'],
   ['seo metadata (canonical, hreflang, OG, JSON-LD, sitemap)', './suite-seo'],
   ['search quality (cross-language, codes, phrasings, both locales)', './suite-search'],
-  ['media weight (responsive variants, lazy loading, quality)', './suite-media']
+  ['media weight (responsive variants, lazy loading, quality)', './suite-media'],
+  ['standards library integrity (counts, anchors, cross-references, both locales)', './suite-standards']
 ];
 
 (async () => {
