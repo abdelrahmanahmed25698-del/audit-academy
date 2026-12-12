@@ -107,14 +107,16 @@ function classify(url, type) {
 }
 
 /* ------------------------------------------------------------ live mode */
-async function measureLive(locale, route) {
+async function openBrowser() {
   const { chromium } = require("/opt/appjet/browser/node_modules/playwright/index.js");
   const executablePath = [
     "/opt/appjet/browser-binaries/chromium-1234/chrome-linux64/chrome",
     "/home/user/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome"
   ].find(p => fs.existsSync(p));
+  return chromium.launch({ executablePath, args: ["--no-sandbox"] });
+}
 
-  const browser = await chromium.launch({ executablePath, args: ["--no-sandbox"] });
+async function measureLive(browser, locale, route) {
   const context = await browser.newContext({ viewport: { width: 1366, height: 900 } });
   const page = await context.newPage();
   const url = ORIGINS[locale] + route;
@@ -144,7 +146,7 @@ async function measureLive(locale, route) {
     });
     return entries;
   } finally {
-    await browser.close();
+    await context.close();
   }
 }
 
@@ -255,7 +257,9 @@ function evaluate(measured, budget) {
 (async () => {
   const rows = [];
   let server = null;
+  let browser = null;
   if (!FLAGS.live) server = await localServer();
+  else browser = await openBrowser();
 
   try {
     for (const locale of ["ar", "en"]) {
@@ -263,7 +267,7 @@ function evaluate(measured, budget) {
         let measured, entries = null;
         try {
           if (FLAGS.live) {
-            entries = await measureLive(locale, route);
+            entries = await measureLive(browser, locale, route);
             measured = summarise(entries);
           } else {
             const port = server.address().port;
@@ -282,6 +286,7 @@ function evaluate(measured, budget) {
     }
   } finally {
     if (server) server.close();
+    if (browser) await browser.close();
   }
 
   /* ---- output ---- */
