@@ -3,18 +3,22 @@
  * Link integrity suite — every generated internal link must resolve.
  *
  * The router's link grammar is #route/anchor. A link is dead when the route is
- * not registered, or when the route renders no element with that id. This suite
- * checks that against the REAL rendered DOM rather than against the link
- * records themselves, so a record cannot vouch for its own target.
+ * not registered, or when following it never surfaces an element with that id.
+ *
+ * Resolution is checked in two stages, cheapest first:
+ *   1. the route's initial render (ids harvested once per route, including any
+ *      same-origin frame it embeds);
+ *   2. if the id is not there, the real link is followed and the page re-checked.
+ *      Modules may materialise a target on navigation through their onAnchor hook
+ *      (the standards index reveals rows hidden by its default status filter; the
+ *      learn route expands the lesson or question the fragment points at), so
+ *      checking only the first render would report working links as dead.
  *
  * It covers both families that can drift apart:
- *   1. generated links — every record the search index builds (legacy reference
- *      records, module link lists, authored content, the question bank);
- *   2. static links — every href="#route/anchor" and href="/page/#anchor" that is
- *      hand-written in the HTML.
- *
- * An anchor inside a same-origin embedded frame counts as reachable, because the
- * library route forwards fragments into the reference document it embeds.
+ *   - generated links: every record the search index builds (legacy reference
+ *     records, module link lists, authored content, the question bank);
+ *   - static links: every href="#route/anchor" and href="/page/#anchor" that is
+ *     hand-written in the HTML.
  *
  * Uses the Chromium that AppJet supplies; nothing is installed into the repo.
  */
@@ -69,15 +73,14 @@ function startServer(docRoot) {
 }
 
 function chromium() {
-  const fsx = require('fs');
-  const executablePath = CHROME_CANDIDATES.find(candidate => fsx.existsSync(candidate));
+  const executablePath = CHROME_CANDIDATES.find(candidate => fs.existsSync(candidate));
   if (!executablePath) throw new Error('Chromium not found for the link integrity suite');
   return require(PLAYWRIGHT).chromium.launch({ executablePath, args: ['--no-sandbox'] });
 }
 
-/* Ids a route actually renders: its own document plus any embedded same-origin
-   frame, because the library route forwards fragments into the frame it shows.
-   Route content arrives after the view is shown (module render, content fetch,
+/* Ids a route renders: its own document plus any embedded same-origin frame,
+   because the library route forwards fragments into the frame it shows. Route
+   content arrives after the view is shown (module render, content fetch,
    embedded frame), so ids are harvested only once the set stops changing —
    otherwise every anchor looks missing and the suite reports nonsense. */
 async function anchorsFor(page, route) {
@@ -119,6 +122,22 @@ async function anchorsFor(page, route) {
     }
     return [...snapshot()];
   });
+}
+
+/* Follow the real link and see whether the target ever appears. This exercises
+   the route's own onAnchor hook, which is what a learner's click does. */
+async function materialises(page, route, anchor) {
+  await page.evaluate(({ r, a }) => { location.hash = '#' + r + '/' + a; }, { r: route, a: anchor });
+  await page.waitForTimeout(400);
+  return page.evaluate(a => {
+    if (document.getElementById(a)) return true;
+    for (const frame of document.querySelectorAll('iframe')) {
+      try {
+        if (frame.contentDocument && frame.contentDocument.getElementById(a)) return true;
+      } catch { /* cross-origin frame: not ours to read */ }
+    }
+    return false;
+  }, anchor);
 }
 
 /* Hand-written links in the HTML: #route/anchor and /page/#anchor. */
@@ -172,8 +191,8 @@ async function runLocale(browser, locale, label) {
       anchors.set(route, new Set(ids));
     }
 
-    // Guard against a vacuous pass: if the harvest cannot see real content, every
-    // link check below would be meaningless.
+    // Guard against a vacuous pass: if the harvest cannot see real content, the
+    // link checks below would mean nothing.
     await testAsync(label + ': the anchor harvest sees real rendered content', async () => {
       for (const route of ['learn', 'library', 'standards']) {
         ok(anchors.has(route), 'route ' + route + ' is reachable');
@@ -181,14 +200,27 @@ async function runLocale(browser, locale, label) {
       }
     });
 
+    const cache = new Map();
+    const resolves = async (route, anchor) => {
+      const key = route + '/' + (anchor || '');
+      if (cache.has(key)) return cache.get(key);
+      let reachable = false;
+      if (anchors.has(route)) {
+        if (!anchor || anchors.get(route).has(anchor)) reachable = true;
+        else reachable = await materialises(page, route, anchor);
+      }
+      cache.set(key, reachable);
+      return reachable;
+    };
+
     // 1. Generated links: the records the search index really builds.
     const records = await page.evaluate(() =>
       (window.Academy || Academy).links.records().map(item => ({ page: item.page, anchor: item.anchor, title: item.title })));
 
-    const deadGenerated = records.filter(item => {
-      if (!anchors.has(item.page)) return true;
-      return Boolean(item.anchor) && !anchors.get(item.page).has(item.anchor);
-    });
+    const deadGenerated = [];
+    for (const item of records) {
+      if (!(await resolves(item.page, item.anchor))) deadGenerated.push(item);
+    }
 
     await testAsync(label + ': every generated search link resolves to a real route and anchor', async () => {
       const sample = deadGenerated.slice(0, 8).map(item => '#'.concat(item.page, '/', item.anchor, '  <- "', String(item.title).slice(0, 48), '"'));
@@ -207,10 +239,10 @@ async function runLocale(browser, locale, label) {
 
     // 3. Hand-written links in the HTML.
     const staticFound = staticLinks(locale);
-    const deadStatic = staticFound.filter(link => {
-      if (!anchors.has(link.route)) return true;
-      return Boolean(link.anchor) && !anchors.get(link.route).has(link.anchor);
-    });
+    const deadStatic = [];
+    for (const link of staticFound) {
+      if (!(await resolves(link.route, link.anchor))) deadStatic.push(link);
+    }
     await testAsync(label + ': every hand-written internal link resolves', async () => {
       const sample = deadStatic.slice(0, 8).map(link => link.file + ' -> #'.concat(link.route, '/', link.anchor));
       eq(deadStatic.length, 0, deadStatic.length + ' of ' + staticFound.length + ' hand-written links are dead:\n      ' + sample.join('\n      '));
