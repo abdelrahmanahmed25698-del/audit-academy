@@ -115,7 +115,317 @@ Suites are wired into `tests/run-all.js` (25 suites). Contract: each suite modul
 
 ---
 
-## 8. What should NOT be ported
+## 8. The porting runbook — order, adaptation, verification, risk
+
+Six rules apply to every step below.
+
+1. **One item per change set.** Every item here is independently revertable; a combined port cannot
+   be bisected when the live site breaks.
+2. **Never copy a file from this branch into production.** The branch's content is 12 days stale and
+   its tree is restructured. Port the *behaviour* into live's file.
+3. **Re-derive every count from live before publishing it.** The numbers in §0 are live-as-measured,
+   not live-as-of-today.
+4. **Keep storage read-compatibility.** No key renames, no record-shape changes without a migration
+   path; payloads already stored by live learners must still load.
+5. **After any inline-script edit, run `node tests/generate-csp.js`** before shipping (§0 fact 3).
+6. **Run the named check and keep its output.** A port is not done because the diff looks right.
+
+Order rationale: data safety first (nothing else matters if a learner loses progress or a hole stays
+open), then accessibility and correctness, then new capability, then discovery/performance/offline,
+and headers strictly last because they hash the inline scripts edited by steps 5, 21 and 22.
+
+### Phase A — data safety (ship these five alone, in this order)
+
+#### 1 · `1.1` Storage-poisoning XSS — `<locale>/assets/portal.js`
+- **Adapt:** add the `esc()` helper and wrap `esc(resume.title)` inside `refresh()` — 6 lines per
+  locale. Live's `portal.js` is 12 days newer and renders the hero and cover cards at runtime
+  (`COVER_W`, `founder-96`): port the two lines, never the file.
+- **Verify:** on a locally served copy, write `{lessonTitle:"<img src=x onerror=window.__xss=1>"}` into
+  `audit-accounting-academy-ultimate-v1`, reload home in both locales, assert the text renders as
+  text and `window.__xss` is `undefined`; then `node tests/run-all.js --only security`.
+- **Risk if careless:** replacing `portal.js` regresses live's runtime hero and resume strip; escaping
+  the title but leaving its sibling interpolations raw leaves the sink open. The live sink was never
+  proven exploitable (§11) — verify rather than announce a vulnerability.
+
+#### 2 · `1.5` Foundational defects — home `aria-labelledby`, search-categories `innerHTML +=`, `print()` details restore, Arabic heading letter-spacing, RTL assertion chips
+- **Adapt:** five minimal code/CSS declarations. The two Arabic CSS fixes re-apply to live's
+  `academy.css` — live's tokens are not the snapshot's, so re-read the selector before pasting.
+- **Verify:** `node tests/run-all.js --only a11y`, `--only print`, and `node tools/audit-mobile.js`
+  for the Arabic heading at 375 px.
+- **Risk if careless:** the usual `innerHTML +=` "fix" replaces the block and drops the delegated
+  listeners on the category chips — the search palette is this site's main navigation, so search
+  then dies silently.
+
+#### 3 · `1.2` Carry-over merge validation — `core.js` `mergeProgress()`
+- **Adapt:** strings only, ≤120 characters. It must **accept** the payloads live learners already
+  carry: validation stricter than the current writer silently discards their progress.
+- **Verify:** `node tests/run-all.js --only handoff` (the runner exits 1 when no suite matches, so a
+  wrong substring cannot pass silently), plus a probe with a payload captured from live storage.
+- **Risk if careless:** a reject-on-doubt rule turns every existing `#carry=` link into a no-op, and
+  the learner sees "transfer complete" with nothing transferred.
+
+#### 4 · `1.4` Truthfulness pack — 404 page, resume strip, videos `h1` and counts
+- **Adapt:** live markup has moved on; re-apply the fixes to live's pages. The videos page on live
+  already serves 104 in both languages while this branch's tree holds 69 — copy the *fix*, never the
+  file. Drop the "13 future standards" copy entirely (§10: 4 future + 5 withdrawn + 4 non-binding).
+- **Verify:** `node tests/run-all.js --only truthfulness` and `node tools/audit-live.js --only counts`.
+- **Risk if careless:** copying the videos page deletes 35 of live's videos from the page; copying
+  the 404 page loses whatever live added since.
+
+#### 5 · `1.3` Resilience contract — `core.js` storage state machine, salvage, four messages, `persist()` boolean
+- **Adapt:** this touches `reference.html`'s inline script, so it **changes a CSP hash**. Keep the
+  unreadable copy under the single stable key `…-unreadable`, and keep the
+  `Academy.storage()` / `unreadable()` / `isDurable()` names so live callers are unaffected.
+- **Verify:** `node tools/audit-resilience.js` against a served copy (corrupt, full, blocked),
+  `node tests/run-all.js --only resilience`, then `node tests/generate-csp.js` and `--only headers`.
+- **Risk if careless:** a stricter parser that rejects an existing payload shape reads as *every*
+  learner's progress being reset. Drop the `…-unreadable` copy and corruption becomes silent,
+  unrecoverable data loss.
+
+### Phase B — accessibility and correctness
+
+#### 6 · `2.1` Accessibility label pack — 123 note textareas, 10 calculator fields, 5 filter chips, learn next links
+- **Adapt:** label inside the data loop that builds the textareas, not in the rendered markup.
+  Confirmed live today: **123 unlabelled `<textarea>` (pattern `v3-note`) on the Arabic `/reference/`**.
+- **Verify:** `node tools/audit-live.js --only controls --gate` → unlabelled count 0 for these patterns.
+- **Risk if careless:** `aria-label="Note"` on all 123 makes the count pass while leaving 123
+  identically-named fields — a screen-reader user still cannot tell them apart. The label must carry
+  the row's identity.
+
+#### 7 · `2.2` Dead standard deep links — hash → `setStatus('all')`
+- **Adapt:** live holds 132 entries (branch 131) and 8 rows render in Arabic only. Confirmed live
+  today: **13 `#std-row-*` targets from `/map/` do not resolve in either locale**.
+- **Verify:** `node tools/audit-live.js --only links --gate` → `/standards/` dead anchors 0, and
+  `node tests/run-all.js --only standards`.
+- **Risk if careless:** calling `setStatus('all')` on *every* load removes the default `effective`
+  filter for normal visitors. Scope it to hash arrivals and clear it when the user picks a filter.
+
+#### 8 · `7.3` Localisation helper — `Academy.l10n` with `numberingSystem:"latn"`, `calendar:"gregory"`
+- **Adapt:** port the helper into live `core.js`, then let the checker find live's call sites instead
+  of copying branch modules. Live's `revenue.js:91` still ships `Intl.NumberFormat('en-US')`, and the
+  live audit found four locale-blind formatters in the Arabic tree: `core.js:249` (`en-US`),
+  `portal.js:106` (`en-CA`), `calculators.js:49` (`en-US`), `itemexam.js:41` (`en-US`).
+- **Verify:** `node tools/audit-live.js --only l10n --gate` → 0 locale-blind formats on the Arabic
+  origin; spot-check money, calculator output and the exam date in both languages.
+- **Risk if careless:** routing everything through `ar-SA` flips the Arabic tree to Arabic-Indic digits
+  and can select the Hijri calendar — amounts stop being scannable and exam dates stop matching the
+  course schedule. Pin `latn` + `gregory` explicitly.
+
+#### 9 · `2.3` Practisable practice — `/progress/` questions wired to the `/learn/quiz/` path
+- **Adapt:** port the answering/grading wiring, not the `/progress/` markup (it has moved). Counters
+  must write the **same** `practice` records the quiz writes.
+- **Verify:** `node tests/run-all.js --only progress`; answer one question and confirm the record and
+  the streak/wrong counters move.
+- **Risk if careless:** writing to a new key splits the learner's history in two, and the
+  spaced-repetition queue in step 10 then never sees those answers.
+
+### Phase C — learning value
+
+#### 10 · `3.1` Spaced-repetition queue — due-first ordering, 1/3/7/14/30 ladder, 10 min on a miss
+- **Adapt:** pure logic over existing `practice` records — the safest item in this document. Verify
+  against a payload captured from a real live learner, not the branch's fixture.
+- **Verify:** `node tests/run-all.js --only spaced` (or the learning suite by substring), then a run
+  over the captured live payload.
+- **Risk if careless:** assuming fields live records may lack (`due`, `streak`, `wrong`) makes
+  everything due today — the queue floods on first open and the feature is judged broken.
+
+#### 11 · `3.3` Local-only progress report — strengths, weak topics, due reviews, streak, CSV/JSON export
+- **Adapt:** reads stored data only. Keep the honest-limits copy; it is what makes the numbers
+  trustworthy. Keep the streak definition identical to the site's existing one.
+- **Verify:** `node tests/run-all.js --only report`; compare every displayed number against storage.
+- **Risk if careless:** computing "streak" from a different source than the site's own display puts
+  two contradicting numbers on adjacent pages.
+
+#### 12 · `3.2` Term drill integrated with the queue
+- **Adapt:** live glossary has 148 terms per locale versus 55 on this branch (93 live terms are absent
+  from the snapshot), so test against the live id set. Write `term:<id>` into the shared `practice`
+  map with `learning.js`'s exact record shape.
+- **Verify:** `node tests/run-all.js --only termdrill`; run the drill over live ids and confirm the
+  keys appear in the shared map and are counted by `/progress/`.
+- **Risk if careless:** a drill with its own key space is invisible to both `/progress/` and the
+  review queue — the learner answers 40 terms and the site says nothing happened.
+
+#### 13 · `3.4` Shareable calculator links — validated `?mt=` state
+- **Adapt:** live field names may differ from the branch's; validation must reject malformed
+  parameters **without** breaking the page.
+- **Verify:** `node tests/run-all.js --only calculator`; open a shared link and compare inputs and
+  outputs exactly; feed a malformed link and confirm defaults plus no console error.
+- **Risk if careless:** a share link is attacker-controlled input. Echoing a parameter into the DOM
+  unvalidated is an XSS that spreads by being shared.
+
+### Phase D — learner experience
+
+#### 14 · `6.1` Mobile ergonomics — anchor offsets, 16 px fields, 24 px targets
+- **Adapt:** **re-measure live's sticky topbar first** — the branch's 69 px gives `81px`
+  `scroll-margin-block-start`, and live's chrome is not the snapshot's. `reference.html` links no
+  stylesheet, so it needs its own copy inside `<style id="ref-topbar-css">` — never appended before
+  `</head>` (breaks `tools/seo.js` idempotency) and never in the last style block (that one is
+  `media="print"` and therefore inert).
+- **Verify:** `node tools/audit-mobile.js` at 320 px and 390 px, `node tests/run-all.js --only mobile`.
+- **Risk if careless:** a wrong offset is worse than none — every in-page jump lands either under the
+  topbar or short of it. A style block in the wrong position is silently inert, so the page passes a
+  visual glance while nothing changed.
+
+#### 15 · `6.2` Lesson experience — "lesson N of M", progress bar, previous, completion feedback
+- **Adapt:** port the three behaviours, not the file; live lesson ids and markup have moved.
+- **Verify:** `node tests/run-all.js --only lessons`; mark a lesson complete and confirm the counter,
+  the bar and the `aria-live` status update **and survive a reload**.
+- **Risk if careless:** storing completion in a new key makes the lesson page and `/progress/`
+  disagree about the same lesson.
+
+#### 16 · `6.3` Timed mock exam — deadline-based countdown, auto-submit, per-topic breakdown
+- **Adapt:** live's bank is larger than the snapshot's. Keep the suite's independent recount, and keep
+  answers out of the DOM while the paper is open.
+- **Verify:** `node tests/run-all.js --only exam`; reload mid-exam and confirm the remaining time is
+  computed from the stored deadline, not from ticks.
+- **Risk if careless:** without the recount, grading drifts silently and nobody notices until a
+  learner disputes a score. Rendering correctness flags with the options leaks the answers.
+
+#### 17 · `6.4` Portable progress restore code
+- **Adapt:** short copyable code as a second transport beside file export; **merge, never overwrite**;
+  a corrupted code must change nothing; explicit user action with honest copy about what it holds.
+- **Verify:** `node tests/run-all.js --only restore`; round-trip between two isolated storage contexts
+  and confirm a truncated code leaves the target untouched.
+- **Risk if careless:** overwrite semantics destroy the receiving device's existing progress — the
+  worst possible outcome for a feature whose purpose is protecting progress.
+
+#### 18 · `2.4` Cross-origin handoff — **only if §9 decides to stay on two origins**
+- **Adapt:** interim transport, never automatic. Progress travels in the URL fragment: not sent to a
+  server, but visible in browser history and in any shared link — say so in the UI.
+- **Verify:** `node tests/run-all.js --only handoff`; both directions, with progress already stored on
+  both origins, preserved rather than replaced.
+- **Risk if careless:** making it automatic puts learner data into history and shared links without
+  consent; treating it as the permanent answer locks in the origin split that §9 costs out.
+
+### Phase E — discovery, performance, offline
+
+#### 19 · `4.1` SEO — `hreflang`, canonical, sitemap, OG, structured data
+- **Adapt:** re-run `tools/seo.js` against live first; the branch's route list is 12 days old and the
+  crawl found **80 linked routes per locale** outside the 14-route sample. `hreflang` pairs are
+  cross-origin today and become path pairs if §9 chooses same-origin.
+- **Verify:** `node tools/seo.js --live`; assert reciprocity in both directions and that every
+  sitemap URL is a route that renders.
+- **Risk if careless:** `hreflang` pointing at routes that 404, or a canonical pinned to the wrong
+  origin, deindexes a whole language — the most expensive mistake available in this document.
+
+#### 20 · `4.2` Search quality — Arabic normalisation, synonyms, standard-code ranking
+- **Adapt:** port the normaliser; re-check the synonym lists against live content (the glossary alone
+  gained 93 terms).
+- **Verify:** `node tools/audit-search.js --live`; queries for `ISA 540` and `IFRS 15` in both
+  languages, plus Arabic hamza/teh-marbuta variants, must each find their target.
+- **Risk if careless:** over-normalising makes every query match everything and ranking collapses;
+  this palette is the site's primary navigation.
+
+#### 21 · `4.3` Lazy JS · `4.4` media weight · `4.5` PWA cache
+- **Adapt:** re-derive each route's true dependency list from **live's** script tags. Regenerate media
+  from live masters — never copy the branch's `webp` (note the trap: the homepage hero and cover
+  cards are built at runtime by `portal.js` via `COVER_W`/`founder-96`, so static scanning misses them
+  and double-counts downloads). Rebuild the service-worker cache lists from the live route map and
+  bump the cache version.
+- **Verify:** `node tools/perf-budget.js --live` before and after, `node tools/verify-media-local.js`,
+  `node tools/verify-pwa-offline.js`, and the three routes (`/map/`, `/itemexam/`, `/standards/`) must
+  still work with the console clean.
+- **Risk if careless:** deferring a script the route actually needs gives a blank standards list or a
+  dead calculator; copying webp files ships 12-day-old crops; a stale cache version serves the last
+  deploy's HTML after the next one.
+
+#### 22 · `4.6` CSP + HSTS — **last, and only after steps 5, 21 and 22 are final**
+- **Adapt:** hashes are content-derived from inline scripts, so any edit after this point invalidates
+  them. Justify every directive against what live actually loads (search, fonts, video embeds,
+  analytics).
+- **Verify:** `node tests/generate-csp.js`, then serve with the headers applied and confirm no CSP
+  violation on any crawled route; `node tests/run-all.js --only headers`.
+- **Risk if careless:** a hash mismatch does not degrade — it blocks the inline script outright, so
+  `reference.html`'s storage init and the page itself stop working. This is the one item that can
+  take the site down without a JavaScript error anyone expects.
+
+### Continuous — port the gates as CI (Waves 5 and 7)
+
+Run `node tools/audit-live.js --gate` against live on every deploy. Exit 1 means a critical or major
+finding remains; exit 2 means the run itself failed (no browser, no network) and must not be read as
+"clean". Port the individual tools as repository checks so they fail the build, and keep the
+"prove the old value fails" guard checks in the contrast suite — they are what stop a palette edit
+from quietly reintroducing 2.95:1 hero links.
+
+## 9. The origin decision — same-origin restructure vs two origins
+
+This gates steps 17 and 18. Everything else can ship either way.
+
+**The problem in one line.** Learner state lives under `audit-accounting-academy-ultimate-v1` in
+`localStorage`, and `localStorage` is per origin. Arabic is served from `auditdose.pages.dev`, English
+from `auditdose-en.pages.dev`, so a learner who switches language arrives with an empty account.
+Steps 18 (`#carry=`) and 17 (restore code) are workarounds for that; two well-tested workarounds are
+still workarounds.
+
+### Option A — keep two origins
+
+**Benefits**
+- Zero migration risk: no redirects, no reindex, no broken bookmarks, no PWA cache reset, no domain
+  decision. Both origins keep their own working `_headers`, sitemap, 404 and service worker.
+- No content move: 148 glossary terms, 132 standards and 104 videos per locale stay where they are.
+- Deployment pipeline unchanged; the change is confined to two JS modules and a notice.
+- Progress transfer is explicit and auditable: the learner sees exactly what moves.
+
+**Costs, concretely**
+- Progress stays split forever. Every cross-language journey needs an explicit transfer, so a learner
+  who reads one lesson in Arabic and continues in English must take an action most will never find.
+- Every fix ships twice. This round alone produced **8 dead-anchor findings that are the same four
+  defects counted once per locale**, and four locale-blind formatters that exist only in the Arabic
+  tree.
+- Two of everything to maintain: CSP and headers, sitemap and robots, 404 page, service worker,
+  analytics view, `hreflang` reciprocity, `canonical`.
+- Divergence is already visible: 123 unlabelled textareas only in the Arabic `/reference/`, 8 standards
+  rows rendered in Arabic only, four formatters only in the Arabic assets. Two trees drift; one tree
+  cannot.
+- The permanent transfer UI keeps learner progress inside a URL fragment — visible in history and in
+  any shared link — as a standing design compromise.
+
+### Option B — same-origin restructure (`/ar/` + `/en/` on one host)
+
+**Benefits**
+- **Progress follows the learner with no transfer code at all** — one origin, one storage, one key.
+  This retires steps 17 and 18 as permanent answers and removes the whole class.
+- One CSP/`_headers`, one sitemap, one `robots.txt`, one 404, one service worker, one analytics view.
+- `hreflang` becomes a path pair on one host — simpler, and Google no longer sees two near-duplicate
+  domains competing for the same queries.
+- Every fix ships once. The dead-anchor, l10n and parity findings in this document halve.
+- The layout is already proven locally: this branch runs `ar/` + `en/` subtrees and 33 suites pass
+  against them, so the structure is not speculative.
+
+**Costs, concretely**
+- A redirect map for every live route on **both** origins: ~80 linked routes per locale plus the 14
+  crawled ones, and deep links only survive if the target ids survive. This is the single largest
+  piece of work in this document.
+- Choosing the surviving host and 301-ing the other (or folding it under a path), then a **one-time
+  progress migration** for existing learners on the losing origin — which requires steps 18/17 as the
+  bridge *anyway*, so the workarounds ship first either way.
+- Reindex risk: two domains become one, so ranking history, backlinks and existing search equity are
+  in play; expect a temporary ranking dip.
+- PWA: every installed client resets its cache and re-fetches; the service worker must be versioned
+  for the move.
+- `_headers`/CSP, sitemap, `robots.txt` and `hreflang` all get rewritten, and media paths change or
+  need a rewrite rule.
+- Deployment pipeline change (Cloudflare Pages project/domain mapping) — the one step that is not a
+  code change.
+
+### How I would decide
+
+- **If the team will do one infrastructure change this quarter: choose B.** It converts a permanent,
+  recurring cost (double fixes, split progress, dual CSP, `hreflang` upkeep) into a one-time migration
+  whose hardest part — the progress bridge — is already written and tested on this branch.
+- **If it will not: choose A, and stop calling the split a bug.** Then port steps 18 and 17 as
+  deliberate, well-explained transfer features, put the explanation where learners will see it, and
+  drop the idea of automatic transfer.
+- **What should not happen** is the current middle state: a split nobody decided, with the transfer
+  code treated as an optional extra rather than as the only thing making the site coherent across
+  languages.
+
+**A cheaper intermediate exists and is worth stating:** keep two origins for now, but pick the
+same-origin target *before* porting Wave 4 (SEO, sitemap, `hreflang`, PWA). Porting those twice — once
+for the two-origin world and again after the move — is pure waste, and the SEO work is exactly the
+work a move invalidates.
+
+## 10. What should NOT be ported
 
 - **Any content payload from the snapshot** — `learning.js` glossary rows, `standards.js` `DATA`,
   video lists, question bank, `sitemap.xml`, `robots.txt`. Port the *code* and re-apply it to the
@@ -136,7 +446,7 @@ Suites are wired into `tests/run-all.js` (25 suites). Contract: each suite modul
 
 ---
 
-## 9. What is *not* proven
+## 11. What is *not* proven
 
 - Every branch result comes from locally served trees **without** the production CSP. Header work
   is validated against the branch's own pages only.
@@ -157,7 +467,7 @@ Suites are wired into `tests/run-all.js` (25 suites). Contract: each suite modul
 
 ---
 
-## 10. Verification
+## 12. Verification
 
 ```
 node tests/run-all.js                     # all 32 suites, 670 checks
@@ -181,13 +491,13 @@ nothing about source-level security; that is covered by `tests/security-xss.js`.
 
 ---
 
-## 11. What is worth doing next — and what is not
+## 13. What is worth doing next — and what is not
 
 **Still genuinely useful, in this order.**
 
 1. **Port 7.3 and re-run the checker against live.** It is the cheapest real defect still shipping
    (locale-blind formatting on the live Arabic tree), and the checker then guards it.
-2. **Decide the origin question.** Same-origin restructure, or an explicit decision to stay on two
+2. **Decide the origin question (§9 has the costed analysis).** Same-origin restructure, or an explicit decision to stay on two
    origins. Items 2.4 and 6.4 are workarounds for a hosting decision; two well-tested workarounds
    are still workarounds, and one decision retires the whole class.
 3. **Port the gates, not the reports** (Waves 5 and 7): link integrity, unlabelled controls, count
