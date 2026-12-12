@@ -18,6 +18,7 @@ const suites = [
   ['sampling (domain logic)', './suite-sampling'],
   ['pwa offline + install contract (worker sandbox, both locales)', './suite-pwa'],
   ['language hand-off (progress across origins)', './suite-handoff'],
+  ['portable progress restore code (round-trip, merge, corruption, both locales)', './suite-restore-code'],
   ['core interactions (browser, both locales)', './suite-core-interactions'],
   ['link integrity (browser, both locales)', './suite-links'],
   ['accessibility (unlabelled controls, both locales)', './suite-a11y'],
