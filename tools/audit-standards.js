@@ -557,7 +557,7 @@ async function main() {
   process.exitCode = allErrors ? 1 : 0;
 }
 
-module.exports = { parseData, parseOverride, badgeOf, slug, badgeCounts, renderedAnchors, idsOf, splitListContainer, collectRefs, auditLocale, extractClaims, checkClaims, LOCALES };
+module.exports = { parseData, parseOverride, badgeOf, slug, badgeCounts, renderedAnchors, idsOf, splitListContainer, collectRefs, codesInText, auditLocale, extractClaims, checkClaims, LOCALES };
 
 if (require.main === module) {
   main().catch(e => { console.error(e); process.exit(1); });
