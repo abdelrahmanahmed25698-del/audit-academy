@@ -879,6 +879,7 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
     target.innerHTML = unique.slice(0,45).map(({item}) => '<a class="search-result" href="' + href(item.page, item.anchor) + '"><span class="pill">' + escape(categories[item.tag] || "الأكاديمية") +
       '</span> <strong dir="auto">' + highlights(item.title, terms) + '</strong><p dir="auto">' + highlights(item.text, terms) + "</p></a>").join("");
   }
+  let searchOpener = null;
   function openSearch() {
     closeMenu(true);
     const dialog = byId("search-dialog");
