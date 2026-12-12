@@ -51,20 +51,29 @@ const ROUTES = ['/', '/reference/', '/learn/', '/videos/', '/reviewroom/'];
           try { bytes.set(path.basename(new URL(r.url()).pathname), (await r.body()).length); } catch {}
         });
         await page.goto(origin + route, { waitUntil: 'load' });
-        await page.waitForTimeout(1200);
+        /* lazy images only load once they near the viewport: walk the page first, else
+         * every below-fold image would be misread as broken */
+        await page.evaluate(async () => {
+          for (let y = 0; y < document.body.scrollHeight; y += 600) {
+            window.scrollTo(0, y);
+            await new Promise(r => setTimeout(r, 60));
+          }
+          window.scrollTo(0, 0);
+        });
+        await page.waitForTimeout(1500);
         const imgs = await page.evaluate(() => Array.from(document.images).map(i => ({
           file: (i.currentSrc || i.src).split('/').pop(),
           natural: `${i.naturalWidth}x${i.naturalHeight}`,
           shown: `${Math.round(i.getBoundingClientRect().width)}x${Math.round(i.getBoundingClientRect().height)}`,
-          ok: i.complete && i.naturalWidth > 0
+          status: !i.complete ? 'pending' : (i.naturalWidth > 0 ? 'rendered' : 'BROKEN')
         })));
         const hero = await page.evaluate(() => getComputedStyle(document.querySelector('.studio-hero, .hero, header') || document.body, '::before').backgroundImage);
         const total = [...bytes.values()].reduce((a, b) => a + b, 0);
-        const broken = imgs.filter(i => !i.ok);
+        const broken = imgs.filter(i => i.status === 'BROKEN');
         console.log(`\n${loc} ${route}  [${label}]`);
         console.log(`  images: ${imgs.length}  transferred: ${total.toLocaleString()} B  broken: ${broken.length}`);
         for (const [f, b] of [...bytes.entries()].sort((a, b) => b[1] - a[1])) console.log(`    ${f.padEnd(28)} ${b.toLocaleString()} B`);
-        for (const i of imgs) console.log(`    ${i.file.padEnd(28)} natural ${i.natural.padEnd(10)} shown ${i.shown.padEnd(10)} ${i.ok ? 'rendered' : 'BROKEN'}`);
+        for (const i of imgs) console.log(`    ${i.file.padEnd(28)} natural ${i.natural.padEnd(10)} shown ${i.shown.padEnd(10)} ${i.status}`);
         if (hero && hero !== 'none') console.log(`  hero background: ${hero.replace(/^.*\/([^/"')]+).*$/, '$1')}`);
         if (broken.length) console.log('  BROKEN IMAGES: ' + broken.map(b => b.file).join(', '));
         await ctx.close();
