@@ -1,0 +1,813 @@
+{
+  "generatedAt": "2026-12-12T13:06:19.672Z",
+  "options": {
+    "ar": "https://auditdose.pages.dev",
+    "en": "https://auditdose-en.pages.dev",
+    "threshold": 0.8,
+    "relThreshold": 0.75
+  },
+  "routes": [
+    {
+      "route": "/",
+      "en": {
+        "chars": 7088,
+        "words": 1386,
+        "units": 7,
+        "blocks": 81
+      },
+      "ar": {
+        "chars": 5792,
+        "words": 1209,
+        "units": 7,
+        "arabic": 5325,
+        "latinShare": 0.023,
+        "blocks": 81
+      },
+      "ratio": 0.817,
+      "wordRatio": 0.872,
+      "blockRatio": 1,
+      "routeMedian": 0.768,
+      "matchedUnits": 6,
+      "missingUnits": 0,
+      "extraUnits": 0,
+      "findings": []
+    },
+    {
+      "route": "/404.html",
+      "en": {
+        "chars": 147,
+        "words": 34,
+        "units": 0,
+        "blocks": 0
+      },
+      "ar": {
+        "chars": 140,
+        "words": 29,
+        "units": 0,
+        "arabic": 136,
+        "latinShare": 0,
+        "blocks": 0
+      },
+      "ratio": 0.952,
+      "wordRatio": 0.853,
+      "blockRatio": 0,
+      "routeMedian": 0,
+      "matchedUnits": 0,
+      "missingUnits": 0,
+      "extraUnits": 0,
+      "findings": []
+    },
+    {
+      "route": "/assertions",
+      "en": {
+        "chars": 15369,
+        "words": 2713,
+        "units": 19,
+        "blocks": 183
+      },
+      "ar": {
+        "chars": 11041,
+        "words": 2095,
+        "units": 19,
+        "arabic": 10167,
+        "latinShare": 0.033,
+        "blocks": 183
+      },
+      "ratio": 0.718,
+      "wordRatio": 0.772,
+      "blockRatio": 1,
+      "routeMedian": 0.706,
+      "matchedUnits": 19,
+      "missingUnits": 0,
+      "extraUnits": 0,
+      "findings": []
+    },
+    {
+      "route": "/calculators",
+      "en": {
+        "chars": 58588,
+        "words": 10789,
+        "units": 7,
+        "blocks": 152
+      },
+      "ar": {
+        "chars": 41609,
+        "words": 8251,
+        "units": 7,
+        "arabic": 37105,
+        "latinShare": 0.046,
+        "blocks": 152
+      },
+      "ratio": 0.71,
+      "wordRatio": 0.765,
+      "blockRatio": 1,
+      "routeMedian": 0.71,
+      "matchedUnits": 7,
+      "missingUnits": 0,
+      "extraUnits": 0,
+      "findings": []
+    },
+    {
+      "route": "/catalog",
+      "en": {
+        "chars": 15198,
+        "words": 2648,
+        "units": 2,
+        "blocks": 174
+      },
+      "ar": {
+        "chars": 11361,
+        "words": 2261,
+        "units": 2,
+        "arabic": 10637,
+        "latinShare": 0.021,
+        "blocks": 174
+      },
+      "ratio": 0.748,
+      "wordRatio": 0.854,
+      "blockRatio": 1,
+      "routeMedian": 0.765,
+      "matchedUnits": 2,
+      "missingUnits": 0,
+      "extraUnits": 0,
+      "findings": []
+    },
+    {
+      "route": "/companies",
+      "en": {
+        "chars": 26020,
+        "words": 4779,
+        "units": 24,
+        "blocks": 175
+      },
+      "ar": {
+        "chars": 18821,
+        "words": 3664,
+        "units": 24,
+        "arabic": 16798,
+        "latinShare": 0.016,
+        "blocks": 175
+      },
+      "ratio": 0.723,
+      "wordRatio": 0.767,
+      "blockRatio": 1,
+      "routeMedian": 0.728,
+      "matchedUnits": 20,
+      "missingUnits": 0,
+      "extraUnits": 0,
+      "findings": []
+    },
+    {
+      "route": "/documents",
+      "en": {
+        "chars": 22989,
+        "words": 4279,
+        "units": 70,
+        "blocks": 201
+      },
+      "ar": {
+        "chars": 17493,
+        "words": 3548,
+        "units": 70,
+        "arabic": 14542,
+        "latinShare": 0.103,
+        "blocks": 201
+      },
+      "ratio": 0.761,
+      "wordRatio": 0.829,
+      "blockRatio": 1,
+      "routeMedian": 0.754,
+      "matchedUnits": 70,
+      "missingUnits": 0,
+      "extraUnits": 0,
+      "findings": []
+    },
+    {
+      "route": "/engagement",
+      "en": {
+        "chars": 109473,
+        "words": 20203,
+        "units": 19,
+        "blocks": 570
+      },
+      "ar": {
+        "chars": 76431,
+        "words": 15293,
+        "units": 19,
+        "arabic": 70243,
+        "latinShare": 0.016,
+        "blocks": 570
+      },
+      "ratio": 0.698,
+      "wordRatio": 0.757,
+      "blockRatio": 1,
+      "routeMedian": 0.698,
+      "matchedUnits": 19,
+      "missingUnits": 0,
+      "extraUnits": 0,
+      "findings": []
+    },
+    {
+      "route": "/estimates",
+      "en": {
+        "chars": 17088,
+        "words": 3040,
+        "units": 13,
+        "blocks": 154
+      },
+      "ar": {
+        "chars": 12322,
+        "words": 2331,
+        "units": 13,
+        "arabic": 11691,
+        "latinShare": 0.02,
+        "blocks": 154
+      },
+      "ratio": 0.721,
+      "wordRatio": 0.767,
+      "blockRatio": 1,
+      "routeMedian": 0.718,
+      "matchedUnits": 13,
+      "missingUnits": 0,
+      "extraUnits": 0,
+      "findings": []
+    },
+    {
+      "route": "/glossary",
+      "en": {
+        "chars": 60939,
+        "words": 10810,
+        "units": 150,
+        "blocks": 597
+      },
+      "ar": {
+        "chars": 46237,
+        "words": 8764,
+        "units": 150,
+        "arabic": 39289,
+        "latinShare": 0.115,
+        "blocks": 597
+      },
+      "ratio": 0.759,
+      "wordRatio": 0.811,
+      "blockRatio": 1,
+      "routeMedian": 0.76,
+      "matchedUnits": 150,
+      "missingUnits": 0,
+      "extraUnits": 0,
+      "findings": []
+    },
+    {
+      "route": "/ifrs18",
+      "en": {
+        "chars": 29015,
+        "words": 5345,
+        "units": 14,
+        "blocks": 200
+      },
+      "ar": {
+        "chars": 21571,
+        "words": 4313,
+        "units": 14,
+        "arabic": 19895,
+        "latinShare": 0.02,
+        "blocks": 200
+      },
+      "ratio": 0.743,
+      "wordRatio": 0.807,
+      "blockRatio": 1,
+      "routeMedian": 0.742,
+      "matchedUnits": 14,
+      "missingUnits": 0,
+      "extraUnits": 0,
+      "findings": []
+    },
+    {
+      "route": "/isa315",
+      "en": {
+        "chars": 7711,
+        "words": 1326,
+        "units": 6,
+        "blocks": 60
+      },
+      "ar": {
+        "chars": 5944,
+        "words": 1099,
+        "units": 6,
+        "arabic": 5614,
+        "latinShare": 0,
+        "blocks": 60
+      },
+      "ratio": 0.771,
+      "wordRatio": 0.829,
+      "blockRatio": 1,
+      "routeMedian": 0.718,
+      "matchedUnits": 6,
+      "missingUnits": 0,
+      "extraUnits": 0,
+      "findings": []
+    },
+    {
+      "route": "/itemexam",
+      "en": {
+        "chars": 245404,
+        "words": 43746,
+        "units": 4,
+        "blocks": 1752
+      },
+      "ar": {
+        "chars": 167831,
+        "words": 31792,
+        "units": 4,
+        "arabic": 155535,
+        "latinShare": 0.033,
+        "blocks": 1752
+      },
+      "ratio": 0.684,
+      "wordRatio": 0.727,
+      "blockRatio": 1,
+      "routeMedian": 0.691,
+      "matchedUnits": 4,
+      "missingUnits": 0,
+      "extraUnits": 0,
+      "findings": []
+    },
+    {
+      "route": "/judgement",
+      "en": {
+        "chars": 33758,
+        "words": 6512,
+        "units": 8,
+        "blocks": 116
+      },
+      "ar": {
+        "chars": 25901,
+        "words": 5358,
+        "units": 8,
+        "arabic": 24332,
+        "latinShare": 0.004,
+        "blocks": 116
+      },
+      "ratio": 0.767,
+      "wordRatio": 0.823,
+      "blockRatio": 1,
+      "routeMedian": 0.771,
+      "matchedUnits": 8,
+      "missingUnits": 0,
+      "extraUnits": 0,
+      "findings": []
+    },
+    {
+      "route": "/learn",
+      "en": {
+        "chars": 18028,
+        "words": 3093,
+        "units": 65,
+        "blocks": 246
+      },
+      "ar": {
+        "chars": 15541,
+        "words": 2973,
+        "units": 65,
+        "arabic": 12725,
+        "latinShare": 0.12,
+        "blocks": 246
+      },
+      "ratio": 0.862,
+      "wordRatio": 0.961,
+      "blockRatio": 1,
+      "routeMedian": 0.861,
+      "matchedUnits": 65,
+      "missingUnits": 0,
+      "extraUnits": 0,
+      "findings": []
+    },
+    {
+      "route": "/library",
+      "en": {
+        "chars": 869,
+        "words": 166,
+        "units": 1,
+        "blocks": 7
+      },
+      "ar": {
+        "chars": 657,
+        "words": 127,
+        "units": 1,
+        "arabic": 634,
+        "latinShare": 0,
+        "blocks": 7
+      },
+      "ratio": 0.756,
+      "wordRatio": 0.765,
+      "blockRatio": 1,
+      "routeMedian": 0.756,
+      "matchedUnits": 1,
+      "missingUnits": 0,
+      "extraUnits": 0,
+      "findings": []
+    },
+    {
+      "route": "/map",
+      "en": {
+        "chars": 2226,
+        "words": 387,
+        "units": 4,
+        "blocks": 31
+      },
+      "ar": {
+        "chars": 1569,
+        "words": 303,
+        "units": 4,
+        "arabic": 1487,
+        "latinShare": 0.018,
+        "blocks": 31
+      },
+      "ratio": 0.705,
+      "wordRatio": 0.783,
+      "blockRatio": 1,
+      "routeMedian": 0.764,
+      "matchedUnits": 4,
+      "missingUnits": 0,
+      "extraUnits": 0,
+      "findings": []
+    },
+    {
+      "route": "/oci",
+      "en": {
+        "chars": 13420,
+        "words": 2521,
+        "units": 7,
+        "blocks": 62
+      },
+      "ar": {
+        "chars": 10601,
+        "words": 2105,
+        "units": 7,
+        "arabic": 9520,
+        "latinShare": 0.044,
+        "blocks": 62
+      },
+      "ratio": 0.79,
+      "wordRatio": 0.835,
+      "blockRatio": 1,
+      "routeMedian": 0.795,
+      "matchedUnits": 7,
+      "missingUnits": 0,
+      "extraUnits": 0,
+      "findings": []
+    },
+    {
+      "route": "/policyregister",
+      "en": {
+        "chars": 7422,
+        "words": 1351,
+        "units": 2,
+        "blocks": 12
+      },
+      "ar": {
+        "chars": 5595,
+        "words": 1062,
+        "units": 2,
+        "arabic": 4929,
+        "latinShare": 0.041,
+        "blocks": 12
+      },
+      "ratio": 0.754,
+      "wordRatio": 0.786,
+      "blockRatio": 1,
+      "routeMedian": 0.697,
+      "matchedUnits": 2,
+      "missingUnits": 0,
+      "extraUnits": 0,
+      "findings": []
+    },
+    {
+      "route": "/practicehub",
+      "en": {
+        "chars": 15089,
+        "words": 2644,
+        "units": 48,
+        "blocks": 137
+      },
+      "ar": {
+        "chars": 11674,
+        "words": 2281,
+        "units": 48,
+        "arabic": 10908,
+        "latinShare": 0.022,
+        "blocks": 137
+      },
+      "ratio": 0.774,
+      "wordRatio": 0.863,
+      "blockRatio": 1,
+      "routeMedian": 0.779,
+      "matchedUnits": 48,
+      "missingUnits": 0,
+      "extraUnits": 0,
+      "findings": []
+    },
+    {
+      "route": "/progress",
+      "en": {
+        "chars": 2417,
+        "words": 483,
+        "units": 7,
+        "blocks": 22
+      },
+      "ar": {
+        "chars": 1786,
+        "words": 376,
+        "units": 7,
+        "arabic": 1700,
+        "latinShare": 0,
+        "blocks": 22
+      },
+      "ratio": 0.739,
+      "wordRatio": 0.778,
+      "blockRatio": 1,
+      "routeMedian": 0.756,
+      "matchedUnits": 7,
+      "missingUnits": 0,
+      "extraUnits": 0,
+      "findings": []
+    },
+    {
+      "route": "/prolibrary",
+      "en": {
+        "chars": 11042,
+        "words": 1999,
+        "units": 29,
+        "blocks": 84
+      },
+      "ar": {
+        "chars": 8343,
+        "words": 1683,
+        "units": 29,
+        "arabic": 6987,
+        "latinShare": 0.111,
+        "blocks": 84
+      },
+      "ratio": 0.756,
+      "wordRatio": 0.842,
+      "blockRatio": 1,
+      "routeMedian": 0.753,
+      "matchedUnits": 29,
+      "missingUnits": 0,
+      "extraUnits": 0,
+      "findings": []
+    },
+    {
+      "route": "/quality",
+      "en": {
+        "chars": 2364,
+        "words": 410,
+        "units": 4,
+        "blocks": 18
+      },
+      "ar": {
+        "chars": 1659,
+        "words": 333,
+        "units": 4,
+        "arabic": 1621,
+        "latinShare": 0.002,
+        "blocks": 18
+      },
+      "ratio": 0.702,
+      "wordRatio": 0.812,
+      "blockRatio": 1,
+      "routeMedian": 0.712,
+      "matchedUnits": 4,
+      "missingUnits": 0,
+      "extraUnits": 0,
+      "findings": []
+    },
+    {
+      "route": "/reference.html",
+      "en": {
+        "chars": 226571,
+        "words": 42783,
+        "units": 175,
+        "blocks": 1158
+      },
+      "ar": {
+        "chars": 162599,
+        "words": 32742,
+        "units": 175,
+        "arabic": 134897,
+        "latinShare": 0.101,
+        "blocks": 1158
+      },
+      "ratio": 0.718,
+      "wordRatio": 0.765,
+      "blockRatio": 1,
+      "routeMedian": 0.712,
+      "matchedUnits": 175,
+      "missingUnits": 0,
+      "extraUnits": 0,
+      "findings": []
+    },
+    {
+      "route": "/reportdoc",
+      "en": {
+        "chars": 39831,
+        "words": 7328,
+        "units": 22,
+        "blocks": 211
+      },
+      "ar": {
+        "chars": 26707,
+        "words": 5266,
+        "units": 22,
+        "arabic": 24723,
+        "latinShare": 0.028,
+        "blocks": 211
+      },
+      "ratio": 0.671,
+      "wordRatio": 0.719,
+      "blockRatio": 1,
+      "routeMedian": 0.69,
+      "matchedUnits": 22,
+      "missingUnits": 0,
+      "extraUnits": 0,
+      "findings": []
+    },
+    {
+      "route": "/revenuedesk",
+      "en": {
+        "chars": 15526,
+        "words": 2902,
+        "units": 3,
+        "blocks": 63
+      },
+      "ar": {
+        "chars": 11393,
+        "words": 2354,
+        "units": 3,
+        "arabic": 10316,
+        "latinShare": 0.028,
+        "blocks": 63
+      },
+      "ratio": 0.734,
+      "wordRatio": 0.811,
+      "blockRatio": 1,
+      "routeMedian": 0.735,
+      "matchedUnits": 3,
+      "missingUnits": 0,
+      "extraUnits": 0,
+      "findings": []
+    },
+    {
+      "route": "/reviewroom",
+      "en": {
+        "chars": 13918,
+        "words": 2464,
+        "units": 15,
+        "blocks": 67
+      },
+      "ar": {
+        "chars": 9892,
+        "words": 1932,
+        "units": 15,
+        "arabic": 9098,
+        "latinShare": 0.022,
+        "blocks": 67
+      },
+      "ratio": 0.711,
+      "wordRatio": 0.784,
+      "blockRatio": 1,
+      "routeMedian": 0.704,
+      "matchedUnits": 15,
+      "missingUnits": 0,
+      "extraUnits": 0,
+      "findings": []
+    },
+    {
+      "route": "/roadmap",
+      "en": {
+        "chars": 3273,
+        "words": 607,
+        "units": 9,
+        "blocks": 31
+      },
+      "ar": {
+        "chars": 2330,
+        "words": 446,
+        "units": 9,
+        "arabic": 2086,
+        "latinShare": 0.043,
+        "blocks": 31
+      },
+      "ratio": 0.712,
+      "wordRatio": 0.735,
+      "blockRatio": 1,
+      "routeMedian": 0.696,
+      "matchedUnits": 9,
+      "missingUnits": 0,
+      "extraUnits": 0,
+      "findings": []
+    },
+    {
+      "route": "/sampling",
+      "en": {
+        "chars": 1493,
+        "words": 280,
+        "units": 7,
+        "blocks": 14
+      },
+      "ar": {
+        "chars": 1141,
+        "words": 218,
+        "units": 7,
+        "arabic": 1060,
+        "latinShare": 0.014,
+        "blocks": 14
+      },
+      "ratio": 0.764,
+      "wordRatio": 0.779,
+      "blockRatio": 1,
+      "routeMedian": 0.758,
+      "matchedUnits": 7,
+      "missingUnits": 0,
+      "extraUnits": 0,
+      "findings": []
+    },
+    {
+      "route": "/sources",
+      "en": {
+        "chars": 2456,
+        "words": 480,
+        "units": 7,
+        "blocks": 22
+      },
+      "ar": {
+        "chars": 1884,
+        "words": 355,
+        "units": 7,
+        "arabic": 1732,
+        "latinShare": 0.046,
+        "blocks": 22
+      },
+      "ratio": 0.767,
+      "wordRatio": 0.74,
+      "blockRatio": 1,
+      "routeMedian": 0.747,
+      "matchedUnits": 7,
+      "missingUnits": 0,
+      "extraUnits": 0,
+      "findings": []
+    },
+    {
+      "route": "/standards",
+      "en": {
+        "chars": 118233,
+        "words": 20945,
+        "units": 135,
+        "blocks": 492
+      },
+      "ar": {
+        "chars": 94286,
+        "words": 18155,
+        "units": 135,
+        "arabic": 84347,
+        "latinShare": 0.051,
+        "blocks": 492
+      },
+      "ratio": 0.797,
+      "wordRatio": 0.867,
+      "blockRatio": 1,
+      "routeMedian": 0.804,
+      "matchedUnits": 135,
+      "missingUnits": 0,
+      "extraUnits": 0,
+      "findings": []
+    },
+    {
+      "route": "/statements",
+      "en": {
+        "chars": 7762,
+        "words": 1613,
+        "units": 6,
+        "blocks": 156
+      },
+      "ar": {
+        "chars": 6072,
+        "words": 1335,
+        "units": 6,
+        "arabic": 5390,
+        "latinShare": 0.011,
+        "blocks": 156
+      },
+      "ratio": 0.782,
+      "wordRatio": 0.828,
+      "blockRatio": 1,
+      "routeMedian": 0.786,
+      "matchedUnits": 6,
+      "missingUnits": 0,
+      "extraUnits": 0,
+      "findings": []
+    }
+  ],
+  "findings": [],
+  "failures": []
+}
