@@ -844,6 +844,10 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
         if (!exact && !allTokens && !equivalent) continue;
         const qScore = (item.titleKey === q ? 100 : 0) + (item.titleKey.startsWith(q) ? 40 : 0) + (item.titleKey.includes(q) ? 34 : 0) +
           (item.textKey.includes(q) ? 14 : 0) + (allTokens ? 9 : 0) + (equivalent ? 5 : 0) + (item.page !== "library" ? 2 : 0) +
+          /* A learner typing a standard code wants the standard itself, not a note about
+             it. "ISA 540" tied at 99 with a Reference stub and the shorter title won the
+             tie-break, so a code query now lifts the matching standard above the rest. */
+          (hasCode && item.tag === "standard" && item.titleKey.includes(q) ? 120 : 0) +
           (item.titleKey.includes("consequential") && !q.includes("consequential") ? -60 : 0);
         if (score === null || qScore > score) score = qScore;
       }
