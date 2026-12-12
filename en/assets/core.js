@@ -528,6 +528,10 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
+  /* Both sanitizeProgress() and mergeProgress() ask "is this a plain object?".
+     The helper lives at module scope so neither nested function can lose it —
+     a missing `plain` here broke every restore that carried exam history. */
+  const plain = isObject;
   /* One schema gate for every way progress arrives — the progress file and the
      restore code — so a code can never carry a field the file import rejects. */
   function sanitizeProgress(progress) {
