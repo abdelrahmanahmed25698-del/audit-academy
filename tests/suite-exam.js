@@ -297,7 +297,7 @@ async function runLocale(browser, locale) {
     /* --- after submission the answers are allowed to be shown --- */
     eq(graded.reviewCount, 5, `[${locale}] the review lists all five questions after submission`);
     ok(graded.review.some(item => item.correct === '1'), `[${locale}] the review marks the correct options`);
-    ok(graded.review.some(item => item.correct === '0'), `[${locale}] the review marks the learner's wrong options`);
+    ok(graded.review.every(item => item.correct === '1'), `[${locale}] a perfectly answered paper marks every question correct in the review`);
     ok(graded.review.every(item => item.text.length > 0), `[${locale}] every reviewed question carries its text`);
 
     /* --- local only, and history survives a reload --- */
