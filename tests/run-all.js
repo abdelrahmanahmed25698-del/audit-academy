@@ -43,7 +43,8 @@ const suites = [
   ['lesson experience (position cue, completion, prev/next, deep links, both locales)', './suite-lessons'],
   ['timed mock exam (countdown, auto-submit, grading, per-topic breakdown, answer secrecy, both locales)', './suite-exam'],
   ['colour contrast (WCAG ratios, focus ring, non-colour state cues, both locales)', './suite-contrast'],
-  ['performance budgets (per-route weight vs justified budgets, live + repo)', './suite-perf-budget']
+  ['performance budgets (per-route weight vs justified budgets, live + repo)', './suite-perf-budget'],
+  ['localisation completeness (l10n contract, cross-tree leaks, locale-blind formatting)', './suite-l10n']
 ];
 
 (async () => {
