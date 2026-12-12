@@ -1,188 +1,265 @@
 #!/usr/bin/env node
-/* Live PWA audit — measures what actually happens offline, not what the worker
-   claims. For each origin it installs the service worker, enumerates the real
-   cache contents (entry counts, byte sizes, empty entries), asks Chrome for its
-   installability verdict, then cuts the network and navigates every route.
+/* Live PWA audit — real network outage, not emulation.
 
-   Usage: node tools/audit-pwa.js [origin ...] [--json /tmp/live-pwa.json]
+   Playwright's context.setOffline() fails navigations before the service worker
+   runs, which makes every offline route look broken. This harness instead keeps
+   a persistent browser profile, installs the worker online, closes the browser,
+   and relaunches the SAME profile with DNS blackholed ("MAP * ~NOTFOUND").
+   Caches survive; the network is genuinely gone.
+
+   Phase 1 (online): register, inspect caches/entries/bytes, manifest, installability.
+   Phase 2 (outage): navigate every route, then report which served content, which
+   fell back to the offline page and which produced a browser error page.
+   Mobile pass: iPhone viewport, manifest wiring, install affordance.
+
+   Usage: node tools/audit-pwa.js [--json /tmp/live-pwa.json] [origin ...]
 */
 "use strict";
 const fs = require("fs");
-const { chromium } = require("/opt/appjet/browser/node_modules/playwright");
+const { chromium, devices } = require("/opt/appjet/browser/node_modules/playwright");
 
 const ORIGINS = {
   en: "https://auditdose-en.pages.dev",
   ar: "https://auditdose.pages.dev"
 };
-const ROUTES = ["/", "/learn/", "/calculators/", "/standards/", "/videos/",
-  "/map/", "/itemexam/", "/reference/", "/progress/", "/library/",
-  "/reviewroom/", "/appliedcases/", "/socpaclinic/", "/no-such-page-xyz/"];
-const ASSETS = ["/assets/core.js", "/assets/enhance.css", "/media/icon-192.png",
-  "/manifest.webmanifest"];
+/* "/" and "/learn/" are visited online on purpose: that proves runtime caching
+   works while every other route proves what a fresh learner gets offline. */
+const VISIT_ONLINE = ["/", "/learn/"];
+const OFFLINE_ROUTES = ["/", "/learn/", "/calculators/", "/standards/", "/videos/",
+  "/map/", "/itemexam/", "/reference/", "/progress/", "/library/", "/reviewroom/",
+  "/appliedcases/", "/socpaclinic/", "/offline.html", "/no-such-page-xyz/"];
+const OFFLINE_ARGS = ["--no-sandbox", "--host-resolver-rules=MAP * ~NOTFOUND"];
 
-/* Live pages run a boot script that can navigate while we are probing, which
-   destroys the execution context mid-evaluate. Retry instead of losing the run. */
-async function safeEval(page, fn, arg, tries = 4) {
-  for (let i = 0; i < tries; i++) {
-    try { return await page.evaluate(fn, arg); }
-    catch (e) {
-      if (!/context was destroyed|navigat/i.test(e.message) || i === tries - 1) throw e;
-      await page.waitForLoadState("domcontentloaded", { timeout: 10000 }).catch(() => {});
-      await page.waitForTimeout(400);
-    }
-  }
-}
+const snapshot = () => {
+  const h1 = document.querySelector("h1");
+  const text = (document.body && document.body.innerText || "").replace(/\s+/g, " ").trim();
+  return {
+    title: document.title,
+    h1: h1 ? h1.textContent.trim().slice(0, 70) : "",
+    textLen: text.length,
+    sample: text.slice(0, 110),
+    hasNav: !!document.querySelector("nav, .site-foot, a[href]")
+  };
+};
 
-async function measureCaches(page) {
-  return safeEval(page, async () => {
+async function auditOrigin(label, origin) {
+  const out = { label, origin, offlineRoutes: [], errors: [] };
+  const profile = "/tmp/pwa-prof-" + label;
+  fs.rmSync(profile, { recursive: true, force: true });
+
+  /* ---------- phase 1: online ---------- */
+  let ctx = await chromium.launchPersistentContext(profile, { args: ["--no-sandbox"] });
+  let page = await ctx.newPage();
+  await page.goto(origin + "/", { waitUntil: "domcontentloaded", timeout: 60000 });
+  await page.evaluate(() => navigator.serviceWorker.ready).catch(() => {});
+  await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
+  out.sw = await page.evaluate(async () => {
+    const reg = await navigator.serviceWorker.getRegistration();
+    return {
+      controlled: !!navigator.serviceWorker.controller,
+      scope: reg && reg.scope,
+      active: reg && reg.active && reg.active.scriptURL,
+      waiting: !!(reg && reg.waiting)
+    };
+  });
+
+  for (const p of VISIT_ONLINE.slice(1))
+    await page.goto(origin + p, { waitUntil: "domcontentloaded", timeout: 60000 }).catch(() => {});
+
+  /* Worker source, cache policy and the precache list it actually declares. */
+  out.swFile = await page.evaluate(async () => {
+    const r = await fetch("/sw.js", { cache: "no-store" });
+    const body = await r.text();
+    const v = /VERSION\s*=\s*"([^"]+)"/.exec(body);
+    const shell = /const SHELL\s*=\s*\[([\s\S]*?)\]/.exec(body);
+    return {
+      status: r.status,
+      cacheControl: r.headers.get("cache-control"),
+      bytes: body.length,
+      version: v ? v[1] : null,
+      shell: shell ? shell[1].match(/"([^"]+)"/g).map((s) => s.slice(1, -1)) : [],
+      hasSkipWaiting: /SKIP_WAITING/.test(body),
+      hasOfflineFallback: /offline\.html/.test(body)
+    };
+  });
+
+  out.offlineDoc = await page.evaluate(async () => {
+    const r = await fetch("/offline.html", { cache: "no-store" });
+    const t = await r.text();
+    return { status: r.status, bytes: t.length, text: t.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 300) };
+  });
+
+  out.caches = await page.evaluate(async () => {
     const out = [];
     for (const name of await caches.keys()) {
       const cache = await caches.open(name);
-      const keys = await cache.keys();
       const entries = [];
-      for (const req of keys) {
+      for (const req of await cache.keys()) {
         const res = await cache.match(req);
         let bytes = -1;
         try { bytes = (await res.clone().arrayBuffer()).byteLength; } catch (e) {}
-        entries.push({ url: req.url.replace(location.origin, ""), bytes, status: res.status });
+        entries.push({ url: req.url.replace(location.origin, ""), bytes });
       }
-      out.push({ name, count: entries.length, entries });
+      out.push({ name, count: entries.length, bytes: entries.reduce((s, e) => s + Math.max(0, e.bytes), 0), entries });
     }
     return out;
   });
-}
 
-async function audit(origin, label, browser) {
-  const result = { label, origin, errors: [], routes: [], assets: [], sw: {} };
-  const context = await browser.newContext();
-  const page = await context.newPage();
-  const consoleErrors = [];
-  page.on("console", (m) => { if (m.type() === "error") consoleErrors.push(m.text().slice(0, 160)); });
-  page.on("pageerror", (e) => consoleErrors.push("pageerror: " + String(e).slice(0, 160)));
+  /* Does the page load the precached pwa assets with the same ?v= key? */
+  out.pwaAssetRequests = await page.evaluate(() =>
+    performance.getEntriesByType("resource").map((e) => e.name.replace(location.origin, ""))
+      .filter((u) => /pwa\.(css|js)/.test(u)));
 
-  await page.goto(origin + "/", { waitUntil: "domcontentloaded", timeout: 45000 });
-  result.sw.registered = await safeEval(page, async () => {
-    if (!("serviceWorker" in navigator)) return { supported: false };
-    const reg = await Promise.race([
-      navigator.serviceWorker.ready,
-      new Promise((r) => setTimeout(() => r(null), 10000))
-    ]);
-    if (!reg) return { supported: true, ready: false };
+  out.install = await page.evaluate(async () => {
+    const link = document.querySelector('link[rel="manifest"]');
+    const theme = document.querySelector('meta[name="theme-color"]');
+    const apple = document.querySelector('link[rel="apple-touch-icon"]');
+    const cap = document.querySelector('meta[name="apple-mobile-web-app-capable"], meta[name="mobile-web-app-capable"]');
+    let manifest = null;
+    if (link) { try { manifest = await (await fetch(link.href)).json(); } catch (e) {} }
     return {
-      supported: true, ready: true, scope: reg.scope,
-      scriptURL: (reg.active && reg.active.scriptURL) || "",
-      state: (reg.active && reg.active.state) || ""
+      manifestHref: link ? link.getAttribute("href") : null,
+      themeColor: theme ? theme.getAttribute("content") : null,
+      appleTouchIcon: apple ? apple.getAttribute("href") : null,
+      standaloneMeta: cap ? cap.getAttribute("content") : null,
+      display: manifest && manifest.display,
+      startUrl: manifest && manifest.start_url,
+      scope: manifest && manifest.scope,
+      lang: manifest && manifest.lang,
+      dir: manifest && manifest.dir,
+      icons: manifest ? (manifest.icons || []).map((i) => i.sizes + "/" + (i.purpose || "any")) : [],
+      shortcuts: manifest ? (manifest.shortcuts || []).length : 0
     };
   });
-  await page.reload({ waitUntil: "domcontentloaded", timeout: 45000 });
-  result.sw.controller = await safeEval(page, () => !!navigator.serviceWorker.controller);
 
-  try { result.caches = await measureCaches(page); } catch (e) { result.errors.push("caches: " + e.message); }
-
-  /* Chrome's own installability verdict + parsed manifest. */
+  const cdp = await ctx.newCDPSession(page);
   try {
-    const cdp = await context.newCDPSession(page);
-    const man = await cdp.send("Page.getAppManifest");
-    result.install = {
-      manifestUrl: man.url,
-      parseErrors: (man.errors || []).map((e) => e.message),
-      displayMode: (man.data || "").includes('"display"') ? JSON.parse(man.data).display : null,
-      iconCount: ((man.data && JSON.parse(man.data).icons) || []).length
-    };
     const inst = await cdp.send("Page.getInstallabilityErrors");
-    result.install.errors = (inst.installabilityErrors || []).map((e) => e.errorId);
-    try {
-      const icons = await cdp.send("Page.getManifestIcons");
-      result.install.primaryIconBytes = icons.primaryIcon ? Math.round(icons.primaryIcon.length * 0.75) : 0;
-    } catch (e) {}
-  } catch (e) { result.errors.push("cdp: " + e.message); }
+    out.install.errors = (inst.installabilityErrors || []).map((e) => e.errorId);
+    const man = await cdp.send("Page.getAppManifest");
+    out.install.parseErrors = (man.errors || []).map((e) => e.message);
+    const icons = await cdp.send("Page.getManifestIcons");
+    out.install.primaryIconBytes = icons.primaryIcon ? Math.round(icons.primaryIcon.length * 0.75) : 0;
+  } catch (e) { out.errors.push("cdp: " + e.message); }
 
-  /* Real offline navigation. */
-  await context.setOffline(true);
-  for (const path of ROUTES) {
-    const row = { path };
-    const before = consoleErrors.length;
-    try {
-      const res = await page.goto(origin + path, { waitUntil: "domcontentloaded", timeout: 20000 });
-      row.httpStatus = res ? res.status() : null;
-      await page.waitForTimeout(250);
-      const snap = await safeEval(page, () => {
-        const h1 = document.querySelector("h1");
-        const body = document.body;
-        const text = (body && body.innerText || "").replace(/\s+/g, " ").trim();
-        return {
-          title: document.title,
-          h1: h1 ? h1.textContent.trim().slice(0, 80) : "",
-          textLen: text.length,
-          sample: text.slice(0, 120),
-          hasNav: !!document.querySelector("nav, .site-foot"),
-          styled: getComputedStyle(document.body).backgroundColor
-        };
-      });
-      Object.assign(row, snap);
-      row.blank = snap.textLen < 40;
-      row.newConsoleErrors = consoleErrors.slice(before);
-    } catch (e) {
-      row.failed = String(e.message).split("\n")[0].slice(0, 140);
-      row.blank = true;
-    }
-    result.routes.push(row);
+  await ctx.close();
+
+  /* ---------- phase 2: real outage, same profile ---------- */
+  ctx = await chromium.launchPersistentContext(profile, { args: OFFLINE_ARGS });
+  page = await ctx.newPage();
+  let reachedHome = false;
+  try {
+    const res = await page.goto(origin + "/", { waitUntil: "domcontentloaded", timeout: 25000 });
+    out.offlineHome = { status: res && res.status(), ...(await page.evaluate(snapshot)) };
+    reachedHome = true;
+  } catch (e) { out.offlineHome = { error: e.message.split("\n")[0].slice(0, 90) }; }
+
+  if (reachedHome) {
+    out.cacheDiagnostics = await page.evaluate(async () => {
+      const names = await caches.keys();
+      const shellName = names.find((n) => n.includes("shell"));
+      const runtimeName = names.find((n) => n.includes("runtime"));
+      const shell = shellName ? await caches.open(shellName) : null;
+      const runtime = runtimeName ? await caches.open(runtimeName) : null;
+      const hit = async (c, k) => { if (!c) return null; const r = await c.match(k); return r ? r.status : null; };
+      return {
+        shellName, runtimeName,
+        shellCount: shell ? (await shell.keys()).length : 0,
+        offlineString: await hit(shell, "/offline.html"),
+        offlineRequest: await hit(shell, new Request("/offline.html")),
+        runtimeLearn: await hit(runtime, "/learn/"),
+        runtimeCalc: await hit(runtime, "/calculators/")
+      };
+    });
+    out.offlineAssets = await page.evaluate(async () => {
+      const out = [];
+      for (const p of ["/assets/core.js", "/media/icon-192.png", "/manifest.webmanifest"]) {
+        try { const r = await fetch(p); const b = await r.arrayBuffer(); out.push({ path: p, status: r.status, bytes: b.byteLength }); }
+        catch (e) { out.push({ path: p, error: e.name }); }
+      }
+      return out;
+    });
   }
 
-  /* Which assets resolve from cache while offline. */
-  result.assets = await safeEval(page, async (list) => {
-    const out = [];
-    for (const path of list) {
-      try {
-        const res = await fetch(path, { cache: "no-store" });
-        const buf = await res.arrayBuffer();
-        out.push({ path, status: res.status, bytes: buf.byteLength });
-      } catch (e) { out.push({ path, status: 0, error: String(e).slice(0, 80) }); }
+  for (const path of OFFLINE_ROUTES) {
+    const row = { path };
+    try {
+      const res = await page.goto(origin + path, { waitUntil: "domcontentloaded", timeout: 20000 });
+      row.status = res && res.status();
+      Object.assign(row, await page.evaluate(snapshot));
+      row.blank = row.textLen < 40;
+    } catch (e) {
+      row.error = e.message.split("\n")[0].slice(0, 80);
+      row.blank = true;
     }
-    return out;
-  }, ASSETS);
+    out.offlineRoutes.push(row);
+  }
+  await ctx.close();
 
-  await context.close();
-  return result;
+  /* ---------- mobile install pass ---------- */
+  const mobile = await chromium.launch({ args: ["--no-sandbox"] });
+  const mctx = await mobile.newContext({ ...devices["iPhone 13"] });
+  const mpage = await mctx.newPage();
+  try {
+    await mpage.goto(origin + "/?pwa=install", { waitUntil: "domcontentloaded", timeout: 45000 });
+    await mpage.waitForTimeout(1500);
+    out.mobile = await mpage.evaluate(() => {
+      const btn = document.querySelector("#pwa-install-btn");
+      const hint = document.querySelector("#pwa-hint");
+      return {
+        installButton: btn ? btn.textContent.trim().slice(0, 60) : null,
+        installVisible: btn ? !!(btn.offsetWidth || btn.offsetHeight) : false,
+        hintText: hint ? hint.textContent.trim().slice(0, 80) : null,
+        viewportMeta: (document.querySelector('meta[name="viewport"]') || {}).content || null,
+        appleTouchIcon: !!document.querySelector('link[rel="apple-touch-icon"]'),
+        themeColor: (document.querySelector('meta[name="theme-color"]') || {}).content || null,
+        standaloneDisplay: matchMedia("(display-mode: standalone)").matches
+      };
+    });
+  } catch (e) { out.errors.push("mobile: " + e.message.slice(0, 90)); }
+  await mobile.close();
+
+  return out;
 }
 
 (async () => {
   const argv = process.argv.slice(2);
-  const jsonIdx = argv.indexOf("--json");
-  const jsonPath = jsonIdx >= 0 ? argv[jsonIdx + 1] : "/tmp/live-pwa.json";
-  const picks = argv.filter((a, i) => !a.startsWith("--") && i !== jsonIdx + 1);
+  const ji = argv.indexOf("--json");
+  const jsonPath = ji >= 0 ? argv[ji + 1] : "/tmp/live-pwa.json";
+  const picks = argv.filter((a, i) => !a.startsWith("--") && i !== ji + 1);
   const targets = picks.length
-    ? picks.map((o) => ({ label: o.includes("auditdose-en") ? "en" : "ar", origin: o.replace(/\/$/, "") }))
+    ? picks.map((o) => ({ label: /auditdose-en/.test(o) ? "en" : "ar", origin: o.replace(/\/$/, "") }))
     : Object.entries(ORIGINS).map(([label, origin]) => ({ label, origin }));
 
-  const browser = await chromium.launch({ args: ["--no-sandbox"] });
   const out = [];
   for (const t of targets) {
-    process.stderr.write("auditing " + t.origin + " ...\n");
-    try { out.push(await audit(t.origin, t.label, browser)); }
+    process.stderr.write("auditing " + t.origin + " (online -> outage) ...\n");
+    try { out.push(await auditOrigin(t.label, t.origin)); }
     catch (e) { out.push({ label: t.label, origin: t.origin, fatal: String(e).slice(0, 300) }); }
   }
-  await browser.close();
   fs.writeFileSync(jsonPath, JSON.stringify(out, null, 1));
 
   for (const r of out) {
     if (r.fatal) { console.log(r.label + ": FATAL " + r.fatal); continue; }
-    console.log("\n=== " + r.label + " " + r.origin + " ===");
-    console.log("SW ready=" + (r.sw.ready) + " controller=" + r.sw.controller + " scope=" + r.sw.scope);
-    for (const c of r.caches || [])
-      console.log("  cache " + c.name + ": " + c.count + " entries" +
-        (c.entries.filter((e) => e.bytes === 0).length
-          ? " | EMPTY: " + c.entries.filter((e) => e.bytes === 0).map((e) => e.url).join(", ")
-          : ""));
-    console.log("  installability errors: " + JSON.stringify((r.install && r.install.errors) || []) +
-      " manifestErrors=" + JSON.stringify((r.install && r.install.parseErrors) || []));
-    console.log("  offline routes:");
-    for (const row of r.routes)
-      console.log("   " + (row.blank ? "BLANK" : " ok  ") + " " + row.path.padEnd(24) +
-        " status=" + (row.httpStatus || row.failed || "-") +
-        " textLen=" + (row.textLen || 0) + " h1=" + JSON.stringify(row.h1 || "") +
-        (row.newConsoleErrors && row.newConsoleErrors.length ? " errs=" + row.newConsoleErrors.length : ""));
-    console.log("  offline assets: " + r.assets.map((a) => a.path + "=" + (a.status || a.error)).join(" "));
+    console.log("\n===== " + r.label + " " + r.origin + " =====");
+    console.log("sw: controlled=" + r.sw.controlled + " version=" + r.swFile.version +
+      " cache-control=" + r.swFile.cacheControl + " skipWaiting=" + r.swFile.hasSkipWaiting);
+    console.log("precache(" + r.swFile.shell.length + "): " + r.swFile.shell.join(" "));
+    console.log("offline.html: status=" + r.offlineDoc.status + " bytes=" + r.offlineDoc.bytes +
+      " text=" + JSON.stringify(r.offlineDoc.text.slice(0, 80)));
+    for (const c of r.caches) console.log("cache " + c.name + ": " + c.count + " entries, " + c.bytes + " bytes");
+    console.log("pwa asset requests: " + JSON.stringify(r.pwaAssetRequests));
+    console.log("install: " + JSON.stringify({ ...r.install, icons: r.install.icons, shortcuts: r.install.shortcuts }));
+    console.log("offline home: " + JSON.stringify(r.offlineHome));
+    if (r.cacheDiagnostics) console.log("cache diag: " + JSON.stringify(r.cacheDiagnostics));
+    if (r.offlineAssets) console.log("offline assets: " + r.offlineAssets.map((a) => a.path + "=" + (a.status || a.error)).join(" "));
+    console.log("offline routes:");
+    for (const row of r.offlineRoutes)
+      console.log("  " + (row.blank ? "BLANK " : "ok    ") + row.path.padEnd(22) +
+        " status=" + (row.status || row.error || "-") + " textLen=" + (row.textLen || 0) +
+        " h1=" + JSON.stringify(row.h1 || ""));
+    console.log("mobile: " + JSON.stringify(r.mobile));
+    if (r.errors.length) console.log("errors: " + JSON.stringify(r.errors));
   }
   console.log("\nJSON: " + jsonPath);
 })();
