@@ -26,7 +26,8 @@ const suites = [
   ['response headers (CSP + HSTS enforced locally, both locales)', './suite-headers'],
   ['content parity (Arabic vs English, section by section)', './suite-parity'],
   ['truthfulness (404 entry points, resume strip, /videos/ headings + counts)', './suite-truthfulness'],
-  ['seo metadata (canonical, hreflang, OG, JSON-LD, sitemap)', './suite-seo']
+  ['seo metadata (canonical, hreflang, OG, JSON-LD, sitemap)', './suite-seo'],
+  ['search quality (cross-language, codes, phrasings, both locales)', './suite-search']
 ];
 
 (async () => {
