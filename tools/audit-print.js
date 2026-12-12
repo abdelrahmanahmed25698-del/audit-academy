@@ -99,14 +99,25 @@ function probe() {
   const CHROME = ['.mast', '.rail', '.site-foot', '.mast-tools', '.breadcrumbs', '.filter-row',
     '.actions', '.view-head', '.veil', 'nav', 'footer', 'aside', 'video', 'iframe',
     'button', 'input', 'select', 'textarea', 'form'];
+  /* Containers whose presence on paper is always a defect. `.view-head` and `form` are excluded:
+     a printed page title/description is useful, and a <form> wrapper carries no visible chrome by
+     itself. Their surviving controls are counted separately by interactiveVisible. */
+  const CHROME_SERIOUS = ['.mast', '.rail', '.site-foot', '.mast-tools', '.breadcrumbs', '.filter-row',
+    '.actions', '.veil', 'nav', 'footer', 'aside', 'video', 'iframe', 'button', 'input', 'select',
+    'textarea'];
   const chrome = {};
   for (const sel of CHROME) {
     const hits = [...document.querySelectorAll(sel)].filter(el => seen(el));
     if (hits.length) chrome[sel] = hits.length;
   }
+  const chromeSerious = CHROME_SERIOUS.filter(sel => chrome[sel]);
 
-  const ANSWER = ['.feedback-box', '[data-correct]', '.as-card-body', '.ix-body',
-    '.est-answer', '.answer', '.solution', '.quiz-answer', '.marking-guide'];
+  /* Real answer surfaces only. `[data-correct]` sits on the question wrapper (div.q) and renders
+     plain black text, `.ix-body`/`.as-card-body` are study content — counting them reported
+     spoilers that a reader cannot actually see. */
+  const ANSWER = ['.feedback-box', '.as-feedback', '.est-answer', '.answer', '.solution',
+    '.quiz-answer', '.marking-guide', '[data-answer]:not([data-revealed])',
+    '.opt.good', '.opt.bad', '.opt[aria-pressed="true"]', '.sim-opt.picked-good'];
   const spoilers = [];
   for (const sel of ANSWER) {
     for (const el of document.querySelectorAll(sel)) {
@@ -153,6 +164,7 @@ function probe() {
     gradients,
     images,
     chrome,
+    chromeSerious,
     interactiveVisible: [...document.querySelectorAll('button,input,select,textarea')].filter(el => seen(el)).length,
     linksVisible: [...document.querySelectorAll('a[href]')].filter(el => seen(el)).length,
     overflow: [...new Set(overflow)].slice(0, 6),
@@ -270,7 +282,7 @@ async function run() {
   for (const r of results) {
     if (r.error) { add('ERROR', r.locale, r.route, 'route did not load: ' + r.error); continue; }
     const chromeKeys = Object.keys(r.chrome || {});
-    if (chromeKeys.length) {
+    if (chromeKeys.length && r.chromeSerious && r.chromeSerious.length) {
       add(r.interactiveVisible > 3 ? 'ERROR' : 'MAJOR', r.locale, r.route,
         `${r.interactiveVisible} interactive controls still print (chrome: ${chromeKeys.join(', ')})`);
     }
