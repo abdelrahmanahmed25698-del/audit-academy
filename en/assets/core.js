@@ -284,7 +284,10 @@ const Academy = (() => {
   }
   function unpackCode(value) {
     const invalid = () => { throw new Error("That restore code is not valid — check that you copied all of it."); };
-    const raw = String(value ?? "").replace(/[\s\u200e\u200f\u2066-\u2069_-]+/g, "").toUpperCase();
+    /* Crockford-style tolerance before the prefix test: a learner who retypes
+       1 as I/L or 0 as O still restores, because those letters never appear in
+       the alphabet this code is written in. */
+    const raw = String(value ?? "").replace(/[\s\u200e\u200f\u2066-\u2069_-]+/g, "").toUpperCase().replace(/[IL]/g, "1").replace(/O/g, "0");
     if (!raw) throw new Error("Paste a restore code first.");
     if (raw.length > codeMaxLength) throw new Error("This code is longer than any code this Academy issues.");
     if (!raw.startsWith(codePrefix)) invalid();
