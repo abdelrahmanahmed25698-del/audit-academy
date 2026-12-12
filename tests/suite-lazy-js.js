@@ -151,15 +151,18 @@ async function runRoute(browser, locale, route, label, results) {
         ok(narrowed > 0 && narrowed < before, 'the query "' + term + '" narrows ' + before + ' items to ' + narrowed);
         await page.fill('#view-' + route + ' [data-q]', '');
         await page.waitForFunction(r => document.getElementById('view-' + r).querySelectorAll('.doc-row,.ix-card').length > 5, route, { timeout: 10000 });
-        // The status chips are the route's second filter surface.
-        const chip = '#view-' + route + ' [data-status="all"]';
-        await page.click(chip);
-        await page.waitForFunction(r => {
-          const button = document.querySelector('#view-' + r + ' [data-status="all"]');
-          return button && button.getAttribute('aria-pressed') === 'true';
-        }, route, { timeout: 10000 });
-        const widened = await rows();
-        ok(widened >= before, 'the status filter re-includes hidden items (' + widened + ' ≥ ' + before + ')');
+        // The second filter surface differs by route: standards filters by status,
+        // the item exam by topic family. Both are chips drawn by the eager module.
+        const chipSelector = route === 'standards' ? '[data-status="all"]' : '[data-fam]:not([data-fam="all"])';
+        ok(Boolean(await page.$('#view-' + route + ' ' + chipSelector)), 'the route renders a second filter chip');
+        await page.click('#view-' + route + ' ' + chipSelector);
+        await page.waitForFunction(({ r, sel }) => {
+          const element = document.querySelector('#view-' + r + ' ' + sel);
+          return element && element.getAttribute('aria-pressed') === 'true';
+        }, { r: route, sel: chipSelector }, { timeout: 10000 });
+        const filtered = await rows();
+        if (route === 'standards') ok(filtered >= before, 'the status filter re-includes hidden items (' + filtered + ' ≥ ' + before + ')');
+        else ok(filtered > 0 && filtered < before, 'the topic chip narrows ' + before + ' items to ' + filtered);
       });
     }
 
