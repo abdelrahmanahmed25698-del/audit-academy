@@ -84,9 +84,22 @@ function check(label, actual, expected) {
     const page = await ctx.newPage();
     const pageErrors = [];
     page.on('pageerror', e => pageErrors.push(String(e)));
+    page.on('console', m => { if (m.type() === 'error') console.log('  CONSOLE ERROR:', m.text()); });
+    page.on('requestfailed', r => console.log('  REQUEST FAILED:', r.url(), r.failure() && r.failure().errorText));
+    page.on('response', r => { if (r.status() >= 400) console.log('  HTTP', r.status(), r.url()); });
 
     await page.goto(`${base}/index.html#progress`, { waitUntil: 'load' });
-    await page.waitForSelector('#export-progress', { timeout: 20000 });
+    try {
+      await page.waitForSelector('#export-progress', { timeout: 20000 });
+    } catch (err) {
+      const bodyText = await page.evaluate(() => document.body ? document.body.innerText.slice(0, 400) : '(no body)');
+      const mainHtml = await page.evaluate(() => { const m = document.getElementById('main'); return m ? m.innerHTML.slice(0, 400) : '(no #main)'; });
+      console.log('  DIAG url:', page.url());
+      console.log('  DIAG pageerrors:', JSON.stringify(pageErrors));
+      console.log('  DIAG body text:', JSON.stringify(bodyText));
+      console.log('  DIAG #main html:', JSON.stringify(mainHtml));
+      throw err;
+    }
 
     const [download] = await Promise.all([
       page.waitForEvent('download', { timeout: 20000 }),
