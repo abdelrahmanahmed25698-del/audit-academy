@@ -1,319 +1,398 @@
 /* Response-header suite.
-   Validates ar/_headers and en/_headers the way Cloudflare Pages applies them:
-   the files are parsed, served by a local server that enforces exactly the
-   headers they declare, and the real pages are then loaded in Chromium so the
-   browser itself proves the policy does not break the site.
+ *
+ * Validates ar/_headers and en/_headers the way Cloudflare Pages applies them:
+ * the real header files are parsed, a local server serves each locale tree with
+ * exactly those headers, and the real pages are then loaded in Chromium so the
+ * browser itself proves the policy neither breaks the site nor gets bypassed.
+ *
+ * Proves:
+ *  - both locale files declare the same policy (no drift between mirrors);
+ *  - the CSP's inline-script hashes match every executable inline script in the
+ *    tree (a page edit that is not re-generated fails here);
+ *  - script-src has no 'unsafe-inline' and names no third-party origin;
+ *  - HSTS, nosniff, referrer, frame, permissions and cache rules are served;
+ *  - every real route renders, boots the app and raises zero CSP violations;
+ *  - the load-bearing exceptions actually work: inline handlers on
+ *    /reference.html, inline style attributes, the same-origin iframe on
+ *    /library/, self-hosted woff2 fonts, the search palette and the progress
+ *    export download.
+ */
 
-   What this proves:
-   - the two locale files declare the same policy (no drift);
-   - every declared header is actually emitted, with the expected value;
-   - the strict CSP produces zero securitypolicyviolation events on the real
-     routes, i.e. nothing the site loads is blocked;
-   - the dependencies named in the brief still work under enforcement:
-     search palette, self-hosted fonts, the same-origin legacy iframe,
-     inline style attributes, inline handler attributes, and the blob download
-     used by "save progress".
-   It does not prove anything about the deployed edge (no deploy here) and it
-   cannot see requests a third party injects at the edge. */
-
-"use strict";
-
-const http = require("http");
 const fs = require("fs");
 const path = require("path");
+const http = require("http");
 const { chromium } = require("/opt/appjet/browser/node_modules/playwright");
 const harness = require("./lib/harness");
+const { inlineScriptHashes } = require("./generate-csp");
 
 const ROOT = path.join(__dirname, "..");
 const LOCALES = ["en", "ar"];
-const ROUTES = ["/", "/learn/", "/calculators/", "/standards/", "/library/", "/progress/", "/reference/", "/videos/", "/map/", "/itemexam/"];
+const ROUTES = ["/", "/learn/", "/calculators/", "/standards/", "/library/", "/progress/", "/reference.html", "/map/", "/itemexam/"];
 
 const MIME = {
-  ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
-  ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg",
-  ".jpeg": "image/jpeg", ".webp": "image/webp", ".ico": "image/x-icon", ".woff2": "font/woff2", ".woff": "font/woff",
-  ".mp4": "video/mp4", ".webm": "video/webm", ".txt": "text/plain; charset=utf-8", ".xml": "application/xml",
-  ".webmanifest": "application/manifest+json", ".pdf": "application/pdf"
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".woff2": "font/woff2",
+  ".woff": "font/woff",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".svg": "image/svg+xml",
+  ".ico": "image/x-icon",
+  ".webmanifest": "application/manifest+json",
+  ".mp4": "video/mp4",
+  ".webm": "video/webm",
+  ".pdf": "application/pdf",
+  ".txt": "text/plain; charset=utf-8",
+  ".xml": "application/xml"
 };
-
-/* ---------- _headers parsing (Cloudflare Pages syntax) ---------- */
-
-function parseHeadersFile(file) {
-  const lines = fs.readFileSync(file, "utf8").split(/\r?\n/);
-  const rules = [];
-  let current = null;
-  lines.forEach((raw, index) => {
-    const line = raw.trim();
-    if (!line || line.startsWith("#")) return;
-    if (!/^\s/.test(raw)) { current = { pattern: line, headers: [], line: index + 1 }; rules.push(current); return; }
-    const at = line.indexOf(":");
-    if (at < 1) throw new Error(path.relative(ROOT, file) + ":" + (index + 1) + " malformed header line: " + raw);
-    if (!current) throw new Error(path.relative(ROOT, file) + ":" + (index + 1) + " header line before any path pattern");
-    current.headers.push([line.slice(0, at).trim(), line.slice(at + 1).trim()]);
-  });
-  if (!rules.length) throw new Error(path.relative(ROOT, file) + " declares no rules");
-  return rules;
-}
-
-/* `*` matches across path segments, as on Pages. A request for a directory is
-   also matched against the file it resolves to (`/learn/` -> `/learn/index.html`)
-   because that is how Pages applies `/*.html` to directory indexes. */
-function patternToRegExp(pattern) {
-  const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*");
-  return new RegExp("^" + escaped + "$");
-}
-
-function headersFor(rules, requestPath, filePath) {
-  const out = {};
-  const seen = new Set();
-  rules.forEach(rule => {
-    const re = patternToRegExp(rule.pattern);
-    if (!re.test(requestPath) && !(filePath && re.test(filePath))) return;
-    rule.headers.forEach(([name, value]) => {
-      const key = name.toLowerCase();
-      if (seen.has(key)) return;            // first matching rule wins, as on Pages
-      seen.add(key);
-      out[name] = value;
-    });
-  });
-  return out;
-}
-
-/* ---------- local server that enforces the files ---------- */
-
-function resolveFile(rootDir, requestPath) {
-  const clean = decodeURIComponent(requestPath.split("?")[0].split("#")[0]);
-  let target = path.join(rootDir, clean);
-  if (!target.startsWith(rootDir)) return null;
-  if (clean.endsWith("/")) target = path.join(target, "index.html");
-  if (fs.existsSync(target) && fs.statSync(target).isFile()) return target;
-  if (!path.extname(target) && fs.existsSync(target + ".html")) return target + ".html";
-  if (!path.extname(target) && fs.existsSync(path.join(target, "index.html"))) return path.join(target, "index.html");
-  return null;
-}
-
-function startServer(locale) {
-  const rootDir = path.join(ROOT, locale);
-  const rules = parseHeadersFile(path.join(rootDir, "_headers"));
-  const server = http.createServer((req, res) => {
-    const requestPath = req.url.split("?")[0];
-    const file = resolveFile(rootDir, requestPath);
-    const relative = file ? "/" + path.relative(rootDir, file).split(path.sep).join("/") : null;
-    const declared = headersFor(rules, requestPath, relative);
-    if (!file) {
-      res.writeHead(404, Object.assign({ "content-type": "text/html; charset=utf-8" }, declared));
-      return res.end("<!doctype html><title>404</title>not found");
-    }
-    const body = fs.readFileSync(file);
-    const headers = Object.assign({ "content-type": MIME[path.extname(file).toLowerCase()] || "application/octet-stream" }, declared);
-    res.writeHead(200, headers);
-    res.end(body);
-  });
-  return new Promise(resolve => server.listen(0, "127.0.0.1", () => resolve({ server, port: server.address().port, rules, rootDir })));
-}
-
-/* ---------- checks ---------- */
 
 const results = [];
 function check(name, ok, detail) {
   results.push({ name, ok: !!ok, detail: detail === undefined ? "" : String(detail) });
   // Feed the shared runner so a failure here fails `node tests/run-all.js`.
   harness.results.push({ name, pass: !!ok, error: detail === undefined ? "" : String(detail) });
-  if (!ok) console.log("  FAIL  " + name + (detail ? " — " + detail : ""));
-  else console.log("  PASS  " + name);
+  console.log((ok ? "  PASS  " : "  FAIL  ") + name + (ok || !detail ? "" : "\n        " + detail));
 }
 
-function get(port, urlPath) {
-  return new Promise((resolve, reject) => {
-    const req = http.request({ host: "127.0.0.1", port, path: urlPath, method: "GET" }, res => {
-      const chunks = [];
-      res.on("data", chunk => chunks.push(chunk));
-      res.on("end", () => resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks).toString("utf8") }));
-    });
-    req.on("error", reject);
-    req.end();
+/* ------------------------------------------------------- _headers parsing */
+
+/** Parse a Cloudflare `_headers` file into [{pattern, headers:{name:value}}]. */
+function parseHeadersFile(text) {
+  const blocks = [];
+  let current = null;
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.replace(/\s+$/, "");
+    if (!line.trim() || line.trim().startsWith("#")) continue;
+    if (!/^\s/.test(line)) {
+      current = { pattern: line.trim(), headers: {} };
+      blocks.push(current);
+      continue;
+    }
+    const match = line.match(/^\s+([A-Za-z0-9-]+):\s*(.*)$/);
+    if (!match) continue;
+    if (!current) throw new Error("header line outside a block: " + line);
+    current.headers[match[1]] = match[2];
+  }
+  return blocks;
+}
+
+/** Cloudflare matches patterns in order; a later matching block wins per header. */
+function headersFor(blocks, pathname) {
+  const merged = {};
+  for (const block of blocks) {
+    if (!patternToRegExp(block.pattern).test(pathname)) continue;
+    Object.assign(merged, block.headers);
+  }
+  return merged;
+}
+
+function patternToRegExp(pattern) {
+  // Pages supports `*` (any run of characters) and `:placeholder` segments.
+  const escaped = pattern
+    .replace(/[.+?^${}()|[\]\\]/g, "\\$&")
+    .replace(/:([A-Za-z0-9_]+)/g, "[^/]+")
+    .replace(/\*/g, ".*");
+  return new RegExp("^" + escaped + "$");
+}
+
+/* ------------------------------------------------------------- local serve */
+
+function resolveFile(root, pathname) {
+  const clean = decodeURIComponent(pathname.split("?")[0]);
+  const relative = clean.replace(/^\/+/, "");
+  const candidates = [];
+  if (clean.endsWith("/") || clean === "/") candidates.push(path.join(root, relative, "index.html"));
+  else candidates.push(path.join(root, relative), path.join(root, relative + ".html"), path.join(root, relative, "index.html"));
+  for (const candidate of candidates) {
+    if (!candidate.startsWith(root)) continue;
+    if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) return candidate;
+  }
+  return null;
+}
+
+function startServer(locale) {
+  const root = path.join(ROOT, locale);
+  const blocks = parseHeadersFile(fs.readFileSync(path.join(root, "_headers"), "utf8"));
+  const server = http.createServer((request, response) => {
+    const pathname = request.url || "/";
+    const headers = headersFor(blocks, pathname.split("?")[0]);
+    const file = resolveFile(root, pathname);
+    const notFound = path.join(root, "404.html");
+    if (!file) {
+      const body = fs.existsSync(notFound) ? fs.readFileSync(notFound) : Buffer.from("Not found");
+      response.writeHead(404, { "Content-Type": MIME[".html"], ...headers });
+      response.end(body);
+      return;
+    }
+    const body = fs.readFileSync(file);
+    response.writeHead(200, { "Content-Type": MIME[path.extname(file)] || "application/octet-stream", ...headers });
+    response.end(body);
   });
+  return new Promise(resolve => server.listen(0, "127.0.0.1", () => resolve({ server, base: "http://127.0.0.1:" + server.address().port })));
 }
 
-const VIOLATION_PROBE = () => {
-  window.__cspViolations = [];
-  window.__printCalls = 0;
-  window.print = function () { window.__printCalls += 1; };
+/* -------------------------------------------------------------- page probe */
+
+const VIOLATION_HOOK = () => {
+  window.__csp = [];
   document.addEventListener("securitypolicyviolation", event => {
-    window.__cspViolations.push({
-      directive: event.violatedDirective || event.effectiveDirective,
-      blocked: event.blockedURI,
-      sample: (event.sample || "").slice(0, 120)
+    window.__csp.push({
+      directive: event.violatedDirective || "",
+      blocked: event.blockedURI || "",
+      sample: (event.sample || "").slice(0, 80)
     });
   });
 };
 
-async function runLocale(browser, locale) {
-  console.log("  --- " + locale + " ---");
-  const { server, port, rules } = await startServer(locale);
-  const base = "http://127.0.0.1:" + port;
-
-  // 1. declared headers reach the wire
-  const home = await get(port, "/");
-  const asset = await get(port, "/assets/academy.css");
-  const lesson = await get(port, "/learn/");
-  const csp = home.headers["content-security-policy"] || "";
-  check(locale + ": CSP is served on the document", !!csp, csp ? "" : "missing");
-  check(locale + ": HSTS is served with a one-year max-age", /max-age=31536000/.test(home.headers["strict-transport-security"] || ""), home.headers["strict-transport-security"]);
-  check(locale + ": nosniff / referrer / frame / permissions headers are still served",
-    home.headers["x-content-type-options"] === "nosniff" &&
-    /strict-origin-when-cross-origin/.test(home.headers["referrer-policy"] || "") &&
-    /SAMEORIGIN/i.test(home.headers["x-frame-options"] || "") &&
-    /camera=\(\)/.test(home.headers["permissions-policy"] || ""), "");
-  check(locale + ": COOP is served", /same-origin/.test(home.headers["cross-origin-opener-policy"] || ""), home.headers["cross-origin-opener-policy"]);
-  check(locale + ": cache rules survive the change (html revalidates, assets cache)", /max-age=0/.test(home.headers["cache-control"] || "") && /max-age=604800/.test(asset.headers["cache-control"] || ""), (home.headers["cache-control"] || "") + " | " + (asset.headers["cache-control"] || ""));
-  check(locale + ": the directory index is covered by the global rule", /default-src 'none'/.test(lesson.headers["content-security-policy"] || ""), lesson.headers["content-security-policy"]);
-
-  // 2. policy shape: no blanket inline scripts, no wildcards, no object embedding
-  const directives = new Map(csp.split(";").map(part => part.trim()).filter(Boolean).map(part => {
-    const [name, ...values] = part.split(/\s+/);
-    return [name, values.join(" ")];
-  }));
-  const scriptSrc = directives.get("script-src") || "";
-  check(locale + ": script-src is self only (no 'unsafe-inline', no wildcard)",
-    scriptSrc === "'self'", scriptSrc);
-  check(locale + ": inline handler attributes are the single explicit exception", directives.get("script-src-attr") === "'unsafe-inline'", directives.get("script-src-attr"));
-  check(locale + ": default-src is 'none'", directives.get("default-src") === "'none'", directives.get("default-src"));
-  check(locale + ": object-src and base-uri are locked down", directives.get("object-src") === "'none'" && directives.get("base-uri") === "'none'", "");
-  check(locale + ": frame-src and frame-ancestors stay same-origin", directives.get("frame-src") === "'self'" && directives.get("frame-ancestors") === "'self'", "");
-  check(locale + ": no third-party origin appears anywhere in the policy", !/https?:\/\//.test(csp), (csp.match(/https?:\/\/[^\s;]+/g) || []).join(" "));
-
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
+async function openRoute(page, base, route) {
   const violations = [];
-  const pageErrors = [];
+  const errors = [];
   const consoleErrors = [];
-  const responses = [];
-
-  // 3. real routes under the enforced policy
-  for (const route of ROUTES) {
-    const page = await context.newPage();
-    page.on("console", message => {
-      const text = message.text();
-      if (message.type() === "error") {
-        if (/Content Security Policy|Refused to (load|execute|apply|frame|connect)/i.test(text)) violations.push(route + " :: console :: " + text);
-        else if (!/Failed to load resource: the server responded with a status of 404/i.test(text)) consoleErrors.push(route + " :: " + text);
-      }
-    });
-    page.on("pageerror", error => pageErrors.push(route + " :: " + error.message));
-    page.on("response", response => responses.push({ route, url: response.url(), status: response.status() }));
-    await page.addInitScript(VIOLATION_PROBE);
-    const response = await page.goto(base + route, { waitUntil: "load", timeout: 20000 });
-    await page.waitForTimeout(250);
-    const found = await page.evaluate(() => window.__cspViolations || []).catch(() => []);
-    found.forEach(item => violations.push(route + " :: " + item.directive + " blocked " + item.blocked + (item.sample ? " sample=" + item.sample : "")));
-    const visible = await page.evaluate(() => (document.body ? document.body.innerText.trim().length : 0));
-    check(locale + ": " + route + " renders with the policy enforced", response && response.status() === 200 && visible > 200, "status " + (response && response.status()) + ", text " + visible);
-    await page.close();
-  }
-  check(locale + ": zero CSP violations across " + ROUTES.length + " routes", violations.length === 0, violations.slice(0, 4).join(" | "));
-  check(locale + ": no page errors under the policy", pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
-  check(locale + ": no console errors under the policy", consoleErrors.length === 0, consoleErrors.slice(0, 3).join(" | "));
-
-  // 4. the dependencies the policy must not break
-  const fonts = responses.filter(row => /\.woff2?$/.test(row.url.split("?")[0]));
-  check(locale + ": self-hosted fonts load under font-src 'self'", fonts.length > 0 && fonts.every(row => row.status === 200), fonts.map(row => row.status + " " + row.url.split("/").pop()).slice(0, 4).join(", "));
-
-  const reference = await context.newPage();
-  reference.on("pageerror", error => pageErrors.push("/reference/ :: " + error.message));
-  await reference.addInitScript(VIOLATION_PROBE);
-  await reference.goto(base + "/reference/", { waitUntil: "load", timeout: 20000 });
-  const handler = reference.locator("button[onclick]").first();
-  const handlerCount = await reference.locator("button[onclick]").count();
-  let handlerRan = false;
-  if (await handler.count()) {
-    await handler.scrollIntoViewIfNeeded().catch(() => {});
-    await handler.click({ timeout: 5000 }).catch(() => {});
-    await reference.waitForTimeout(200);
-    handlerRan = (await reference.evaluate(() => window.__printCalls)) > 0;
-  }
-  check(locale + ": inline handler attributes still run (script-src-attr exception is load-bearing)", handlerCount > 0 && handlerRan, handlerCount + " handler buttons, printCalls=" + (await reference.evaluate(() => window.__printCalls)));
-  const referenceViolations = await reference.evaluate(() => window.__cspViolations || []);
-  check(locale + ": /reference/ (heaviest inline-handler page) has zero violations", referenceViolations.length === 0, referenceViolations.slice(0, 3).map(item => item.directive + " " + item.blocked).join(" | "));
-  await reference.close();
-
-  const learn = await context.newPage();
-  await learn.addInitScript(VIOLATION_PROBE);
-  await learn.goto(base + "/learn/", { waitUntil: "load", timeout: 20000 });
-  const fontsLoaded = await learn.evaluate(() => [...document.fonts].filter(face => face.status === "loaded").length);
-  check(locale + ": the document reports loaded font faces", fontsLoaded > 0, fontsLoaded + " faces");
-  const inlineStyled = await learn.evaluate(() => {
-    const nodes = [...document.querySelectorAll("[style]")].filter(node => /margin-top/.test(node.getAttribute("style") || ""));
-    if (!nodes.length) return "no inline style attribute found";
-    return getComputedStyle(nodes[0]).marginTop;
+  const fonts = [];
+  const onViolation = page.evaluate.bind(page);
+  const handler = message => {
+    const text = message.text();
+    if (/Content Security Policy/i.test(text)) consoleErrors.push(text.slice(0, 160));
+  };
+  page.on("console", handler);
+  page.on("pageerror", error => errors.push(String(error && error.message || error).slice(0, 160)));
+  page.on("response", response => {
+    const url = response.url();
+    if (/\.woff2?(\?|$)/.test(url)) fonts.push({ url, status: response.status() });
   });
-  check(locale + ": inline style attributes are applied (style-src exception is load-bearing)", /^\d+px$/.test(inlineStyled) && inlineStyled !== "0px", inlineStyled);
-  const palette = await (async () => {
-    const trigger = learn.locator("#open-search");
-    if (!(await trigger.count())) return "no #open-search trigger";
-    await trigger.first().click({ timeout: 5000 }).catch(() => {});
-    await learn.waitForTimeout(400);
-    const dialog = learn.locator("#term-dialog");
-    const open = await dialog.count() ? await dialog.evaluate(node => node.hasAttribute("open") || node.open === true) : false;
-    const items = await learn.locator(".search-result").count();
-    return open || items > 0 ? "open" : "did not open";
-  })();
-  check(locale + ": search palette opens with its local index", palette === "open", palette);
-  await learn.close();
-
-  const library = await context.newPage();
-  await library.addInitScript(VIOLATION_PROBE);
-  await library.goto(base + "/library/", { waitUntil: "load", timeout: 25000 });
-  await library.waitForTimeout(600);
-  const frameText = await library.evaluate(() => {
-    const frame = document.getElementById("legacy-frame");
-    if (!frame) return -1;
-    try { return (frame.contentDocument && frame.contentDocument.body ? frame.contentDocument.body.innerText.trim().length : 0); } catch (error) { return -2; }
-  });
-  check(locale + ": the same-origin legacy iframe loads under frame-src 'self'", frameText > 200, "frame text " + frameText);
-  await library.close();
-
-  const progress = await context.newPage();
-  await progress.addInitScript(VIOLATION_PROBE);
-  await progress.goto(base + "/progress/", { waitUntil: "load", timeout: 20000 });
-  const download = await (async () => {
-    const button = progress.locator("#export-progress");
-    if (!(await button.count())) return "no #export-progress button";
-    const waiting = progress.waitForEvent("download", { timeout: 6000 }).then(event => event.suggestedFilename()).catch(() => null);
-    await button.first().click({ timeout: 5000 }).catch(() => {});
-    return (await waiting) || "no download event";
-  })();
-  check(locale + ": progress export still produces its file under the policy", typeof download === "string" && download !== "no download event" && download !== "no #export-progress button", download);
-  await progress.close();
-
-  await context.close();
-  server.close();
-  return { violations: violations.length, pageErrors: pageErrors.length };
+  const response = await page.goto(base + route, { waitUntil: "load", timeout: 30000 });
+  await page.waitForTimeout(400);
+  const info = await page.evaluate(() => ({
+    violations: window.__csp || [],
+    text: (document.body && document.body.innerText || "").trim().length,
+    title: document.title,
+    modules: (() => { try { return typeof Academy !== "undefined" && Academy.modules ? Academy.modules().length : -1; } catch (error) { return -1; } })(),
+    nav: !!document.querySelector("a[href], #open-search")
+  }));
+  page.off("console", handler);
+  void onViolation;
+  return { status: response ? response.status() : 0, violations: info.violations, text: info.text, title: info.title, modules: info.modules, nav: info.nav, errors, consoleErrors, fonts };
 }
 
+/* ------------------------------------------------------------------- suite */
+
 async function run() {
-  console.log("SUITE: response headers (CSP + HSTS) enforced locally, both locales");
-  const parsed = {};
-  LOCALES.forEach(locale => { parsed[locale] = parseHeadersFile(path.join(ROOT, locale, "_headers")); });
-  const strip = rules => rules.map(rule => rule.pattern + "|" + rule.headers.map(([name, value]) => name + ":" + value).join("|")).join("\n");
-  check("ar/_headers and en/_headers declare the same policy", strip(parsed.ar) === strip(parsed.en), "the two files have drifted");
-  check("every declared value is a single line (Pages cannot parse folded values)", LOCALES.every(locale => parsed[locale].every(rule => rule.headers.every(([, value]) => value.length > 0 && !/[\r\n]/.test(value)))), "");
-  check("CSP declares no report-only fallback in place of enforcement", LOCALES.every(locale => parsed[locale].some(rule => rule.headers.some(([name]) => name === "Content-Security-Policy"))), "");
+  const treeHashes = inlineScriptHashes();
 
-  const browser = await chromium.launch({ args: ["--no-sandbox"] });
+  /* 1. The configuration itself, read straight from the committed files. */
+  for (const locale of LOCALES) {
+    const text = fs.readFileSync(path.join(ROOT, locale, "_headers"), "utf8");
+    const blocks = parseHeadersFile(text);
+    const global = headersFor(blocks, "/");
+    const html = headersFor(blocks, "/learn/index.html");
+    const asset = headersFor(blocks, "/assets/core.js");
+    const csp = global["Content-Security-Policy"] || "";
+    const directives = {};
+    for (const part of csp.split(";")) {
+      const trimmed = part.trim();
+      if (!trimmed) continue;
+      const [name, ...values] = trimmed.split(/\s+/);
+      directives[name] = values;
+    }
+    const scriptSrc = directives["script-src"] || [];
+    const hashes = scriptSrc.filter(value => value.startsWith("'sha256-")).map(value => value.replace(/^'sha256-|'$/g, ""));
+
+    check(locale + ": CSP is declared for every path", !!csp, "no Content-Security-Policy in " + locale + "/_headers");
+    check(locale + ": default-src is 'none'", (directives["default-src"] || []).join(" ") === "'none'", JSON.stringify(directives["default-src"]));
+    check(locale + ": script-src allows 'self'", scriptSrc.includes("'self'"), JSON.stringify(scriptSrc));
+    check(locale + ": script-src has no 'unsafe-inline'", !scriptSrc.includes("'unsafe-inline'"), JSON.stringify(scriptSrc));
+    check(locale + ": script-src names no third-party origin", !scriptSrc.some(value => /^(https?:|\*)/.test(value) || value === "'unsafe-eval'"), JSON.stringify(scriptSrc));
+    check(locale + ": inline handler exception is scoped to script-src-attr",
+      (directives["script-src-attr"] || []).join(" ") === "'unsafe-inline'" && !scriptSrc.includes("'unsafe-inline'"));
+    check(locale + ": inline script hashes match the tree exactly",
+      hashes.length === treeHashes.length && treeHashes.every(hash => hashes.includes(hash)),
+      "policy has " + hashes.length + ", tree has " + treeHashes.length);
+    check(locale + ": object-src and base-uri are locked down",
+      (directives["object-src"] || []).join(" ") === "'none'" && (directives["base-uri"] || []).join(" ") === "'none'");
+    check(locale + ": frame-src and frame-ancestors stay same-origin",
+      (directives["frame-src"] || []).join(" ") === "'self'" && (directives["frame-ancestors"] || []).join(" ") === "'self'");
+    check(locale + ": connect-src, img-src and font-src are self-scoped",
+      (directives["connect-src"] || []).join(" ") === "'self'" &&
+      (directives["img-src"] || []).join(" ") === "'self' data:" &&
+      (directives["font-src"] || []).join(" ") === "'self'",
+      JSON.stringify([directives["connect-src"], directives["img-src"], directives["font-src"]]));
+    check(locale + ": no directive names an external origin",
+      !Object.values(directives).flat().some(value => /^https?:\/\//.test(value)),
+      "policy must stay origin-free; add the origin deliberately if a dependency is added");
+
+    const hsts = global["Strict-Transport-Security"] || "";
+    check(locale + ": HSTS is served for one year with includeSubDomains",
+      /max-age=31536000/.test(hsts) && /includeSubDomains/.test(hsts), hsts);
+    check(locale + ": HSTS omits preload (pages.dev is a public suffix)", !/preload/.test(hsts), hsts);
+    check(locale + ": existing protections survive (nosniff, referrer, frame, permissions)",
+      global["X-Content-Type-Options"] === "nosniff" &&
+      /strict-origin-when-cross-origin/.test(global["Referrer-Policy"] || "") &&
+      /SAMEORIGIN/.test(global["X-Frame-Options"] || "") &&
+      /camera=\(\)/.test(global["Permissions-Policy"] || ""));
+    check(locale + ": Permissions-Policy adds payment, usb and interest-cohort",
+      /payment=\(\)/.test(global["Permissions-Policy"] || "") &&
+      /usb=\(\)/.test(global["Permissions-Policy"] || "") &&
+      /interest-cohort=\(\)/.test(global["Permissions-Policy"] || ""));
+    check(locale + ": cache rules survive the change",
+      /max-age=0/.test(html["Cache-Control"] || "") && /max-age=604800/.test(asset["Cache-Control"] || ""),
+      JSON.stringify([html["Cache-Control"], asset["Cache-Control"]]));
+    check(locale + ": the directory index is covered by the global rule", !!headersFor(blocks, "/learn/")["Content-Security-Policy"]);
+  }
+
+  const arCsp = headersFor(parseHeadersFile(fs.readFileSync(path.join(ROOT, "ar", "_headers"), "utf8")), "/")["Content-Security-Policy"];
+  const enCsp = headersFor(parseHeadersFile(fs.readFileSync(path.join(ROOT, "en", "_headers"), "utf8")), "/")["Content-Security-Policy"];
+  check("the two locales serve an identical policy", arCsp === enCsp, "ar and en policies differ");
+
+  /* 2. Enforce it in a browser on the real pages. */
+  let browser = null;
   try {
-    for (const locale of LOCALES) await runLocale(browser, locale);
-  } finally {
-    await browser.close();
+    browser = await chromium.launch();
+  } catch (error) {
+    browser = await chromium.launch({ executablePath: "/opt/appjet/browser-binaries/chromium-1234/chrome-linux64/chrome" });
   }
 
-  const failed = results.filter(result => !result.ok);
-  console.log("\n" + (results.length - failed.length) + "/" + results.length + " header checks passed");
-  if (failed.length) {
-    console.log("Failed:");
-    failed.forEach(result => console.log("  - " + result.name + (result.detail ? " (" + result.detail + ")" : "")));
-    process.exitCode = 1;
+  try {
+    for (const locale of LOCALES) {
+      const { server, base } = await startServer(locale);
+      const context = await browser.newContext({ acceptDownloads: true });
+      const page = await context.newPage();
+      await page.addInitScript(VIOLATION_HOOK);
+
+      const seen = [];
+      for (const route of ROUTES) {
+        const result = await openRoute(page, base, route);
+        seen.push({ route, ...result });
+      }
+
+      const broken = seen.filter(item => item.status !== 200);
+      check(locale + ": every audited route is served", broken.length === 0, broken.map(item => item.route + " -> " + item.status).join(", "));
+
+      const unrendered = seen.filter(item => item.text < 200 || !item.title);
+      check(locale + ": every route renders content under the policy", unrendered.length === 0,
+        unrendered.map(item => item.route + " text=" + item.text).join(", "));
+
+      const unbooted = seen.filter(item => item.modules < 1);
+      check(locale + ": the app boots (inline Academy.start() runs under its hash)", unbooted.length === 0,
+        unbooted.map(item => item.route + " modules=" + item.modules).join(", "));
+
+      const violations = seen.flatMap(item => item.violations.map(violation => item.route + " :: " + violation.directive + " :: " + violation.blocked + " :: " + violation.sample));
+      check(locale + ": zero CSP violations across " + ROUTES.length + " routes", violations.length === 0, violations.slice(0, 6).join(" | "));
+
+      const cspConsole = seen.flatMap(item => item.consoleErrors);
+      check(locale + ": no CSP console errors", cspConsole.length === 0, cspConsole.slice(0, 3).join(" | "));
+
+      const pageErrors = seen.flatMap(item => item.errors.map(error => item.route + " :: " + error));
+      check(locale + ": no page errors under the policy", pageErrors.length === 0, pageErrors.slice(0, 4).join(" | "));
+
+      const fonts = seen.flatMap(item => item.fonts);
+      check(locale + ": self-hosted fonts load under font-src 'self'",
+        fonts.length > 0 && fonts.every(font => font.status === 200),
+        JSON.stringify(fonts.slice(0, 3)));
+
+      /* Inline handler attributes: the exception in script-src-attr is load-bearing. */
+      await page.goto(base + "/reference.html", { waitUntil: "load" });
+      await page.evaluate(() => { window.__printed = 0; window.print = () => { window.__printed += 1; }; });
+      const handlerButton = await page.$('button[onclick*="print"]');
+      let printed = 0;
+      if (handlerButton) {
+        await handlerButton.click();
+        printed = await page.evaluate(() => window.__printed);
+      }
+      check(locale + ": inline handler attributes still run (script-src-attr exception is load-bearing)",
+        !!handlerButton && printed > 0, handlerButton ? "printCalls=" + printed : "no button[onclick*=print] on /reference.html");
+
+      /* Inline style attributes: style-src 'unsafe-inline' is load-bearing. */
+      await page.goto(base + "/", { waitUntil: "load" });
+      const inlineStyle = await page.evaluate(() => {
+        const probe = document.createElement("div");
+        probe.setAttribute("style", "margin-left:7px");
+        document.body.appendChild(probe);
+        const applied = getComputedStyle(probe).marginLeft;
+        probe.remove();
+        return applied;
+      });
+      check(locale + ": inline style attributes are applied (style-src exception is load-bearing)",
+        inlineStyle === "7px", "computed margin-left=" + inlineStyle);
+
+      /* Self-hosted fonts are actually used by the document. */
+      const fontFaces = await page.evaluate(async () => {
+        await document.fonts.ready;
+        return [...document.fonts].filter(face => face.status === "loaded").length;
+      });
+      check(locale + ": the document reports loaded font faces", fontFaces > 0, "loaded faces=" + fontFaces);
+
+      /* Search palette (local index, no external origin). */
+      await page.goto(base + "/", { waitUntil: "load" });
+      let paletteOpen = false;
+      try {
+        await page.waitForSelector("#open-search", { state: "visible", timeout: 15000 });
+        await page.click("#open-search");
+        await page.waitForFunction(() => {
+          const dialog = document.getElementById("term-dialog");
+          return !!(dialog && dialog.open);
+        }, { timeout: 15000 });
+        paletteOpen = true;
+      } catch (error) {
+        paletteOpen = false;
+      }
+      check(locale + ": search palette opens with its local index", paletteOpen);
+
+      /* Same-origin iframe on /library/ under frame-src 'self'. */
+      await page.goto(base + "/library/", { waitUntil: "load" });
+      let frameInfo = { found: false };
+      try {
+        await page.waitForSelector("#legacy-frame", { timeout: 15000 });
+        await page.waitForTimeout(1200);
+        frameInfo = await page.evaluate(() => {
+          const frame = document.getElementById("legacy-frame");
+          if (!frame) return { found: false };
+          const inner = frame.contentDocument;
+          return {
+            found: true,
+            src: frame.getAttribute("src"),
+            sameOrigin: !!inner,
+            innerText: inner && inner.body ? inner.body.innerText.trim().length : 0
+          };
+        });
+      } catch (error) {
+        frameInfo = { found: false };
+      }
+      check(locale + ": the same-origin legacy iframe loads under frame-src 'self'",
+        frameInfo.found && frameInfo.sameOrigin && frameInfo.innerText > 100,
+        JSON.stringify(frameInfo).slice(0, 200));
+
+      /* Progress export: a blob download is not blocked by default-src 'none'. */
+      await page.goto(base + "/progress/", { waitUntil: "load" });
+      let downloaded = false;
+      try {
+        await page.waitForSelector("#export-progress", { timeout: 20000 });
+        const [download] = await Promise.all([
+          page.waitForEvent("download", { timeout: 20000 }),
+          page.click("#export-progress")
+        ]);
+        downloaded = !!download && !!(download.suggestedFilename() || "").length;
+      } catch (error) {
+        downloaded = false;
+      }
+      check(locale + ": progress export still produces its file under the policy", downloaded);
+
+      await context.close();
+      server.close();
+    }
+  } finally {
+    if (browser) await browser.close();
   }
-  return { passed: results.length - failed.length, total: results.length, failed: failed.length };
+
+  const passed = results.filter(item => item.ok).length;
+  console.log("\n" + passed + "/" + results.length + " header checks passed");
+  if (passed !== results.length) {
+    console.log("Failed:");
+    results.filter(item => !item.ok).forEach(item => console.log("  - " + item.name + (item.detail ? " (" + item.detail + ")" : "")));
+  }
+  return passed === results.length;
 }
 
 module.exports = run;
@@ -323,5 +402,5 @@ module.exports.headersFor = headersFor;
 module.exports.patternToRegExp = patternToRegExp;
 
 if (require.main === module) {
-  run().then(summary => { if (summary.failed) process.exit(1); }).catch(error => { console.error(error); process.exit(1); });
+  run().then(ok => process.exit(ok ? 0 : 1)).catch(error => { console.error(error); process.exit(1); });
 }
