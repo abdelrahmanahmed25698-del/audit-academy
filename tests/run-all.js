@@ -92,15 +92,27 @@ if (selected.length !== suites.length) {
 }
 
 (async () => {
+  // Six suites (contrast, search, resilience, restore code, headers, term drill)
+  // keep their own counters instead of the shared harness, so they report
+  // failure by setting process.exitCode. That flag has to be captured after
+  // every suite: the final process.exit(summary()) would otherwise discard it
+  // and report a green run over a real failure.
+  let privateFailure = 0;
   for (const [name, modulePath] of selected) {
     console.log('\n' + '='.repeat(64));
     console.log('SUITE: ' + name);
     console.log('='.repeat(64));
+    process.exitCode = 0;
     try {
       await require(modulePath)();
     } catch (error) {
       recordFail(name + ': suite crashed', error);
     }
+    if (process.exitCode) {
+      privateFailure = 1;
+      console.log('\n' + name + ' reported a failing check (exit code ' + process.exitCode + ')');
+    }
   }
-  process.exit(summary());
+  const harnessFailed = summary();
+  process.exit(harnessFailed || privateFailure ? 1 : 0);
 })();
