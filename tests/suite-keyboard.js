@@ -155,6 +155,7 @@ async function runLocale(browser, locale) {
     await testAsync('[' + locale + '] Ctrl+K opens the palette, Tab stays inside, Escape returns focus', async () => {
       await page.goto(url + '/learn/', { waitUntil: 'load' });
       await page.waitForSelector('#open-search', { state: 'visible' });
+      await page.evaluate(() => { window.__kbdOpener = document.activeElement; });
       await page.keyboard.press('Control+k');
       const opened = await page.evaluate(() => {
         const dialog = document.getElementById('search-dialog');
@@ -170,7 +171,13 @@ async function runLocale(browser, locale) {
       await page.keyboard.press('Escape');
       await page.waitForFunction(() => !document.getElementById('search-dialog').hasAttribute('open'), null, { timeout: 3000 });
       const after = await page.evaluate(describeFocus);
-      eq(after.id, 'open-search', 'Escape closed the palette but focus went to ' + after.tag + '#' + after.id);
+      // Focus must come back to whatever had it when the shortcut fired, or to the
+      // visible search trigger when the shortcut fired from <body>. Anything else
+      // (and especially <body>) means the learner loses their place.
+      const returned = await page.evaluate(() =>
+        document.activeElement === window.__kbdOpener || (document.activeElement && document.activeElement.id === 'open-search'));
+      ok(returned, 'Escape closed the palette but focus went to ' + after.tag + '#' + after.id);
+      ok(after.tag !== 'BODY', 'Escape closed the palette and left focus on <body>');
     });
 
     /* 6 — "/" is a shortcut only while nothing is being typed into. */
@@ -180,20 +187,30 @@ async function runLocale(browser, locale) {
       await page.keyboard.press('/');
       const viaSlash = await page.evaluate(() => document.getElementById('search-dialog').hasAttribute('open'));
       ok(viaSlash, '"/" did not open the palette');
-      await page.keyboard.press('Escape');
-      await page.waitForFunction(() => !document.getElementById('search-dialog').hasAttribute('open'), null, { timeout: 3000 });
-      // Escape closed the palette, so re-open it before typing into the field:
-      // "/" must stay a literal character while a text field has focus.
-      await page.keyboard.press('Control+k');
+      // The same key must stay literal inside a real page field, or a learner typing
+      // a standard code such as "ISA 540/IFRS 15" would be yanked into search.
+      await page.goto(url + '/reference/', { waitUntil: 'load' });
+      await page.waitForSelector('textarea', { state: 'visible' });
+      await page.focus('textarea');
+      await page.keyboard.type('a/b');
+      const typed = await page.evaluate(() => {
+        const dialog = document.getElementById('search-dialog');
+        return { open: !!dialog && dialog.hasAttribute('open'), value: document.activeElement.value };
+      });
+      eq(typed.open, false, '"/" opened the palette while typing in a page field');
+      eq(typed.value, 'a/b', '"/" was swallowed instead of typed into the field');
+      await page.goto(url + '/learn/', { waitUntil: 'load' });
+      await page.waitForSelector('#open-search', { state: 'visible' });
+      await page.keyboard.press('/');
       await page.waitForSelector('#academy-query', { state: 'visible' });
       await page.focus('#academy-query');
       await page.keyboard.press('/');
-      const typed = await page.evaluate(() => ({
+      const inField = await page.evaluate(() => ({
         open: document.getElementById('search-dialog').hasAttribute('open'),
         value: document.getElementById('academy-query').value
       }));
-      eq(typed.open, false, '"/" re-opened the palette while typing in a field');
-      ok(typed.value.includes('/'), '"/" was swallowed instead of typed into the field');
+      eq(inField.open, true, 'typing "/" in the palette field closed the palette');
+      ok(inField.value.includes('/'), '"/" was swallowed inside the palette field');
     });
 
     /* 7 — focusable SVG stops must show a focus ring. */
