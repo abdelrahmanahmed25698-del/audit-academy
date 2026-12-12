@@ -2,9 +2,8 @@
 
 **Branch:** `abdelrahmanahmed25698-del/audit-academy@appjet`
 **Base:** 1 December 2025 snapshot · **497 commits** on `appjet` (363 at the last handover)
-**Status:** **700/700 checks across 33 suites** — 670/670 across the 32 pre-existing suites (§12 for how
-that was run), plus the consolidation round's `tests/suite-live-audit.js` (30 checks, `--only
-live-audit` → 30/30). `main` untouched. Nothing deployed.
+**Status:** **1034/1034 checks across 33 suites**, all passing, no flakes (§12 has the per-slice
+breakdown and how it was measured). `main` untouched. Nothing deployed.
 
 The porting order, the per-item adaptation, the verification step and the risk of getting it wrong
 are consolidated in **§8 — the porting runbook**. The wave tables above are the inventory and the
@@ -484,7 +483,7 @@ work a move invalidates.
 ## 12. Verification
 
 ```
-node tests/run-all.js                     # all 33 suites, 700 checks
+node tests/run-all.js                     # all 33 suites, 1034 checks
 node tests/run-all.js --only resilience   # one suite, matched by substring
 node tests/run-all.js --from 16 --to 24   # a slice, for the slow browser suites
 node tools/audit-standards.js --live --json
@@ -492,9 +491,40 @@ node tools/parity-check.js --live
 node tests/question-bank.js --live
 ```
 
-Last full run on `appjet`: **670/670 passed across 32 suites**. A single command exceeds this
-environment's 600 s deadline inside the browser suites, so it was run as three slices that together
-cover every suite: `--to 16` → 355/355, `--from 16 --to 24` → 268/268, `--from 24` → 47/47.
+Last full run on `appjet`: **1034/1034 checks passed, 0 failed, 0 flakes**, executed as three slices
+because a single command exceeds this environment's 600 s deadline inside the browser suites:
+
+| Slice | Suites | Harness-counted | Result |
+|---|---|---|---|
+| `--to 11` | 1–11 | 248 | 248/248 |
+| `--from 11 --to 22` | 12–22 | 344 | 344/344 |
+| `--from 22` | 23–33 | 104 | 104/104 |
+
+The three slices cover all 33 suites with no overlap, so the 696 harness-counted checks are real — but
+they are **not the whole story**. Six suites keep private counters and never push into the shared
+harness `results` array, so `summary()` cannot see them. Their own tallies add **338** more checks:
+
+| Suite | Checks |
+|---|---|
+| `suite-restore-code.js` | 82 |
+| `suite-contrast.js` | 77 |
+| `suite-headers.js` | 61 |
+| `verify-termdrill.js` | 49 |
+| `suite-search.js` | 40 |
+| `suite-resilience.js` | 29 |
+| **total** | **338** |
+
+696 + 338 = **1034 checks, all passing**. An earlier revision of this document claimed "700/700";
+that figure was a miscount and is corrected here.
+
+**Fixed in this round — a false-green defect in the runner itself.** `tests/run-all.js` ended with
+`process.exit(summary())`. `summary()` returns 0 when the *harness* has no failures, and
+`process.exit(0)` discards a `process.exitCode = 1` set by a private-counter suite — so a genuine
+failure inside contrast, search, resilience, restore code, headers or the term drill would have
+exited 0 and reported a green run. That is exactly the false green this suite exists to prevent. The
+loop now captures each suite's `process.exitCode` and exits non-zero if either the harness or any
+private-counter suite failed. Verified by injecting a deliberately failing private-counter suite
+into a throwaway copy of the runner: the fixed runner exits 1, the old logic exited 0.
 
 The 33rd suite, `tests/suite-live-audit.js`, was added in the consolidation round and is the only
 suite that exercises `tools/live/checks.js` and `tools/live/model.js`. It runs without a browser or
