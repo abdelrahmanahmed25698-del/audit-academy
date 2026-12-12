@@ -118,9 +118,14 @@ module.exports = async function run() {
   });
 
   test('byArea groups findings per checker area', () => {
+    /* byArea returns an object keyed by area, which is what renderText reads
+     * (`report.areas[area]`). The first version of this test expected an array
+     * of {area, findings} groups and therefore could never pass. */
     const groups = model.byArea(mixed);
-    const links = groups.find(g => g.area === 'links');
-    ok(links && links.findings.length === 2, 'links area holds both link findings');
+    ok(Array.isArray(groups.links) && groups.links.length === 2, 'links area holds both link findings');
+    ok(Array.isArray(groups.perf) && groups.perf.length === 1, 'perf area holds its own');
+    ok(Array.isArray(groups.contrast) && groups.contrast.length === 0, 'a clean area is present and empty');
+    eq(groups.counts[0].id, 'c1', 'findings keep their identity');
   });
 
   test('dedupe collapses the same finding reported twice', () => {
@@ -129,10 +134,22 @@ module.exports = async function run() {
   });
 
   test('rendered text names every finding and its severity', () => {
-    const text = model.renderText({ findings: mixed, tally: model.tally(mixed) });
+    /* renderText renders a whole report, not a bare {findings, tally} pair:
+     * it prints the origins header and the per-area outcome. */
+    const text = model.renderText({
+      origins: ORIGINS,
+      generated: '2026-12-12T00:00:00.000Z',
+      checksRun: ['links', 'counts'],
+      tally: model.tally(mixed),
+      findings: model.rank(mixed),
+      areas: model.byArea(mixed),
+      areasSkipped: []
+    });
     ok(text.includes('critical one'), 'title present');
     ok(text.includes('info one'), 'info present');
-    ok(/critical/i.test(text), 'severity shown');
+    ok(/CRITICAL/.test(text), 'severity shown');
+    ok(text.includes(AR) && text.includes(EN), 'both origins named');
+    ok(/per-area outcome/.test(text), 'per-area section rendered');
   });
 
   /* ------------------------------------------------------------------ links */
