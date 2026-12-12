@@ -204,6 +204,26 @@ function throws(fn, what) {
   throw new Error((what || 'call') + ' was expected to throw but returned normally');
 }
 
+async function testAsync(name, fn) {
+  try {
+    await fn();
+    results.push({ name, pass: true });
+    console.log('  PASS  ' + name);
+    return true;
+  } catch (error) {
+    const message = error && error.message ? error.message : String(error);
+    results.push({ name, pass: false, error: message });
+    console.log('  FAIL  ' + name + '\n        ' + message);
+    return false;
+  }
+}
+
+function recordFail(name, error) {
+  const message = error && error.message ? error.message : String(error);
+  results.push({ name, pass: false, error: message });
+  console.log('  FAIL  ' + name + '\n        ' + message);
+}
+
 function summary() {
   const failed = results.filter(item => !item.pass);
   const passed = results.length - failed.length;
@@ -223,6 +243,8 @@ module.exports = {
   loadModule,
   section,
   test,
+  testAsync,
+  recordFail,
   eq,
   close,
   ok,
