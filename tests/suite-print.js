@@ -102,7 +102,11 @@ async function runLocale(browser, locale) {
       input: await style('input'),
       answer: await style('.answer'),
       h1: await style('h1'),
-      shell: await style('.shell')
+      shell: await style('.shell'),
+      guide: await style('.module-guide'),
+      thread: await style('.thread'),
+      nav: await style('nav'),
+      localIndex: await style('.local-index')
     };
     eq(ref.footer.found && ref.footer.painted, false, `[${locale}] reference: footer is not printed`);
     eq(ref.side.found && ref.side.painted, false, `[${locale}] reference: sticky sidebar is not printed`);
@@ -111,6 +115,30 @@ async function runLocale(browser, locale) {
     eq(ref.answer.found && ref.answer.painted, false, `[${locale}] reference: answers stay hidden on paper`);
     eq(ref.h1.found && ref.h1.painted, true, `[${locale}] reference: the page heading still prints`);
     ok(ref.shell.display === 'block', `[${locale}] reference: two-column shell collapses to one column`);
+    /* content retention: hiding chrome must never delete teaching material */
+    eq(ref.guide.found && ref.guide.painted, true, `[${locale}] reference: the module guide (central question) still prints`);
+    eq(ref.thread.found && ref.thread.painted, true, `[${locale}] reference: the worked-example thread still prints`);
+    eq(ref.nav.found && ref.nav.painted, false, `[${locale}] reference: site navigation is not printed`);
+    eq(ref.localIndex.found && ref.localIndex.painted, false, `[${locale}] reference: the per-module topic index (duplicates the headings) is not printed`);
+
+    /* heading parity: print keeps every section heading the screen shows */
+    const countVisible = sel => page.evaluate(s => [...document.querySelectorAll(s)].filter(e => {
+      const cs = getComputedStyle(e);
+      const r = e.getBoundingClientRect();
+      return cs.display !== 'none' && cs.visibility !== 'hidden' && r.height > 1;
+    }).length, sel);
+    const headingParity = async (p, label) => {
+      await page.goto(url + p, { waitUntil: 'domcontentloaded' });
+      await page.waitForTimeout(350);
+      await page.emulateMedia({ media: 'screen' });
+      const screenH = await countVisible('h2,h3');
+      await page.emulateMedia({ media: 'print' });
+      await page.waitForTimeout(200);
+      const printH = await countVisible('h2,h3');
+      eq(printH, screenH, `[${locale}] ${label}: every section heading survives print (${printH}/${screenH})`);
+    };
+    await headingParity('/reference.html', 'reference');
+    await headingParity('/standards/', 'standards');
 
     /* ---- lesson hub: chrome and quiz feedback ---- */
     await load('/learn/');
@@ -180,6 +208,14 @@ module.exports = async function run() {
     const css = read(`${locale}/assets/enhance.css`);
     const block = printBlock(css);
     ok(block.length > 200, `[${locale}] enhance.css carries a print layer`);
+
+    /* content retention: the print layer must not hide teaching material */
+    const hideRule = (block.match(/\/\* 1\. chrome[^]*?\{display:none!important\}/) || [''])[0];
+    ok(hideRule.length > 0, `[${locale}] print layer has an explicit chrome hide list`);
+    for (const keep of ['.module-guide', '.thread', '.local-index', '.guide-main']) {
+      ok(!hideRule.includes(keep + ','), `[${locale}] print layer does not hide teaching content ${keep}`);
+    }
+    ok(!/[,{]\s*nav\s*[,}]/.test(hideRule), `[${locale}] print layer does not hide every <nav> (lesson lists live in one)`);
 
     ok(/@page\{size:A4 portrait/.test(block), `[${locale}] print layer sets an A4 page with margins`);
     ok(/footer/.test(block) && /\.mast/.test(block) && /\.rail/.test(block), `[${locale}] print layer hides mast, rail and footer`);
