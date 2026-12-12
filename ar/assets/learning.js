@@ -336,10 +336,7 @@
        switch to the role whose path owns that lesson so the reader, the picker
        and the position line all describe the same lesson. */
     const hashLessonId = (location.hash.match(/^#lesson-([a-z0-9-]+)$/) || [])[1];
-    if (hashLessonId) {
-      const owner = roles.find(item => (item[3] || []).includes(hashLessonId));
-      if (owner) { role = owner; api.set("role", owner[0]); chosen = hashLessonId; }
-    }
+    if (hashLessonId && lessons.some(item => item.id === hashLessonId)) chosen = hashLessonId;
     let quiz, previous, quizTopic = "", difficulty = "all";
     let revealed = false;
     const bank = api.questionBank();
