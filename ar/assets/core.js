@@ -113,10 +113,14 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
   function backup() {
     const blob = new Blob([JSON.stringify({ type:backupType, version:1, progress:state },null,2)],{type:"application/json"});
     const anchor = document.createElement("a");
-    anchor.href = URL.createObjectURL(blob);
+    const url = URL.createObjectURL(blob);
+    anchor.href = url;
     anchor.download = "audit-academy-progress.json";
+    anchor.style.display = "none";
+    document.body.append(anchor);
     anchor.click();
-    setTimeout(() => URL.revokeObjectURL(anchor.href), 1000);
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   async function restore(file) {
     if (!file || file.size > 5_000_000) throw new Error("حجم ملف التقدم غير صالح.");
