@@ -308,6 +308,8 @@
       el.innerHTML=[["roadmap",allSteps,allTotal,"Steps you have completed across all plans · Current: "+(planNames[roadmap.active]||planNames.revenue)],["revenuedesk",cases,8,"Revenue cases whose decision and conclusion you reviewed"],["learn",doneCount,lessons.length,"Lessons completed"]].map(([id,n,total,label])=>'<a class="study-stat" href="#'+id+'"><strong dir="ltr">'+n+' / '+total+'</strong><span>'+label+'</span></a>').join("");
     }
     let practised = null;
+    let codeValue = "";
+    let codeNotice = "";
     function draw() {
       const role = roleBy(api.get("role","senior"));
       const bank = api.questionBank();
@@ -353,6 +355,12 @@
         '<section class="panel"><h2>A local copy of your progress</h2><p>This file is not encrypted and contains your notes and audit conclusions — treat it like a workpaper and keep it somewhere safe. Save a file holding your progress, notes and lab settings. You can restore it when you reopen the Academy or move it to another device. Restoring replaces your current progress.</p><div class="actions">' +
         '<button type="button" class="button" id="export-progress">Save the progress file</button><button type="button" class="button" id="import-progress">Restore a progress file</button>' +
         '<input type="file" id="progress-file" accept=".json,application/json" aria-label="Choose a progress file" hidden></div><p id="backup-status" class="muted" role="status"></p><p class="muted">Progress is saved separately in the English and Arabic versions. To move it, use "Save the progress file" here, then "Restore a progress file" on the other version.</p></section>' +
+        '<section class="panel" id="code-panel"><h2>Move progress with a code</h2><p>A short text code you can copy or send to yourself instead of a file. It carries your completed lessons, bookmarks, review schedule, exam history and settings — <strong>not your personal note</strong>. The code is not encrypted, so whoever reads it can read that progress; do not send it to anyone you do not trust. Use the progress file to move the note.</p>' +
+        '<div class="actions"><button type="button" class="button" id="make-code">Create progress code</button><button type="button" class="button" id="copy-code"' + (codeValue ? '' : ' disabled') + '>Copy code</button><span id="code-size" class="muted">' + (codeValue ? 'The code is ' + codeValue.length + ' characters long.' : '') + '</span></div>' +
+        '<label for="code-out">Your progress code</label><textarea id="code-out" rows="4" readonly spellcheck="false" dir="ltr" placeholder="The code appears here after you choose Create progress code.">' + api.escape(codeValue) + '</textarea>' +
+        '<label for="code-in">Paste a code here to restore it</label><textarea id="code-in" rows="4" spellcheck="false" dir="ltr" placeholder="ACA1-…"></textarea>' +
+        '<div class="actions"><button type="button" class="button primary" id="apply-code">Restore this code</button><span id="code-status" class="muted" role="status">' + api.escape(codeNotice) + '</span></div>' +
+        '<p class="muted">Restoring <strong>merges, it never replaces</strong>: it adds what is missing on this device and keeps what you already saved here. A cut-off or edited code is rejected whole and changes nothing.</p></section>' +
         '<p class="notice">Progress is based on the last answer to each question. A wrong answer is rescheduled after 10 minutes, and consecutive correct answers are spaced out to 1, 3, 7, 14 and 30 days. Your progress is saved automatically in this browser on this device.</p>';
       root.insertAdjacentHTML("afterbegin",'<section><h2>Your practical training</h2><div data-studio-progress></div></section>');
       root.insertAdjacentHTML("beforeend",'<section class="panel" data-progress-report></section>');
@@ -394,6 +402,47 @@
         } catch (error) {
           root.querySelector("#backup-status").textContent = error.message;
         }
+      });
+      const makeCode = root.querySelector("#make-code");
+      if (makeCode) makeCode.addEventListener("click", () => {
+        try {
+          codeValue = api.packCode();
+          codeNotice = "The code was created from the progress saved now.";
+        } catch (error) { codeNotice = error.message; }
+        draw();
+        const out = root.querySelector("#code-out");
+        if (out) { out.focus(); out.select(); }
+      });
+      const copyCode = root.querySelector("#copy-code");
+      if (copyCode) copyCode.addEventListener("click", async () => {
+        const out = root.querySelector("#code-out");
+        try {
+          await navigator.clipboard.writeText(out ? out.value : codeValue);
+          codeNotice = "The code was copied.";
+        } catch {
+          if (out) { out.focus(); out.select(); }
+          codeNotice = "Copying automatically failed — the code is selected, so copy it by hand.";
+        }
+        const status = root.querySelector("#code-status");
+        if (status) status.textContent = codeNotice;
+      });
+      const applyCodeButton = root.querySelector("#apply-code");
+      if (applyCodeButton) applyCodeButton.addEventListener("click", () => {
+        const field = root.querySelector("#code-in");
+        try {
+          const report = api.applyCode(field ? field.value : "");
+          const parts = [];
+          if (report.lessons) parts.push(report.lessons + " lessons");
+          if (report.bookmarks) parts.push(report.bookmarks + " bookmarks");
+          if (report.practice) parts.push(report.practice + " questions");
+          if (report.exams) parts.push(report.exams + " exam attempts");
+          codeNotice = parts.length
+            ? "Merged: added " + parts.join(", ") + ". What you had saved on this device is unchanged."
+            : "Nothing new in this code — your progress here is newer or identical, so nothing changed.";
+        } catch (error) { codeNotice = error.message; }
+        draw();
+        const status = root.querySelector("#code-status");
+        if (status) status.focus();
       });
     }
     progressDraw = () => { if (root.isConnected) draw(); };
