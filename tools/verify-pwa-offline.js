@@ -267,16 +267,28 @@ async function cacheNames(page) {
   const manifestErrors = (parsed.errors || []).filter((entry) => entry.critical !== false);
   check('Chromium parses the manifest without errors', manifestErrors.length === 0,
     JSON.stringify(manifestErrors.slice(0, 3)));
-  const rawParsed = parsed && parsed.parsed;
-  const manifestJson = rawParsed
-    ? (typeof rawParsed === 'string' ? JSON.parse(rawParsed) : rawParsed)
-    : null;
+  /* Chromium has fetched and parsed the manifest; depending on the version it
+   * reports the raw JSON in `data` or the parsed object in `parsed`. Read
+   * whichever carries the manifest body. */
+  const readManifest = (payload) => {
+    if (!payload) return null;
+    for (const candidate of [payload.data, payload.parsed]) {
+      if (!candidate) continue;
+      try {
+        const value = typeof candidate === 'string' ? JSON.parse(candidate) : candidate;
+        if (value && value.display) return value;
+      } catch (_) { /* try the next shape */ }
+    }
+    return null;
+  };
+  const manifestJson = readManifest(parsed);
+  const manifestShape = JSON.stringify(Object.keys(parsed || {}));
   check('Chromium sees a standalone display mode',
     Boolean(manifestJson && manifestJson.display === 'standalone'),
-    manifestJson ? String(manifestJson.display) : 'not parsed');
+    manifestJson ? String(manifestJson.display) : 'manifest body not reported: ' + manifestShape);
   check('Chromium sees the declared icons',
     Boolean(manifestJson && Array.isArray(manifestJson.icons) && manifestJson.icons.length >= 3),
-    manifestJson ? JSON.stringify((manifestJson.icons || []).map((icon) => icon.sizes)) : 'not parsed');
+    manifestJson ? JSON.stringify((manifestJson.icons || []).map((icon) => icon.sizes)) : 'manifest body not reported: ' + manifestShape);
 
   const installability = await client.send('Page.getInstallabilityErrors').catch(() => null);
   const installErrors = installability && installability.installabilityErrors
