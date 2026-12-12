@@ -87,7 +87,11 @@ const revenueFiles = [
 ];
 const stateKey = 'revenueEvidenceDesk';
 const choices = {adjust:'اقتراح تعديل', keep:'الرصيد مؤيد', open:'طلب دليل إضافي'};
-const number = n => new Intl.NumberFormat('en-US').format(n);
+/* Locale comes from core.js (Academy.l10n) so this tree cannot drift from the
+   rest of the site; the fallback keeps the module usable standalone. */
+const l10n = (typeof Academy !== 'undefined' && Academy.l10n) ||
+  { number: (value, digits = 3) => new Intl.NumberFormat('ar', { maximumFractionDigits: digits, numberingSystem: 'latn' }).format(value) };
+const number = n => l10n.number(n, 3);
 const signed = n => n === null ? 'غير محسوم' : (n > 0 ? '+' : '') + number(n);
 const parseAmount = text => {
   const raw = String(text ?? '').trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/−/g,'-');
