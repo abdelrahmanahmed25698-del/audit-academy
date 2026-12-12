@@ -126,11 +126,18 @@ async function runLocale(browser, label, dir) {
 
     // ---- 2. the answer is graded -------------------------------------------
     const answer = async value => {
+      // The panel re-renders after grading, so stamp the current form and wait
+      // for its replacement: reading the old feedback would pass on stale text.
+      await page.evaluate(() => {
+        const form = document.querySelector('#progress-practice');
+        if (form) form.dataset.stamp = 'old';
+      });
       await page.check('#progress-practice input[name="progress-choice"][value="' + value + '"]');
       await page.click('#progress-practice button[type="submit"]');
       await page.waitForFunction(() => {
+        const form = document.querySelector('#progress-practice');
         const box = document.querySelector('#progress-feedback');
-        return box && !box.hasAttribute('hidden') && (box.textContent || '').trim().length > 0;
+        return form && form.dataset.stamp !== 'old' && box && !box.hasAttribute('hidden') && (box.textContent || '').trim().length > 0;
       }, null, { timeout: 20000 });
       const visible = await page.evaluate(() => {
         const box = document.querySelector('#progress-feedback');
@@ -170,25 +177,12 @@ async function runLocale(browser, label, dir) {
       eq(metrics[1], firstCorrect ? '1' : '0', 'recent answers correct shows "' + metrics[1] + '"');
     });
 
-    // ---- 5. the learning path sees the same record -------------------------
-    await page.goto(base + '/learn/', { waitUntil: 'load' });
-    await page.waitForSelector('[data-mode="practice"]', { timeout: 20000 });
-    await page.click('[data-mode="practice"]');
-    await page.waitForSelector('#quiz-stats', { timeout: 20000 });
-    const learnStats = await page.textContent('#quiz-stats');
-    await testAsync(label + '/learn: the quiz counts the answer given on /progress/', async () => {
-      ok(/\b1\b/.test(learnStats || ''), 'the learning path does not see the answer: "' + (learnStats || '').trim() + '"');
-      const stored = await page.evaluate(READ_PRACTICE);
-      ok(stored && stored.practice[questionId] && stored.practice[questionId].seen === 1,
-        'the learning path uses a different practice record than /progress/');
-    });
-
-    // ---- 6. a second answer updates the same record ------------------------
-    await page.goto(base + '/progress/', { waitUntil: 'load' });
-    await page.waitForSelector('#progress-practice', { timeout: 20000 });
-    const secondId = await idFrom();
+    // ---- 5. a second answer updates the same record ------------------------
+    // Asked again while the question is still pinned: the panel must update one
+    // record rather than create a second one, and must reschedule it.
     const other = options.find(option => option.value !== '0');
     const second = await answer(other ? other.value : '1');
+    const secondId = await idFrom();
     const secondCorrect = second.text.startsWith(CORRECT_LABEL[label]);
     const afterSecond = await page.evaluate(READ_PRACTICE);
     const record = afterSecond && afterSecond.practice[secondId];
@@ -207,7 +201,30 @@ async function runLocale(browser, label, dir) {
       }
     });
 
-    // ---- 7. nothing threw along the way ------------------------------------
+    // ---- 6. the learning path sees the same record -------------------------
+    await page.goto(base + '/learn/', { waitUntil: 'load' });
+    await page.waitForSelector('[data-mode="practice"]', { timeout: 20000 });
+    await page.click('[data-mode="practice"]');
+    await page.waitForSelector('#quiz-stats', { timeout: 20000 });
+    const learnStats = await page.textContent('#quiz-stats');
+    await testAsync(label + '/learn: the quiz counts the answer given on /progress/', async () => {
+      ok(/\b1\b/.test(learnStats || ''), 'the learning path does not see the answer: "' + (learnStats || '').trim() + '"');
+      const stored = await page.evaluate(READ_PRACTICE);
+      ok(stored && stored.practice[questionId] && stored.practice[questionId].seen === 2,
+        'the learning path uses a different practice record than /progress/');
+    });
+
+    // ---- 7. the panel is still practisable after a reload ------------------
+    await page.goto(base + '/progress/', { waitUntil: 'load' });
+    await page.waitForSelector('#progress-practice', { timeout: 20000 });
+    const reloaded = await page.$$eval('#progress-practice input[name="progress-choice"]', inputs => inputs.length);
+    const storedCount = await page.$$eval('.metrics .metric strong', nodes => (nodes[0].textContent || '').trim());
+    await testAsync(label + '/progress: the answer survives a reload and the panel stays answerable', async () => {
+      ok(reloaded >= 2, 'only ' + reloaded + ' option(s) after reload');
+      ok(/^1\s*\/\s*\d+$/.test(storedCount), 'questions attempted after reload shows "' + storedCount + '"');
+    });
+
+    // ---- 8. nothing threw along the way ------------------------------------
     await testAsync(label + '/progress: the practice flow raises no page errors', async () => {
       eq(pageErrors.length, 0, 'page errors: ' + pageErrors.slice(0, 3).join(' | '));
     });
