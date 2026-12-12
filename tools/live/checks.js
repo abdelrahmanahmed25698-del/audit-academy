@@ -65,9 +65,16 @@ function normalisePath(pathname) {
  * Every internal link on every visited page is resolved against the pages we
  * actually rendered. Three outcomes:
  *
- *   dead route   the target route does not exist            -> critical
+ *   dead route   the target route returns 404/410           -> critical
  *   dead anchor  the route exists, the anchor is not in it  -> major
  *   unmeasured   the route exists but was not visited here  -> info
+ *   unverified   not visited, and no status was obtained    -> info
+ *
+ * A route is only called dead when something proved it: either we rendered the
+ * page and the anchor was absent, or a request came back 404. "Not in the list
+ * of routes I happened to crawl" is not evidence of absence — treating it as
+ * such produced 354 false criticals on the first run of this tool and would have
+ * buried the real findings.
  *
  * External links are counted, never fetched: probing a third-party host from an
  * audit is not ours to do, and a HEAD request against someone else's site is a
@@ -81,11 +88,20 @@ function linkFindings(snapshots, options) {
     byPath.set(normalisePath(snap.route), new Set(snap.ids || []));
   }
   const visited = new Set(byPath.keys());
+  const status = opts.status || new Map();   // "locale|path" -> HTTP status, supplied by the caller
 
   const dead = new Map();      // key -> {locale, path, anchor, sources[]}
   const unmeasured = new Map();
+  const unverified = new Map();
   let external = 0;
   let checked = 0;
+
+  const statusOf = (locale, p) => status.get(locale + '|' + p) || status.get('*|' + p) || null;
+  const remember = (map, key, rec, source) => {
+    if (!map.has(key)) map.set(key, rec);
+    const stored = map.get(key);
+    if (stored.sources.length < 5) stored.sources.push(source);
+  };
 
   for (const snap of snapshots) {
     const ownHost = hostOf(snap.url);
@@ -99,13 +115,18 @@ function linkFindings(snapshots, options) {
       if (href.startsWith('#')) {
         const t = splitHashTarget(href);
         if (!t.routeId) continue;                       // "#" is the current page
+        /* `#x` with no slash is either a same-page anchor or a hash route. When
+         * the current page renders that id it is an anchor, and a link to an id
+         * that is present is not a finding. */
+        const ownIds = byPath.get(normalisePath(snap.route)) || new Set();
+        if (!t.anchor && ownIds.has(t.routeId)) continue;
         targetPath = routeIdToPath(t.routeId);
         anchor = t.anchor;
       } else if (href.startsWith('/')) {
         const hashAt = href.indexOf('#');
-        const pathPart = hashAt === -1 ? href : href.slice(0, hashAt);
+        const rawPath = hashAt === -1 ? href : href.slice(0, hashAt);
         anchor = hashAt === -1 ? null : href.slice(hashAt + 1) || null;
-        targetPath = normalisePath(pathPart);
+        targetPath = normalisePath(rawPath.split('?')[0]);   // a query string is not part of the route
       } else if (/^https?:\/\//i.test(href)) {
         const host = hostOf(href);
         if (host !== ownHost) { external += 1; continue; }
@@ -118,16 +139,15 @@ function linkFindings(snapshots, options) {
 
       checked += 1;
       if (!visited.has(targetPath)) {
-        if (opts.knownRoutes && opts.knownRoutes.has(targetPath)) {
-          const key = snap.locale + '|' + targetPath;
-          if (!unmeasured.has(key)) unmeasured.set(key, { locale: snap.locale, path: targetPath, sources: [] });
-          const rec = unmeasured.get(key);
-          if (rec.sources.length < 5) rec.sources.push(snap.route);
+        const code = statusOf(snap.locale, targetPath);
+        const known = !!(opts.knownRoutes && opts.knownRoutes.has(targetPath));
+        const key = snap.locale + '|' + targetPath;
+        if (code === 404 || code === 410) {
+          remember(dead, key + '|' + (anchor || ''), { locale: snap.locale, path: targetPath, anchor, sources: [] }, snap.route);
+        } else if (known || (code && code < 400)) {
+          remember(unmeasured, key, { locale: snap.locale, path: targetPath, sources: [] }, snap.route);
         } else {
-          const key = snap.locale + '|' + targetPath + '|' + (anchor || '');
-          if (!dead.has(key)) dead.set(key, { locale: snap.locale, path: targetPath, anchor, sources: [] });
-          const rec = dead.get(key);
-          if (rec.sources.length < 5) rec.sources.push(snap.route);
+          remember(unverified, key, { locale: snap.locale, path: targetPath, sources: [] }, snap.route);
         }
         continue;
       }
@@ -179,6 +199,19 @@ function linkFindings(snapshots, options) {
     }));
   }
 
+  for (const rec of unverified.values()) {
+    out.push(finding({
+      area: 'links',
+      id: 'links/target-unverified',
+      severity: 'info',
+      title: 'Linked route was neither rendered nor status-checked (' + rec.path + ')',
+      evidence: 'linked from ' + rec.sources.join(', ') + ' — no rendered page and no HTTP status for this target',
+      where: ((opts.origins && opts.origins[rec.locale]) || '') + rec.path,
+      impact: 'Unknown, not broken. This run cannot say whether the target exists.',
+      fix: 'Nothing to fix here; widen --routes or re-run when the target responds.'
+    }));
+  }
+
   if (external > 0) {
     out.push(finding({
       area: 'links',
@@ -193,6 +226,29 @@ function linkFindings(snapshots, options) {
   }
 
   return out;
+}
+
+/* Paths that links point at but this run did not render — the caller resolves
+ * these with real requests so linkFindings can tell "missing" from "not looked
+ * at". Pure: it only reads the snapshots. */
+function unknownTargets(snapshots) {
+  const visited = new Set(snapshots.map(s => normalisePath(s.route)));
+  const paths = new Set();
+  for (const snap of snapshots) {
+    const ownHost = hostOf(snap.url);
+    for (const link of snap.links || []) {
+      const href = String(link.href || '').trim();
+      if (!href || INTERNAL_PROTOCOL.test(href)) continue;
+      let p = null;
+      if (href.startsWith('/')) p = normalisePath(href.split('#')[0].split('?')[0]);
+      else if (/^https?:\/\//i.test(href)) {
+        if (hostOf(href) !== ownHost) continue;
+        p = normalisePath(pathOf(href) || '/');
+      } else continue;
+      if (p && !visited.has(p)) paths.add(p);
+    }
+  }
+  return [...paths];
 }
 
 /* -------------------------------------------------------- unlabelled controls */
@@ -576,6 +632,7 @@ module.exports = {
   fromParity,
   routeIdToPath,
   normalisePath,
+  unknownTargets,
   splitHashTarget,
   describeControl
 };
