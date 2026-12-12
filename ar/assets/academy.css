@@ -24,6 +24,9 @@ code,kbd,.ltr{direction:ltr;unicode-bidi:isolate}
 .muted{color:var(--muted)}
 .sr-only,.skip:not(:focus){position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px;white-space:nowrap}
 .skip:focus{position:fixed;z-index:20;inset-block-start:12px;inset-inline-start:12px;background:var(--surface);padding:10px}
+/* The /map/ stations are focusable SVG <g> nodes; a UA outline is not drawn on SVG, so
+   they were keyboard stops with no visible focus at all. */
+svg [tabindex]:focus,svg [tabindex]:focus-visible{outline:2px solid var(--accent,#0b6b52);outline-offset:3px}
 .workspace{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);min-height:100vh}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:750;line-height:1.35;padding:0 7px 24px}
 .brand small,.rail-foot small{display:block;color:var(--muted);font-weight:450;direction:ltr;text-align:right}
