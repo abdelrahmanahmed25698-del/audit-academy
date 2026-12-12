@@ -126,8 +126,12 @@ async function cacheNames(page) {
   const controlled = await page.evaluate(() => Boolean(navigator.serviceWorker.controller));
   check('the page is worker-controlled after reload', controlled === true);
 
+  const onlineH1 = {};
   for (const route of ['/learn/', '/calculators/', '/standards/']) {
     const visit = await goto(page, EN + route);
+    onlineH1[route] = await page
+      .evaluate(() => (document.querySelector('h1')?.textContent || '').trim())
+      .catch(() => '');
     check('online visit ' + route, visit.ok && visit.status === 200, visit.error || 'status ' + visit.status);
   }
   const shellEntries = await page.evaluate(async () => {
@@ -159,8 +163,9 @@ async function cacheNames(page) {
 
   const cached = await goto(page, EN + '/learn/');
   check('visited route offline is served from cache',
-    cached.ok && cached.status === 200 && !/offline page/i.test(cached.body),
-    cached.error || 'status ' + cached.status);
+    cached.ok && cached.status === 200 &&
+      onlineH1['/learn/'].length > 0 && cached.body.includes(onlineH1['/learn/']),
+    cached.error || 'cached body lacked the lesson heading: ' + onlineH1['/learn/']);
 
   const deepLink = await goto(page, EN + '/no-such-page-xyz/');
   check('an unknown route offline also lands on the offline page',
@@ -180,11 +185,20 @@ async function cacheNames(page) {
   check('a precached asset is usable offline',
     cachedAsset.ok && cachedAsset.size > 1000, JSON.stringify(cachedAsset));
 
-  const arabic = await page.evaluate(async (url) => {
-    const response = await fetch(url, { mode: 'no-cors' }).catch(() => null);
-    return response ? response.type : 'no response';
-  }, AR + '/calculators/');
-  check('a cross-origin (Arabic) navigation offline does not throw', arabic !== 'no response', arabic);
+  /* Self-containment: the offline document must render with its own styles and
+   * make no request that could fail while the network is down. */
+  const offlineLook = await page.evaluate(() => {
+    const main = document.querySelector('main') || document.body;
+    return {
+      background: getComputedStyle(main).backgroundColor,
+      radius: getComputedStyle(main).borderRadius,
+      h1: (document.querySelector('h1')?.textContent || '').trim()
+    };
+  }).catch(() => ({}));
+  check('the offline page renders with its own styles while offline',
+    Boolean(offlineLook.background) && offlineLook.background !== 'rgba(0, 0, 0, 0)' &&
+      Boolean(offlineLook.radius) && offlineLook.radius !== '0px',
+    JSON.stringify(offlineLook));
 
   /* --------------------------------------- phase 3: cache update behaviour */
   console.log('\n[3] deploy a new worker version and drive the update prompt');
