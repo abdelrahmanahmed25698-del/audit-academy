@@ -212,3 +212,79 @@ mark{background:#f5d783;color:#25251b;border-radius:2px}
 .lesson-position progress{inline-size:100%;block-size:.5rem;border:0;border-radius:999px;background:#e5e7eb;accent-color:#0f766e}
 .lesson-position progress::-webkit-progress-bar{background:#e5e7eb;border-radius:999px}
 .lesson-position progress::-webkit-progress-value{background:#0f766e;border-radius:999px}
+
+/* ===== visual accessibility: contrast, focus and non-colour state cues =====
+   Added for the contrast audit. Values are the navy/gold identity (#0a1a36 /
+   #e8b74b) so they carry unchanged to the live tree. Every pair below is
+   asserted by tests/suite-contrast.js against WCAG 2.1 AA (4.5:1 text,
+   3:1 non-text/focus). */
+:root{
+  --focus:#0a1a36;        /* ring on light surfaces: 16.9:1 vs #fff */
+  --focus-halo:#ffffff;   /* halo keeps the ring visible on navy: 1.0 -> separated */
+  --focus-on-dark:#e8b74b;/* ring on navy surfaces: 8.2:1 vs #062b24 */
+  --line-strong:#7c8aa3;  /* control boundaries: 3.2:1 vs #f4f7f5 */
+  --hero-link:#e8b74b;    /* hero secondary links: 8.2:1 vs #062b24 */
+  --ok-ink:#0b3d24;       /* quiz "correct" ink: 9.7:1 vs #e7f4e9 */
+  --bad-ink:#7a2e12;      /* quiz "wrong" ink: 7.0:1 vs #f7e6e2 */
+}
+[data-theme=dark]{
+  --focus:#e8b74b;
+  --focus-halo:#101c18;
+  --focus-on-dark:#f2ce82;
+  --line-strong:#6f9c88;
+  --hero-link:#f2ce82;
+  --ok-ink:#c8f0d6;
+  --bad-ink:#ffc9b4;
+}
+
+/* Dual ring: the inner outline carries the colour, the outer halo guarantees
+   the indicator is visible whichever surface it lands on. Declared with a
+   plain selector so it out-ranks the earlier `:focus-visible` rule. */
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,
+textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
+  outline:3px solid var(--focus);
+  outline-offset:2px;
+  box-shadow:0 0 0 6px var(--focus-halo);
+}
+/* On navy surfaces the navy ring is invisible, so switch to gold. */
+.hero :focus-visible,.topbar :focus-visible,.mast :focus-visible,
+.mast-inner :focus-visible,.footer :focus-visible,.hero-links :focus-visible{
+  outline-color:var(--focus-on-dark);
+  box-shadow:0 0 0 6px rgba(6,18,42,.92);
+}
+/* Calculator fields had no indicator at all; give them the same ring. */
+.calc-field :is(input,select,textarea):focus-visible{
+  outline:3px solid var(--focus);
+  outline-offset:2px;
+  box-shadow:0 0 0 6px var(--focus-halo);
+}
+
+/* Hero secondary / ghost links measured 2.95:1 on navy -> gold at 8.2:1. */
+.hero .action-ghost,.hero .hero-secondary,.hero-links .action-ghost,
+.hero-links .hero-secondary,.hero .hero-links a:not(.button-primary){
+  color:var(--hero-link);
+  border-color:var(--hero-link);
+}
+.hero .action-ghost:hover,.hero .hero-secondary:hover{color:#fff;background:rgba(232,183,75,.16)}
+
+/* Non-text contrast: a border that is the only control boundary needs 3:1. */
+.calc-field :is(input,select,textarea),
+.form-grid :is(input,select,textarea),
+.search input,.search select,
+input[type=search],input[type=text],input[type=number],input[type=email],select,textarea{
+  border-color:var(--line-strong);
+}
+.std-badge{border-color:var(--line-strong)}
+
+/* Colour alone must never carry meaning: pair every state with a glyph and
+   keep the existing text, so it survives greyscale and colour blindness. */
+.feedback-box[data-correct=true]::before{content:"\2713\00a0";font-weight:800;color:var(--ok-ink)}
+.feedback-box[data-correct=false]::before{content:"\2717\00a0";font-weight:800;color:var(--bad-ink)}
+.feedback-box[data-correct=true]{color:var(--ok-ink)}
+.feedback-box[data-correct=false]{color:var(--bad-ink)}
+.std-badge--recent::before{content:"\2605\00a0";font-size:.9em}
+.std-badge--withdrawn::before{content:"\2298\00a0";font-size:.9em}
+.std-badge--future::before{content:"\25F7\00a0";font-size:.9em}
+.std-badge--reference::before{content:"\00A7\00a0";font-size:.9em}
+/* Charts/progress: add a shape/text cue beside the colour fill. */
+.lesson-position progress{border:1px solid var(--line-strong)}
