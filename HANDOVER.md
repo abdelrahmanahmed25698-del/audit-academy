@@ -2,7 +2,13 @@
 
 **Branch:** `abdelrahmanahmed25698-del/audit-academy@appjet`
 **Base:** 1 December 2025 snapshot · **497 commits** on `appjet` (363 at the last handover)
-**Status:** full suite → **670/670 checks across 32 suites** (§10 for how it was run). `main` untouched. Nothing deployed.
+**Status:** full suite → **670/670 checks across 32 suites** (§12 for how it was run), plus the
+consolidation round's `tests/suite-live-audit.js` (24 checks). `main` untouched. Nothing deployed.
+
+The porting order, the per-item adaptation, the verification step and the risk of getting it wrong
+are consolidated in **§8 — the porting runbook**. The wave tables above are the inventory and the
+"why"; §8 is what to execute and in what sequence. **§9** is the costed same-origin vs two-origin
+decision, which gates steps 17 and 18.
 
 This is a prototype branch, not a release candidate. Every change below was verified against
 locally served copies of the branch's own trees (`tests/lib/harness.js` starts one static server
@@ -23,6 +29,8 @@ Four facts determine how every item below must be adapted.
    root site (`index.html`, `reference.html`, `_headers`, `robots.txt`, `sitemap.xml`, `404.html`);
    the branch moved everything into `ar/` and `en/` subtrees served per origin. Do **not**
    reproduce that restructure on the live repo — remap the paths in each patch instead.
+   (If the team chooses the same-origin option in §9, the restructure becomes the goal, but it is
+   then done deliberately with a redirect map and a migration, not by copying this branch's tree.)
    Item paths below are given as `<locale>/…` for that reason.
 3. **The branch runs without the production CSP.** `ar/_headers` / `en/_headers` exist on the
    branch and are validated locally, but every local test ran with no CSP applied. Any inline
@@ -93,8 +101,13 @@ counts, links, posters) · `tools/parity-check.js` (AR vs EN section-by-section 
 `tests/security-xss.js` (payload probes, injected vs executed) ·
 `tests/production-tree.js` (structure/counts against a target tree).
 
-Suites are wired into `tests/run-all.js` (25 suites). Contract: each suite module must export an
-**async function** — `run-all` does `await require(path)()`.
+Suites are wired into `tests/run-all.js` (33 suites; `suite-live-audit.js` was added in the
+consolidation round). Contract: each suite module must export an **async function** — `run-all`
+does `await require(path)()`.
+
+`tools/audit-live.js` is the umbrella over eleven of these areas (links, controls, counts, l10n,
+contrast, perf, question bank, videos, standards, glossary, parity) and is the single command to run
+against live after any port. See `README-LIVE-AUDIT.md`.
 
 ## 6. Wave 6 — learner experience (port after Waves 1–2; the four are independent)
 
