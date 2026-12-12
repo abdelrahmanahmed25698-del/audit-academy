@@ -2,8 +2,9 @@
 
 **Branch:** `abdelrahmanahmed25698-del/audit-academy@appjet`
 **Base:** 1 December 2025 snapshot · **497 commits** on `appjet` (363 at the last handover)
-**Status:** full suite → **670/670 checks across 32 suites** (§12 for how it was run), plus the
-consolidation round's `tests/suite-live-audit.js` (24 checks). `main` untouched. Nothing deployed.
+**Status:** **700/700 checks across 33 suites** — 670/670 across the 32 pre-existing suites (§12 for how
+that was run), plus the consolidation round's `tests/suite-live-audit.js` (30 checks, `--only
+live-audit` → 30/30). `main` untouched. Nothing deployed.
 
 The porting order, the per-item adaptation, the verification step and the risk of getting it wrong
 are consolidated in **§8 — the porting runbook**. The wave tables above are the inventory and the
@@ -483,7 +484,7 @@ work a move invalidates.
 ## 12. Verification
 
 ```
-node tests/run-all.js                     # all 32 suites, 670 checks
+node tests/run-all.js                     # all 33 suites, 700 checks
 node tests/run-all.js --only resilience   # one suite, matched by substring
 node tests/run-all.js --from 16 --to 24   # a slice, for the slow browser suites
 node tools/audit-standards.js --live --json
@@ -494,6 +495,16 @@ node tests/question-bank.js --live
 Last full run on `appjet`: **670/670 passed across 32 suites**. A single command exceeds this
 environment's 600 s deadline inside the browser suites, so it was run as three slices that together
 cover every suite: `--to 16` → 355/355, `--from 16 --to 24` → 268/268, `--from 24` → 47/47.
+
+The 33rd suite, `tests/suite-live-audit.js`, was added in the consolidation round and is the only
+suite that exercises `tools/live/checks.js` and `tools/live/model.js`. It runs without a browser or
+network in about 50 ms: `node tests/run-all.js --only live-audit` → **30/30**. Its first version was
+not green — four checks failed and were fixed rather than deleted: two were wrong test expectations
+(`byArea` returns an object keyed by area, and `renderText` renders a whole report, not a bare
+`{findings, tally}` pair), and two were real defects — `normalisePath` did not strip the query string
+or fragment, and the localisation test asserted on a no-argument `toLocaleDateString()` call, which
+follows the browser locale and is correctly *not* a finding. The detector flags an explicit foreign
+locale pin, which is what the live Arabic tree actually ships (`'en-US'` in `ar/assets/core.js`).
 
 **`--only` / `--from` / `--to` were added to `tests/run-all.js` in this round.** Earlier versions of
 this document told you to use `--only`; it did not exist, and `node tests/run-all.js --only
