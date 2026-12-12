@@ -18,7 +18,8 @@ const suites = [
   ['language hand-off (progress across origins)', './suite-handoff'],
   ['core interactions (browser, both locales)', './suite-core-interactions'],
   ['link integrity (browser, both locales)', './suite-links'],
-  ['accessibility (unlabelled controls, both locales)', './suite-a11y']
+  ['accessibility (unlabelled controls, both locales)', './suite-a11y'],
+  ['practice grading (browser, both locales)', './suite-progress-practice']
 ];
 
 (async () => {
