@@ -267,7 +267,10 @@ async function cacheNames(page) {
   const manifestErrors = (parsed.errors || []).filter((entry) => entry.critical !== false);
   check('Chromium parses the manifest without errors', manifestErrors.length === 0,
     JSON.stringify(manifestErrors.slice(0, 3)));
-  const manifestJson = parsed.parsed && parsed.parsed.manifest ? parsed.parsed.manifest : null;
+  const rawParsed = parsed && parsed.parsed;
+  const manifestJson = rawParsed
+    ? (typeof rawParsed === 'string' ? JSON.parse(rawParsed) : rawParsed)
+    : null;
   check('Chromium sees a standalone display mode',
     Boolean(manifestJson && manifestJson.display === 'standalone'),
     manifestJson ? String(manifestJson.display) : 'not parsed');
