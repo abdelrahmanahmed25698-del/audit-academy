@@ -275,7 +275,9 @@ topics.forEach(function(t){
   if(st.read[id]){bRd.className='on'; t.classList.add('is-read');}
   bRd.onclick=function(){ st.read[id]=!st.read[id]; if(!st.read[id]) delete st.read[id]; bRd.textContent=st.read[id]?'✓ مقروء':'ضع علامة «مقروء»'; bRd.classList.toggle('on',!!st.read[id]); t.classList.toggle('is-read',!!st.read[id]); save(); stats(); };
   var bNt=document.createElement('button'); bNt.textContent='📝 ملاحظة';
+  var noteHead=t.querySelector('h3'), noteTitle=noteHead?noteHead.textContent.replace(/\s+/g,' ').trim():'';
   var ta=document.createElement('textarea'); ta.className='v3-note'; ta.placeholder='ملاحظتك على هذا الموضوع… تُحفَظ على جهازك'; ta.value=st.notes[id]||''; ta.style.display= st.notes[id]?'block':'none';
+  ta.setAttribute('aria-label',(noteTitle?'ملاحظة على '+noteTitle:'ملاحظة على هذا الموضوع')+' (تُحفَظ على جهازك)');
   if(st.notes[id]) bNt.className='on';
   bNt.onclick=function(){ ta.style.display= ta.style.display==='none'?'block':'none'; if(ta.style.display==='block') ta.focus(); };
   ta.addEventListener('input',function(){ var v=ta.value.trim(); if(v) st.notes[id]=ta.value; else delete st.notes[id]; bNt.classList.toggle('on',!!v); save(); stats(); });
@@ -283,6 +285,21 @@ topics.forEach(function(t){
   var h=t.querySelector('h3'); if(h&&h.parentNode) h.parentNode.insertBefore(box,h.nextSibling); else t.insertBefore(box,t.firstChild);
   t.appendChild(ta);
 });
+
+/* ---------- note labels ---------- */
+/* النص التوضيحي (placeholder) ليس اسمًا يمكن لقارئ الشاشة نطقه: يختفي بمجرد
+   الكتابة. لذلك يُسمّى كل حقل ملاحظة باسم الموضوع التابع له، وهو ما يخبر
+   المتعلّم أيضًا أي ملاحظة يحرّر عند فتح أكثر من موضوع. */
+function labelNotes(){
+  [].forEach.call(document.querySelectorAll('textarea.v3-note'),function(ta){
+    if(ta.getAttribute('aria-label'))return;
+    var article=ta.closest?ta.closest('article.topic'):null;
+    var head=article?article.querySelector('h1,h2,h3,h4'):null;
+    var name=head?head.textContent.replace(/\s+/g,' ').trim():'';
+    ta.setAttribute('aria-label',(name?'ملاحظة على '+name:'ملاحظة على هذا الموضوع')+' (تُحفَظ على جهازك)');
+  });
+}
+labelNotes();
 
 /* ---------- stats ---------- */
 function tagQuestions(){
