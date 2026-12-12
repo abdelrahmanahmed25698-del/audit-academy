@@ -74,6 +74,8 @@ function discoverRoutes(root, loc) {
   const out = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (entry.isDirectory() && fs.existsSync(path.join(dir, entry.name, 'index.html'))) out.push('/' + entry.name + '/');
+    // A top-level index.html is the locale root, not a page called "/index".
+    else if (entry.isFile() && entry.name === 'index.html') out.push('/');
     else if (entry.isFile() && entry.name.endsWith('.html') && entry.name !== '404.html') out.push('/' + entry.name.replace(/\.html$/, ''));
   }
   return out.sort();
@@ -186,9 +188,11 @@ function normalisePage(html, loc, route) {
   const parsed = parseHead(html);
   const title = parsed.title || '';
   const desc = parsed.desc || '';
-  let block = headBlock(loc, route, title, desc);
+  // The graph is inserted *before* the block so a first run and a second run
+  // produce the same byte order; otherwise --write would need two passes.
   const hasGraph = parsed.ld.some(node => node && node['@graph']);
-  if (!hasGraph) block += `<script type="application/ld+json">${jsonLd(loc)}</script>`;
+  const graph = hasGraph ? '' : `<script type="application/ld+json">${jsonLd(loc)}</script>`;
+  const block = graph + headBlock(loc, route, title, desc);
   const newInner = inner.replace(/\s*$/, '') + block;
   return html.replace(headMatch[0], headMatch[0].replace(headMatch[1], newInner));
 }
