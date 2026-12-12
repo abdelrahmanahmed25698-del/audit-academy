@@ -53,7 +53,12 @@ function splitHashTarget(href) {
 
 function normalisePath(pathname) {
   if (!pathname) return '/';
-  let p = pathname;
+  /* A route path is not its query string or its fragment: /learn/?topic=x#y
+   * and /learn/ are the same page. Strip both before normalising the trailing
+   * slash, otherwise a query string makes a live route look like a distinct
+   * target and the anchor comparison pairs the wrong page. */
+  let p = String(pathname).split('#')[0].split('?')[0];
+  if (!p) return '/';
   if (!p.endsWith('/') && !/\.[a-z0-9]+$/i.test(p)) p += '/';
   if (p.endsWith('index.html')) p = p.slice(0, -'index.html'.length);
   return p || '/';
