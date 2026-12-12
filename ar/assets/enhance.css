@@ -360,7 +360,7 @@ html[data-theme="dark"] #view-documents .ref-card{box-shadow:0 1px 6px rgba(0,0,
 #view-itemexam .ix-body li{margin-block:.25rem;line-height:1.7}
 #view-itemexam .ix-asserts{display:flex;flex-wrap:wrap;gap:.6rem .9rem}
 #view-itemexam .ix-assert{display:inline-flex;align-items:baseline;gap:.35rem;max-width:100%}
-#view-itemexam .ix-assert-chip{border:1px solid var(--primary);border-radius:999px;padding:.1rem .6rem;font-weight:700;font-size:.85rem;white-space:nowrap}
+#view-itemexam .ix-assert-chip{border:1px solid var(--primary);border-radius:999px;padding:.1rem .6rem;font-weight:700;font-size:.85rem;white-space:normal}
 #view-itemexam .ix-assert small{color:var(--muted)}
 #view-itemexam .ix-flags li{border-inline-start:3px solid var(--gold);padding-inline-start:.5rem;list-style:none}
 #view-itemexam .ix-flags{padding-inline-start:.2rem}
