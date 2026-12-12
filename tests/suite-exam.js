@@ -326,7 +326,7 @@ async function runLocale(browser, locale) {
     await page.waitForSelector('#exam-results', { timeout: 15000 });
     const wrong = await page.evaluate(RESULTS);
     eq(numbers(wrong.score)[0], 0, `[${locale}] answering everything wrong scores zero (${wrong.score})`);
-    ok(wrong.rows.every(row => numbers(row.cells.join(' '))[0] === 0),
+    ok(wrong.rows.every(row => numbers(row.cells[1])[0] === 0),
       `[${locale}] every topic row reports zero correct`);
     ok(wrong.review.every(item => item.correct === '0'), `[${locale}] the review marks every chosen option wrong`);
 
