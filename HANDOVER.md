@@ -1,9 +1,10 @@
 # HANDOVER — everything built on `appjet`, in porting order
 
 **Branch:** `abdelrahmanahmed25698-del/audit-academy@appjet`
-**Base:** 1 December 2025 snapshot · **497 commits** on `appjet` (363 at the last handover)
-**Status:** **1034/1034 checks across 33 suites**, all passing, no flakes (§12 has the per-slice
-breakdown and how it was measured). `main` untouched. Nothing deployed.
+**Base:** 1 December 2025 snapshot · history preserved on `appjet` (nothing squashed, nothing merged)
+**Status:** **1141/1141 checks across 35 suites**, all passing, no flakes (§12 has the per-slice
+breakdown, and says exactly which part was measured in one run and which suite-by-suite). `main`
+untouched. Nothing deployed. **§14 is the complete live evidence** behind every live number here.
 
 The porting order, the per-item adaptation, the verification step and the risk of getting it wrong
 are consolidated in **§8 — the porting runbook**. The wave tables above are the inventory and the
@@ -491,8 +492,9 @@ node tools/parity-check.js --live
 node tests/question-bank.js --live
 ```
 
-Last full run on `appjet`: **1034/1034 checks passed, 0 failed, 0 flakes**, executed as three slices
-because a single command exceeds this environment's 600 s deadline inside the browser suites:
+Last **full** run on `appjet`: **1034/1034 checks passed, 0 failed, 0 flakes** across the 33 suites
+that existed at that point, executed as three slices because a single command exceeds this
+environment's 600 s deadline inside the browser suites:
 
 | Slice | Suites | Harness-counted | Result |
 |---|---|---|---|
@@ -500,8 +502,17 @@ because a single command exceeds this environment's 600 s deadline inside the br
 | `--from 11 --to 22` | 12–22 | 344 | 344/344 |
 | `--from 22` | 23–33 | 104 | 104/104 |
 
-The three slices cover all 33 suites with no overlap, so the 696 harness-counted checks are real — but
-they are **not the whole story**. Six suites keep private counters and never push into the shared
+**Two suites were added after that measurement**, and I am not going to present them as part of a run
+that never included them: `tests/suite-sitemap-routes.js` (19 checks, proves the sitemap discovery
+and route normalisation behind the 234-route crawl) and `tests/suite-external-links.js` (88 checks,
+proves extraction, GET-only probing, redirect chains and every classification verdict). Each was run
+on its own at the head of the branch: **19/19 and 88/88**. Both use the shared harness, so they add
+107 harness-counted checks: **35 suites, 1141 checks** = 803 harness-counted + 338 private-counter.
+The slices below were not re-executed end-to-end after those two additions; they are appended at the
+end of the run order, so the last slice is now 23–35.
+
+The three slices cover the original 33 suites with no overlap, so the 696 harness-counted checks are
+real — but they are **not the whole story**. Six suites keep private counters and never push into the shared
 harness `results` array, so `summary()` cannot see them. Their own tallies add **338** more checks:
 
 | Suite | Checks |
@@ -547,20 +558,40 @@ nothing about source-level security; that is covered by `tests/security-xss.js`.
 
 ## 13. What is worth doing next — and what is not
 
-**Still genuinely useful, in this order.**
+**The five actions, in the order I would do them.** Each is grounded in a measurement in §14, not in
+a hunch; the step numbers point at the runbook entry that already carries the tested fix.
 
-1. **Port 7.3 and re-run the checker against live.** It is the cheapest real defect still shipping
-   (locale-blind formatting on the live Arabic tree), and the checker then guards it.
-2. **Decide the origin question (§9 has the costed analysis).** Same-origin restructure, or an explicit decision to stay on two
-   origins. Items 2.4 and 6.4 are workarounds for a hosting decision; two well-tested workarounds
-   are still workarounds, and one decision retires the whole class.
-3. **Port the gates, not the reports** (Waves 5 and 7): link integrity, unlabelled controls, count
-   truthfulness, contrast, budgets, l10n — running against live, in CI.
-4. **Close the content gaps the audits only measured**: Arabic materially thinner than English in
-   `/reference/`, and Arabic/English parity in the question bank. These are writing tasks; no test
-   does them for you, and they matter more to a learner than any remaining code item.
-5. **Re-derive every count from live before publishing any of this.** The branch is a 1 December
-   snapshot, so the numbers in these reports are already historical.
+1. **Kill the dead deep links — 7 defects, 357 dead anchors per locale, 14 major findings.**
+   `/library/` alone has **330** unreachable targets (`#m8`, `#intro`, `#ux-ref-m1-0` …) linked from
+   `/map/` and `/glossary/`; `/standards/` has 13 (`#std-row-IFRS-4` …); `/revenuedesk/` 7; `/map/` 4;
+   `/learn/`, `/assertions/`, `/isa315/` one each. These are what search results, the map and the
+   glossary actually point at, so every one is a learner arriving nowhere. Step 7 carries the tested
+   `/standards/` half (hash → `setStatus('all')`); the rest is either rendering the ids or repointing
+   the links. Verify: `node tools/audit-live.js --only links --gate` → dead anchors 0 in both locales.
+2. **Fix the two live code defects that ship wrong output today.** (a) Eight locale-blind formatters
+   in the Arabic tree — `core.js:249`, `portal.js:106`, `calculators.js`, `itemexam.js:41`,
+   `engagement.js`, `estimates.js:131`, `policies.js:19`, `revenue.js` — port `Academy.l10n` with
+   `numberingSystem:"latn"` + `calendar:"gregory"` (step 8). (b) `ar/assets/engagement.js` interpolates
+   nothing, so it ships `.../list-of-standards/$%7Bname%7D/` and a 404. Both are line-level fixes with
+   checkers already written; (a) affects every amount a reader sees, which is why it outranks the 404.
+3. **Label the reference notes — 246 unlabelled `<textarea>` per locale.** The extended crawl shows the
+   real number is double the 123 the 14-route sample saw, because every `/reference/m1..m14/` route
+   carries the same `v3-note` pattern (plus one on `/acquisition/`). Step 6 has the pattern; the label
+   must carry the row's identity or 246 identically-named fields still fail the user.
+4. **Decide the origin question (§9) before porting Wave 4.** One decision retires the split-progress
+   class and halves the recurring maintenance this document lists: the 14 dead-anchor findings are
+   **7 defects counted twice**, and four of the eight formatters exist only in the Arabic tree because
+   the trees have already drifted. Porting SEO, `hreflang` and PWA twice — before and after a move —
+   is pure waste.
+5. **Put the gates in CI, and fix the two cheap content defects they just exposed.** The question bank
+   has a real option-placement bias (**B holds 48% of answers vs 33% chance, χ²=14.2 > 13.816, n=122**)
+   that a learner can game; and 8 standards rows render in Arabic only. Then run
+   `node tools/audit-live.js --gate` plus `tools/audit-external-links.js` on every deploy — exit 1 means
+   a major finding remains, exit 2 means the run failed and must not be read as clean. These 62 live
+   findings exist because nothing was watching; the gates are what stop them coming back.
+
+**And re-derive every count from live before publishing any of this.** The branch is a 1 December
+snapshot, so even the numbers in §14 are a measurement, not a guarantee.
 
 **Diminishing returns — I would stop here.**
 
@@ -578,3 +609,143 @@ nothing about source-level security; that is covered by `tests/security-xss.js`.
   measurement is fiction.
 - **Porting the `ar/` + `en/` restructure itself.** Convenient in a prototype, disruptive on a
   two-origin deployment, and it buys nothing that a same-origin decision would not buy properly.
+
+---
+
+## 14. Appendix — the complete live findings
+
+Two runs on 12 December 2026, both origins, both languages: `tools/audit-live.js --sitemap` (every
+route in both sitemaps) and `tools/audit-external-links.js` (every third-party target, GET only).
+Raw output and per-finding evidence: `reports/live-gate-sitemap.{json,md}` and
+`reports/external-links.{json,md}`. Re-run both before quoting any number here.
+
+### 14.1 Coverage and tally
+
+| | Gate crawl | External links |
+|---|---|---|
+| Routes | **234 per locale** (both sitemaps, complete) | 234 per locale |
+| Scope | links, controls, counts, l10n, questions, videos, parity, glossary, standards, contrast, perf | every third-party target, from HTML **and** from the site's own JS |
+| Findings | **48** — 0 critical, **26 major**, 13 minor, 9 info | **14** — 0 critical, **1 major**, 6 minor, 7 info |
+| Runtime | 498 s | 262 GETs |
+
+Areas: links 15, standards 9, l10n 8, counts 7, glossary 4, controls 2, videos 2, questions 1.
+**Parity and contrast returned zero findings across all 234 routes** — the only two areas that are
+clean at full coverage.
+
+### 14.2 Link integrity — 7 defects, counted once per locale (14 major)
+
+| Route | Dead anchors | Examples | Linked from |
+|---|---|---|---|
+| `/library/` | **330** per locale | `#m8`, `#intro`, `#m1`, `#ux-ref-m1-0` … | `/map/`, `/glossary/` |
+| `/standards/` | 13 per locale | `#std-row-IFRS-4`, `#std-row-IFRS-18`, `#std-row-IAPN-1000`, `#std-row-IFRIC-9` | `/map/` |
+| `/revenuedesk/` | 7 per locale | — | `/map/`, `/glossary/` |
+| `/map/` | 4 per locale | `#map-it-sales`, `#map-payables`, `#map-property`, `#map-ffr-pressure` | `/glossary/` |
+| `/learn/` | 1 per locale | `#journey3d` | `/`, `/map/` |
+| `/assertions/` | 1 per locale | — | `/map/` |
+| `/isa315/` | 1 per locale | — | `/map/` |
+
+**357 dead anchors per locale.** The `/standards/` case is the known one (13 hidden rows only render
+after `setStatus('all')`); `/library/` is 25× larger and was invisible to the 14-route sample.
+`/assertions/`, `/isa315/` and `/revenuedesk/` are **new** — they only appeared once every route was
+crawled.
+
+### 14.3 Controls (2 findings, 247 unlabelled fields)
+
+- **246 unlabelled `<textarea>` in the Arabic tree** — `/reference/` and every `/reference/m1..m14/`
+  route, pattern `v3-note`. The 14-route sample saw 123 because it visited one of these routes.
+- **1 more on `/acquisition/`.**
+
+### 14.4 Localisation (8 findings — all shipped code, all in the Arabic tree)
+
+| File | Pinned locale |
+|---|---|
+| `assets/core.js:249` | `en-US` |
+| `assets/portal.js:106` | `en-CA` |
+| `assets/calculators.js` | `en-US` |
+| `assets/itemexam.js:41` | `en-US` |
+| `assets/engagement.js` | `en-US` |
+| `assets/estimates.js:131` | `en` |
+| `assets/policies.js:19` | `en-US` |
+| `assets/revenue.js` | `en-US` |
+
+Step 8 is the fix. `estimates.js:131` (`en`, not `en-US`) is new in this crawl.
+
+### 14.5 Question bank (1 finding — a real bias, not a warning)
+
+**Three-option answers are not uniformly placed: B holds 48% of correct answers against a 33% chance
+(χ² = 14.2 > 13.816 at p=0.001, n = 122).** A learner who always guesses B beats chance. Fix by
+reshuffling the options of the over-weighted items — a content edit, not a code change, and cheap.
+
+### 14.6 Standards (9 findings)
+
+- **8 rows render in Arabic only** (`onlyAr`) — the two trees have already drifted.
+- 8 row anchors present in the branch tree are absent from live (ar), 1 in en.
+- No-JS prerender holds **146 ids** inside `[data-list]`; the renderer emits 144 (en) / 145 (ar) — the
+  renderer loses rows the prerender ships.
+- `IFRS 4` has a missing or thin description.
+- Live chip counts disagree with the tree: `all` 132 vs 131, and Arabic `effective` 119 vs 127 — the
+  Arabic status prose misclassifies 8 entries (pinned by `tests/suite-standards.js`).
+
+### 14.7 Glossary (4 findings)
+
+Arabic term drift, English term drift, the repo being behind live, and at least one thin definition.
+These are content-parity items; the checker (`tools/audit-glossary.js`) is the deliverable.
+
+### 14.8 Videos (2 findings)
+
+- The **branch tree publishes 69 videos, live publishes 104** — 35 missing locally. This is the
+  snapshot gap, and the reason §0 forbids copying any content file.
+- Live publishes **the same 104 video ids in both languages** (info): the sets match, so the earlier
+  "104 Arabic / 69 English" impression was a snapshot artefact, not a live defect.
+
+### 14.9 Counts (7 info findings)
+
+Seven on-page claims could not be verified against the rendered DOM (lessons, questions, standards,
+terms, videos). Not defects — the checker could not see the number in the rendered page. Worth a
+look only because an unverifiable claim is one nobody is checking.
+
+### 14.10 External links (14 findings, 262 targets, all probed)
+
+| Result | Count |
+|---|---|
+| ok | 164 |
+| dead | **1** |
+| wrong place | 0 |
+| redirect | 6 |
+| blocked | 2 |
+| unverified | 89 |
+
+**The one major** is a live code defect, not a stale URL: `ar/assets/engagement.js` ships an
+uninterpolated template literal, so the link resolves to
+`https://www.ifrs.org/issued-standards/list-of-standards/$%7Bname%7D/` → **HTTP 404**. The 1 December
+snapshot has the correct slugs, so this arrived in a later deploy.
+
+**Six minor redirects**, each costing a hop: `accaglobal.com` us→gb locale; `ifac.org` moved;
+`kpmg.com/ifrs` → corporate-reporting-institute; `launch.kpmg.com` → `assets-launch.kpmg.com` (CDN,
+same organisation); `sama.gov.sa` → `/ar-sa/Pages/default.aspx`; `ia.gov.sa` → `/ar/home`.
+
+**Seven info**: LinkedIn 999 and pcaobus.org 403 (bot walls), and 89 timeouts — `socpa.org.sa` **78**,
+`zatca.gov.sa` 6, `cma.gov.sa` 3, `cma.org.sa` 1, `laws.boe.gov.sa` 1. **A timeout is not a dead
+link**; these need a browser or a different network, not another automated retry.
+
+### 14.11 What the extended crawl added over the 14-route gate
+
+The earlier gate reported 41 findings on 14 routes; full coverage reports 48 on 234. Eleven findings
+are new, seven disappeared:
+
+**New:** the `/assertions/`, `/isa315/` and `/revenuedesk/` link defects (2 locales × 3); the 246-field
+reference count (replacing 123, i.e. the same defect at true scale); `estimates.js:131`; the single
+`/acquisition/` textarea; one unverifiable standards count; and the "2409 external links not fetched"
+info finding — **which part 2 then answered** with 262 probed targets.
+
+**Gone:** the two "80 linked routes were not crawled" findings (they were crawled), the two "140
+linked targets could not be status-checked" findings (now resolved or explicitly unverified), the
+123-field count (superseded), and `/ exceeds its performance budget (ar)` — **not reproduced**, so
+treat that as measurement variance rather than a fix.
+
+### 14.12 Still unverified
+
+- The 89 external timeouts and the two bot walls (§14.10).
+- Whether the six redirect destinations still show the content their link text promises.
+- Every count in §14 is a 12 December measurement of a site that keeps changing; `main` has no
+  copy of the live tree to diff against, so drift is detected only by re-running the crawlers.
