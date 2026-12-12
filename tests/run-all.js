@@ -14,6 +14,7 @@ const { summary, recordFail } = require('./lib/harness');
 
 const suites = [
   ['calculators (numeric logic)', './suite-calculators'],
+  ['shareable calculator links (both locales)', './suite-calc-share'],
   ['sampling (domain logic)', './suite-sampling'],
   ['language hand-off (progress across origins)', './suite-handoff'],
   ['core interactions (browser, both locales)', './suite-core-interactions'],
