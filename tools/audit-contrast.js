@@ -177,7 +177,7 @@ function auditTokens(locale) {
 
 /* ------------------------------------------------------------ live sampling */
 
-const SAMPLE = `() => {
+function samplePage() {
   const out = { text: [], focus: [], status: [] };
   const parse = v => {
     const m = String(v || "").match(/rgba?\\(([^)]+)\\)/);
@@ -310,7 +310,7 @@ const SAMPLE = `() => {
     }
   }
   return out;
-}`;
+}
 
 async function auditLive(locale, route) {
   const { chromium } = require("/opt/appjet/browser/node_modules/playwright");
@@ -327,7 +327,7 @@ async function auditLive(locale, route) {
       }
       return out;
     });
-    const sample = await page.evaluate(SAMPLE);
+    const sample = await page.evaluate(samplePage);
     findings.text = sample.text;
     findings.focus = sample.focus;
     findings.status = sample.status;
