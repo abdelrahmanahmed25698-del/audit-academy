@@ -522,7 +522,25 @@ function markdown(results, findings, opts) {
   }
   lines.push('');
 
+  lines.push('## Thinnest sections', '');
+  lines.push('Lowest Arabic/English text ratio across every matched section, whatever the threshold. The `structure` column says whether the section has the same number of paragraphs, bullets, table rows and headings in both languages: `same` means the gap is translation density, `fewer` means Arabic content is genuinely absent.');
+  lines.push('');
+  const allWorst = [];
+  for (const route of results) {
+    for (const unit of (route.worstUnits || [])) allWorst.push(Object.assign({ route: route.route }, unit));
+  }
+  const thinnest = allWorst.sort((a, b) => a.ratio - b.ratio).slice(0, 25);
+  lines.push('| # | Route | Section | Text ratio | Chars EN/AR | Blocks EN/AR | Structure |');
+  lines.push('| ---: | --- | --- | ---: | ---: | ---: | --- |');
+  thinnest.forEach((unit, index) => {
+    const same = unit.blockRatio >= 1;
+    lines.push(`| ${index + 1} | \`${unit.route}\` | ${truncate(unit.heading || unit.key, 52)} | ${pct(unit.ratio)} | ${unit.en}/${unit.ar} | ${unit.blocksEn}/${unit.blocksAr} | ${same ? 'same' : 'fewer'} |`);
+  });
+  lines.push('');
+
   lines.push('## Ranked findings', '');
+  lines.push('Ranked by missing content volume: structural blocks first (weighted by kind), then characters.');
+  lines.push('');
   lines.push('| # | Kind | Severity | Route | Section | Blocks EN/AR | Text EN/AR | Text ratio |');
   lines.push('| ---: | --- | --- | --- | --- | ---: | ---: | ---: |');
   findings.slice(0, 40).forEach((finding, index) => {
