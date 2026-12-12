@@ -129,9 +129,16 @@ async function runLocale(browser, locale, expectedDir) {
       eq(failures, [], 'routes that did not mount: ' + failures.join(', '));
     });
 
-    await testAsync(locale + ': a nav click navigates and updates the hash', async () => {
+    await testAsync(locale + ': the sections drawer opens and navigates to a module', async () => {
       await page.evaluate(() => { location.hash = 'home'; });
-      await page.click('.nav-link[data-page="calculators"]');
+      // The section index lives inside the #rail dialog, which is hidden until
+      // the Sections button is pressed, so exercise the real user path.
+      await page.click('#menu');
+      await page.waitForSelector('#rail.open', { state: 'visible', timeout: 10000 });
+      const expanded = await page.getAttribute('#menu', 'aria-expanded');
+      eq(expanded, 'true', 'the toggle should report its expanded state');
+
+      await page.click('#rail .nav-link[data-page="calculators"]');
       await page.waitForFunction(
         () => location.hash === '#calculators' &&
           document.getElementById('view-calculators') &&
@@ -139,8 +146,14 @@ async function runLocale(browser, locale, expectedDir) {
         null,
         { timeout: 10000 }
       );
-      const hash = await page.evaluate(() => location.hash);
-      eq(hash, '#calculators');
+      eq(await page.evaluate(() => location.hash), '#calculators');
+      // show() must close the drawer after a tap, otherwise the new view is
+      // hidden behind the overlay on a phone.
+      await page.waitForFunction(
+        () => !document.getElementById('rail').classList.contains('open'),
+        null,
+        { timeout: 5000 }
+      );
     });
 
     await testAsync(locale + ': the calculator view renders real output', async () => {

@@ -61,9 +61,22 @@ module.exports = function run() {
     eq(models.ordered.length, 100);
   });
 
-  test('every directed item is at or above the 1,500,000 materiality threshold', () => {
+  test('directed items each carry a documented selection reason', () => {
     models.target.forEach(row => {
-      ok(row.amount >= TM, row.id + ' = ' + row.amount + ' is below TM');
+      ok(typeof row.reason === 'string' && row.reason.trim().length > 5,
+        row.id + ' has no documented reason');
+    });
+  });
+
+  test('value-based directed items exceed TM and qualitative ones are risk-flagged', () => {
+    // Directed items are targeted by value OR by risk: AP-103 (600,000) is a
+    // year-end manual journal selected for cut-off risk, not for size.
+    models.target.forEach(row => {
+      if (/value/i.test(row.reason)) {
+        ok(row.amount >= TM, row.id + ' is targeted by value but ' + row.amount + ' < TM');
+      } else {
+        ok(/risk/i.test(row.reason), row.id + ' must be targeted by value or by risk');
+      }
     });
   });
 
@@ -89,7 +102,10 @@ module.exports = function run() {
     const result = models.reconciliation(models.draft);
     eq(result.duplicates.length, 1, 'duplicates: ' + JSON.stringify(result.duplicates));
     eq(result.missing.length, 1, 'missing: ' + JSON.stringify(result.missing));
-    eq(result.count, models.gl.length - 1, 'the draft has one fewer distinct row');
+    // count is the number of rows in the export (103 lines), not distinct IDs:
+    // the duplicate keeps its line, so distinct IDs are count - duplicates.
+    eq(result.count, models.draft.length, 'count = exported rows');
+    eq(result.count - result.duplicates.length, models.gl.length - 1, 'distinct IDs');
   });
 
   test('the reconciled total is the sum of the rows it kept', () => {
