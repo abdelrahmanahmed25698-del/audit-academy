@@ -469,13 +469,16 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
     const id = decode(parts[0]);
     const anchor = decode(parts.slice(1).join("/"));
     if (!id) return ["home", ""];
+    /* A lesson anchor is a lesson of the learn module, not a section of its own. */
+    if (id.startsWith("lesson-") && modules.has("learn")) return ["learn", id];
     if (modules.has(id)) return [id, anchor || ""];
     pendingNotice = "The section \"" + id + "\" does not exist — check the link.";
     return [current || "home", ""];
   }
+  const moduleForRoute = id => (id && id.startsWith("lesson-") ? "learn" : id);
   function routeId() {
     const raw = location.hash.slice(1).split("/")[0] || "";
-    try { return decodeURIComponent(raw); } catch { return raw; }
+    try { return moduleForRoute(decodeURIComponent(raw)); } catch { return moduleForRoute(raw); }
   }
   // A route whose module has not arrived yet is loaded first, then rendered, so
   // a deep link to a deferred section behaves exactly like a direct page load.
