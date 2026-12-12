@@ -120,7 +120,10 @@ async function fromNetwork(req) {
   try {
     const res = await fetch(req, { signal: controller.signal });
     if (!res || !res.ok) return null;
-    remember(req, res.clone());
+    /* Await the write: a navigation cached after the response is delivered can
+     * be lost if the worker is torn down first, which is how a visited lesson
+     * silently stops being available offline. */
+    await remember(req, res.clone());
     return res;
   } catch (_) {
     return null;
@@ -175,21 +178,27 @@ async function offlineDocument() {
 /* -------------------------------------------------------------------- assets */
 
 async function handleAsset(req, event) {
-  const cache = await caches.open(RUNTIME_CACHE);
-  const cached = await cache.match(req);
+  const runtime = await caches.open(RUNTIME_CACHE);
+  /* Precached shell assets (the icons, the offline page) live in the shell
+   * cache, so a miss in the runtime cache is not a real miss. */
+  const cached = (await runtime.match(req)) || (await caches.match(req));
 
+  /* One fetch, reused for both paths: the old version fetched twice on a miss,
+   * so a slow network paid for the asset twice and a transient failure could
+   * throw away a response it had already received. */
   const refresh = fetch(req)
-    .then((res) => {
-      if (res && res.ok) return remember(req, res.clone());
-      return undefined;
+    .then(async (res) => {
+      if (!res || !res.ok) return null;
+      await remember(req, res.clone());
+      return res;
     })
-    .catch(() => undefined);
+    .catch(() => null);
 
   if (cached) {
     event.waitUntil(refresh);
     return cached;
   }
-  const fresh = await refresh.then(() => fetch(req).catch(() => null)).catch(() => null);
+  const fresh = await refresh;
   if (fresh && fresh.ok) return fresh;
   return new Response("", { status: 504, statusText: "Offline" });
 }
