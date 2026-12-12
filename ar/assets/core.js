@@ -326,7 +326,7 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
   // search index, so the same links and the same search results exist — just not
   // on the critical path. Keys are module ids; values are [file, cache version].
   const manifest = {
-    standards:["standards.js","20261202-3"], itemexam:["itemexam.js","20261130-3"], mockexam:["mockexam.js","20261212-1"], oci:["oci.js","20261202-2"],
+    standards:["standards.js","20261202-3"], itemexam:["itemexam.js","20261130-3"], mockexam:["mockexam.js","20261212-2"], oci:["oci.js","20261202-2"],
     prolibrary:["prolibrary.js","20261202-3"], learn:["learning.js","20261202-5"], progress:["learning.js","20261202-5"],
     map:["learning.js","20261202-5"], glossary:["learning.js","20261202-5"], sources:["learning.js","20261202-5"],
     engagement:["engagement.js","20261202-6"], statements:["engagement.js","20261202-6"],
