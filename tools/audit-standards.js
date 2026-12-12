@@ -200,6 +200,8 @@ function auditLocale(loc) {
   data.forEach(d => { d.b = badgeOf(d, override); });
 
   const counts = badgeCounts(data);
+  const hiddenProbe = (data.find(d => d.b !== 'current' && d.b !== 'recent') || {}).c;
+  const hiddenProbeId = hiddenProbe ? 'std-row-' + slug(hiddenProbe) : null;
   const model = renderedAnchors(data);
   const page = splitListContainer(html);
   const prerender = idsOf(page.inside);
@@ -264,8 +266,9 @@ function auditLocale(loc) {
   for (const r of refs) {
     const quoted = codesInText(r.linkText);
     if (quoted.length && r.target.startsWith('std-row-')) {
+      // "ISA 540" legitimately targets "ISA 540 (Revised)", so compare by prefix.
       const wanted = quoted.map(q => 'std-row-' + slug(q));
-      if (!wanted.includes(r.target)) {
+      if (!wanted.some(w => r.target.startsWith(w))) {
         wrong.push({ file: r.file, target: r.target, quoted: quoted.join(', ') });
       }
     }
@@ -309,6 +312,7 @@ function auditLocale(loc) {
     anchors: [...anchors.keys()],
     duplicates: dupes,
     refs: { total: refs.length, targets: refs.map(r => r.target), dead, hidden, wrong },
+    hiddenProbe: hiddenProbeId,
     claims,
     errors,
     warns,
@@ -360,7 +364,7 @@ function checkClaims(claims, counts) {
 
 // ---------------------------------------------------------------- live DOM
 
-async function liveLocale(loc, refTargets) {
+async function liveLocale(loc, refTargets, hiddenProbe) {
   let chromium;
   try {
     ({ chromium } = require('/opt/appjet/browser/node_modules/playwright'));
@@ -395,7 +399,22 @@ async function liveLocale(loc, refTargets) {
         title: document.title,
       };
     }, refTargets);
-    return { locale: loc, url: page.url(), dom, consoleErrors };
+
+    // Deep links are published in the no-JS prerender for every catalogue entry,
+    // including the 13 hidden by the default status filter. Check whether a link
+    // to a hidden entry still resolves once the renderer has run.
+    let hiddenLink = null;
+    if (hiddenProbe) {
+      await page.goto(url + '#' + hiddenProbe, { waitUntil: 'domcontentloaded', timeout: 45000 });
+      await page.waitForSelector('[data-list] .doc-row', { timeout: 30000 });
+      hiddenLink = await page.evaluate((id) => ({
+        target: id,
+        resolves: !!document.getElementById(id),
+        renderedRows: document.querySelectorAll('[data-list] .doc-row').length,
+        activeStatus: (document.querySelector('[data-status][aria-pressed="true"]') || {}).dataset?.status || null,
+      }), hiddenProbe);
+    }
+    return { locale: loc, url: page.url(), dom, hiddenLink, consoleErrors };
   } finally {
     await browser.close();
   }
@@ -447,6 +466,13 @@ function compareLive(local, live) {
   if (dom.missingRefs.length) {
     errors.push({ code: 'LIVE_DEAD_REF', msg: `${live.locale}: ${dom.missingRefs.length} internal ref target(s) absent from the live DOM`, entry: dom.missingRefs.slice(0, 6).join(', ') });
   }
+  if (live.hiddenLink && !live.hiddenLink.resolves) {
+    warns.push({
+      code: 'HIDDEN_DEEPLINK',
+      msg: `${live.locale}: #${live.hiddenLink.target} is prerendered but does not resolve after render ` +
+        `(filter "${live.hiddenLink.activeStatus}", ${live.hiddenLink.renderedRows} rows) — deep links to the 13 non-effective entries land on an empty anchor`,
+    });
+  }
 
   // Repository snapshot vs live: drift, not a live defect.
   const modelRows = local.anchors.filter(a => a.startsWith('std-row-'));
@@ -482,7 +508,7 @@ async function main() {
   if (live) {
     for (const loc of LOCALES) {
       const local = locals.find(x => x.locale === loc);
-      const l = await liveLocale(loc, [...new Set(local.refs.targets)]);
+      const l = await liveLocale(loc, [...new Set(local.refs.targets)], local.hiddenProbe);
       const cmp = compareLive(local, l);
       report.liveChecks.push({ locale: loc, ...l, errors: cmp.errors, warns: cmp.warns, infos: cmp.infos });
       local.errors.push(...cmp.errors);
