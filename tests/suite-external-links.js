@@ -257,6 +257,22 @@ module.exports = async function run() {
     eq(crossDomain.severity, 'major');
   });
 
+  // Found by the first full live run: launch.kpmg.com → assets-launch.kpmg.com is
+  // the same PDF on a CDN host. Calling that "wrong place" would have been a
+  // false major, so the rule compares the organisation, not the hostname.
+  const cdnMove = classify('https://launch.kpmg.com/doc.pdf', {
+    status: 200,
+    finalUrl: 'https://assets-launch.kpmg.com/doc.pdf',
+    chain: [{ url: 'https://launch.kpmg.com/doc.pdf', status: 301, location: 'https://assets-launch.kpmg.com/doc.pdf' }, { url: 'https://assets-launch.kpmg.com/doc.pdf', status: 200, location: null }]
+  });
+  test('a move to another host of the same organisation is a minor redirect', () => {
+    eq(cdnMove.verdict, 'redirect');
+    eq(cdnMove.severity, 'minor');
+  });
+  test('a two-part public suffix does not make two organisations one', () => eq(ext.baseDomain('www.socpa.org.sa'), 'socpa.org.sa'));
+  test('two different .org.sa bodies stay distinct', () => ok(ext.baseDomain('www.socpa.org.sa') !== ext.baseDomain('cma.org.sa')));
+  test('www is not treated as part of the organisation', () => eq(ext.baseDomain('www.ifac.org'), ext.baseDomain('ifac.org')));
+
   const toRoot = classify('https://www.youtube.com/watch?v=abc', {
     status: 200,
     finalUrl: 'https://www.youtube.com/',
