@@ -730,7 +730,8 @@
       const control=field.type==='select'
         ? `<select name="${field.id}" id="${id}">${field.options.map(([value,label])=>`<option value="${escape(value)}"${field.value===value?' selected':''}>${escape(label)}</option>`).join('')}</select>`
         : `<input dir="ltr" type="number" name="${field.id}" id="${id}" min="${field.min}" max="${field.max}" step="${field.step}" value="${field.value}" required>`;
-      return `<div class="calc-field"><label for="${id}">${escape(field.label)}</label>${control}</div>`;
+      const label = String(field.label ?? "").trim() || String(field.id ?? "").replace(/[-_]+/g, " ");
+      return `<div class="calc-field"><label for="${id}">${escape(label)}</label>${control}</div>`;
     }).join('');
   }
 
