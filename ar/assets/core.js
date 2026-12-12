@@ -32,6 +32,150 @@ const Academy = (() => {
     for (const k of ["practice","ea-answers","ea-inputs","ifrs18-lab","studioRoadmap"]) if (state[k] !== undefined && !plain(state[k])) delete state[k];
   }
 
+  /* ---- language hand-off -------------------------------------------------
+     Arabic and English are separate origins, so each keeps its own
+     localStorage and a language switch used to leave the learner's progress
+     behind. The switch now carries that progress in the URL fragment (browsers
+     never send a fragment to a server), merges it with whatever is already
+     stored on the other side, and states plainly what it did. No backend, no
+     account, no network request, and nothing already saved is deleted.
+  ------------------------------------------------------------------------ */
+  const handoffLang = "ar";
+  const handoffKey = "carry";
+  const handoffMax = 60000;
+  let handoffNotice = "";
+  const handoffCopy = {
+    carried: (practice, bookmarks) => `تم نقل تقدّمك من النسخة الإنجليزية: دُمج ${practice} سجل تدريب و${bookmarks} إشارة مرجعية. واحتُفظ بالإعدادات المحفوظة هنا.`,
+    noteKept: " واحتُفظ بملاحظتك في هذه اللغة، ولم تُنسخ ملاحظة اللغة الأخرى.",
+    limits: "يحدث هذا فقط عند استخدام زر تبديل اللغة في هذا المتصفح؛ أما فتح الموقع الآخر مباشرة فلا ينقل التقدّم.",
+    unreadable: "وُجد رابط لنقل التقدّم لكن تعذّرت قراءته، لذلك لم يتغيّر شيء.",
+    tooLarge: kilobytes => `حجم تقدّمك المحفوظ أكبر من أن يُنقل تلقائيًا (${kilobytes} كيلوبايت). افتح صفحة التقدّم واستخدم «تصدير»، ثم «استيراد» بعد تبديل اللغة.`
+  };
+  function bytesOf(text) {
+    const bytes = [];
+    for (const character of text) {
+      const point = character.codePointAt(0);
+      if (point < 0x80) bytes.push(point);
+      else if (point < 0x800) bytes.push(0xC0 | point >> 6, 0x80 | point & 63);
+      else if (point < 0x10000) bytes.push(0xE0 | point >> 12, 0x80 | point >> 6 & 63, 0x80 | point & 63);
+      else bytes.push(0xF0 | point >> 18, 0x80 | point >> 12 & 63, 0x80 | point >> 6 & 63, 0x80 | point & 63);
+    }
+    return bytes;
+  }
+  function textOf(bytes) {
+    let text = "";
+    for (let index = 0; index < bytes.length;) {
+      const lead = bytes[index++];
+      const point = lead < 0x80 ? lead
+        : lead < 0xE0 ? (lead & 31) << 6 | bytes[index++] & 63
+        : lead < 0xF0 ? (lead & 15) << 12 | (bytes[index++] & 63) << 6 | bytes[index++] & 63
+        : (lead & 7) << 18 | (bytes[index++] & 63) << 12 | (bytes[index++] & 63) << 6 | bytes[index++] & 63;
+      text += String.fromCodePoint(point);
+    }
+    return text;
+  }
+  function packHandoff(route, progress) {
+    let binary = "";
+    for (const byte of bytesOf(JSON.stringify({ v: 1, from: handoffLang, route, progress }))) binary += String.fromCharCode(byte);
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function unpackHandoff(value) {
+    let binary = String(value).replace(/-/g, "+").replace(/_/g, "/");
+    while (binary.length % 4) binary += "=";
+    const payload = JSON.parse(textOf([...atob(binary)].map(character => character.charCodeAt(0))));
+    if (!payload || payload.v !== 1 || !payload.progress || typeof payload.progress !== "object") throw new Error("unreadable hand-off");
+    return payload;
+  }
+  // Merge rules: collections are unioned, practice keeps the more advanced
+  // record, and anything already saved on this origin wins over a conflicting
+  // value arriving from the other one. Nothing is deleted, so an existing
+  // learner cannot lose work by switching.
+  function mergeProgress(localState, incoming) {
+    const merged = Object.assign({}, localState);
+    const report = { practice: 0, bookmarks: 0, lessons: 0, noteKept: false };
+    const plain = value => value !== null && typeof value === "object" && !Array.isArray(value);
+    for (const key of ["bookmarks", "lessonDone"]) {
+      const local = Array.isArray(localState[key]) ? localState[key] : [];
+      const extra = (Array.isArray(incoming[key]) ? incoming[key] : []).filter(value => typeof value === "string");
+      const union = local.concat(extra.filter(value => !local.includes(value)));
+      if (union.length) merged[key] = union;
+      report[key === "bookmarks" ? "bookmarks" : "lessons"] = union.length - local.length;
+    }
+    if (plain(incoming.practice)) {
+      const practice = Object.assign({}, plain(localState.practice) ? localState.practice : {});
+      for (const [id, item] of Object.entries(incoming.practice)) {
+        if (!plain(item)) continue;
+        const existing = practice[id];
+        if (!plain(existing)) { practice[id] = item; report.practice += 1; continue; }
+        const seen = Number(item.seen) || 0, localSeen = Number(existing.seen) || 0;
+        if (seen > localSeen || (seen === localSeen && (Number(item.streak) || 0) > (Number(existing.streak) || 0))) practice[id] = item;
+      }
+      merged.practice = practice;
+    }
+    if (plain(incoming["ea-answers"])) {
+      const answers = Object.assign({}, plain(localState["ea-answers"]) ? localState["ea-answers"] : {});
+      for (const [phase, value] of Object.entries(incoming["ea-answers"])) if (!Object.hasOwn(answers, phase)) answers[phase] = value;
+      merged["ea-answers"] = answers;
+    }
+    for (const key of ["ea-inputs", "ifrs18-lab", "studioRoadmap"]) {
+      if (plain(incoming[key])) merged[key] = Object.assign({}, incoming[key], plain(localState[key]) ? localState[key] : {});
+    }
+    if (typeof incoming.personalNote === "string" && incoming.personalNote.trim()) {
+      const localNote = typeof localState.personalNote === "string" ? localState.personalNote.trim() : "";
+      if (!localNote) merged.personalNote = incoming.personalNote;
+      else if (localNote !== incoming.personalNote.trim()) report.noteKept = true;
+    }
+    for (const key of ["theme", "mode", "role", "lesson", "lastActivity"]) if (merged[key] === undefined && incoming[key] !== undefined) merged[key] = incoming[key];
+    return { state: merged, report };
+  }
+  (function receiveHandoff() {
+    const hash = location.hash.slice(1);
+    if (!hash.startsWith(handoffKey + "=")) return;
+    let payload = null;
+    try { payload = unpackHandoff(hash.slice(handoffKey.length + 1)); } catch { payload = null; }
+    if (payload) {
+      const { state: merged, report } = mergeProgress(state, payload.progress);
+      state = merged;
+      persist();
+      handoffNotice = handoffCopy.carried(report.practice, report.bookmarks) + (report.noteKept ? handoffCopy.noteKept : "") + " " + handoffCopy.limits;
+    } else {
+      handoffNotice = handoffCopy.unreadable;
+    }
+    // The fragment is a SPA route, so strip the payload before the router runs.
+    const clean = payload && typeof payload.route === "string" && payload.route ? "#" + payload.route : "";
+    try { history.replaceState(null, "", location.pathname + location.search + clean); } catch { /* history unavailable */ }
+  })();
+  function showHandoffNotice(message) {
+    const host = byId("main");
+    if (!host || byId("handoff-notice")) return;
+    const banner = document.createElement("p");
+    banner.id = "handoff-notice";
+    banner.className = "notice";
+    banner.setAttribute("role", "status");
+    banner.textContent = message;
+    const dismiss = document.createElement("button");
+    dismiss.type = "button";
+    dismiss.className = "button";
+    dismiss.textContent = "إغلاق";
+    dismiss.addEventListener("click", () => banner.remove());
+    banner.append(" ", dismiss);
+    host.prepend(banner);
+  }
+  function wireHandoffSwitch() {
+    const switcher = byId("lang-switch");
+    if (!switcher || switcher.dataset.handoff === "on") return;
+    switcher.dataset.handoff = "on";
+    switcher.addEventListener("click", event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const base = String(switcher.href || "").split("#")[0];
+      if (!base) return;
+      let payload;
+      try { payload = packHandoff(location.hash.slice(1), state); } catch { return; }
+      event.preventDefault();
+      if (payload.length > handoffMax) { showHandoffNotice(handoffCopy.tooLarge(Math.round(payload.length / 1024))); return; }
+      location.href = base + "#" + handoffKey + "=" + payload;
+    });
+  }
   const escape = value => String(value ?? "").replace(/[&<>"']/g, character =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
   const format = (value, digits = 2) => Number.isFinite(value) ?
@@ -75,7 +219,7 @@ const Academy = (() => {
     }))),
     ...legacyData.quiz
   ];
-  const api = { format, escape, get, set, source, term, link, href, questionBank, navigate, backup, restore, isDurable: () => durable };
+  const api = { format, escape, get, set, source, term, link, href, questionBank, navigate, backup, restore, isDurable: () => durable, handoff: { merge: mergeProgress, pack: packHandoff, unpack: unpackHandoff, key: handoffKey, max: handoffMax, lang: handoffLang } };
 const activityPages = ["learn","engagement","statements","ifrs18","calculators","practicehub","quality","sampling","reviewroom","revenuedesk"];
   const groups = [
     ["التعلم", ["home","catalog","roadmap","learn","progress"]],
@@ -586,6 +730,7 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
       set("theme", value);
     });
     byId("print-view").addEventListener("click", print);
+    wireHandoffSwitch();
     theme(get("theme", matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
     const categorySlot = byId("search-categories");
     if (!categorySlot.dataset.built) {
@@ -639,6 +784,7 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
     });
     window.addEventListener("hashchange", () => show(...route()));
     show(...route());
+    if (handoffNotice) showHandoffNotice(handoffNotice);
     document.querySelector("[data-home-placeholder]")?.remove();
   }
   return { register, start };
