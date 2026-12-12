@@ -466,6 +466,10 @@
       const tried = bank.filter(question => activity(api,question).seen);
       const queue = reviewQueue(api, bank);
       const due = queue.due;
+      // المصطلحات تُجدول في السجل نفسه تحت السابقة "term:"، فتُحتسب هنا مع الأسئلة.
+      const practiceAll = api.get("practice", {});
+      const termDue = Object.entries(practiceAll && typeof practiceAll === "object" ? practiceAll : {})
+        .filter(([key, record]) => key.startsWith("term:") && record && typeof record === "object" && Number(record.due) <= Date.now()).length;
       const right = tried.filter(question => activity(api,question).correct);
       const least = [...new Set(tried.filter(question=>!activity(api,question).correct).map(question=>question.topic))];
       const recommended = reviewOrder(api,queue.ordered,role).slice(0,4);
@@ -487,7 +491,7 @@
           '<p class="muted">لا توجد أسئلة متاحة بعد.</p>') +
         (rest.length ? '<ul>' + rest.map(item => '<li><a href="' + api.href("learn","q-anchor-"+item.id) + '">' + api.escape(item.prompt) + '</a></li>').join("") + '</ul>' : '') + '</section>' +
         '<section class="panel"><h2>الموضوعات المحفوظة</h2>' + (bookmarks.length ? '<ul>' + bookmarks.map(item => '<li><a href="' + api.href("learn","lesson-" + item.id) + '">' + api.escape(item.title) + '</a></li>').join("") + '</ul>' :
-        '<p class="muted">احفظ موضوعًا أثناء قراءته ليظهر هنا.</p>') + '</section></div><section class="panel" id="review-queue"><div class="section-head"><div><h2>قائمة المراجعة</h2><p class="muted" id="queue-summary" role="status">' + queue.due.length + ' مستحق الآن · ' + queue.fresh.length + ' لم تُجب عنه بعد · ' + queue.later.length + ' مجدول لاحقًا</p></div></div>' +
+        '<p class="muted">احفظ موضوعًا أثناء قراءته ليظهر هنا.</p>') + '</section></div><section class="panel" id="review-queue"><div class="section-head"><div><h2>قائمة المراجعة</h2><p class="muted" id="queue-summary" role="status">' + queue.due.length + ' مستحق الآن · ' + queue.fresh.length + ' لم تُجب عنه بعد · ' + queue.later.length + ' مجدول لاحقًا · ' + termDue + ' مصطلح مستحق</p></div><div class="actions"><a class="button" href="' + api.href("termdrill") + '">' + (termDue ? "راجع مصطلحاتك المستحقة" : "تدريب المصطلحات") + '</a></div></div>' +
         (queue.ordered.length ? '<ol id="review-queue-list">' + queue.ordered.slice(0,6).map((item,index) => '<li data-question-id="' + api.escape(item.id) + '" data-state="' + queueState(api,item) + '"><a href="' + api.href("learn","q-anchor-"+item.id) + '">' + api.escape(item.prompt) + '</a> <span class="pill">' + api.escape(scheduleLabel(api,item)) + '</span>' + (index === 0 ? ' <strong>' + (queue.due.length ? "راجع هذا التالي" : "ابدأ من هنا") + '</strong>' : '') + '</li>').join("") + '</ol>' : '') +
         '<p class="muted">تُرتَّب القائمة بحسب الجدولة المحفوظة في هذا المتصفح: الأسئلة المستحقة أولًا وأكثرها تأخرًا في الأعلى، ثم الأسئلة التي لم تُجب عنها بعد، ثم الأسئلة المجدولة للمستقبل. والإجابة عن أي سؤال تعيد جدولته.</p></section><section class="panel"><h2>كفاءات مسار ' + api.escape(role[1]) + '</h2><div class="grid two">' +
         role[3].map(topic=> {
