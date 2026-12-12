@@ -283,7 +283,10 @@ const Academy = (() => {
   }
   function unpackCode(value) {
     const invalid = () => { throw new Error("رمز الاستعادة غير صالح — تأكد من نسخه كاملًا دون تغيير."); };
-    const raw = String(value ?? "").replace(/[\s\u200e\u200f\u2066-\u2069_-]+/g, "").toUpperCase();
+    /* Crockford-style tolerance before the prefix test: a learner who retypes
+       1 as I/L or 0 as O still restores, because those letters never appear in
+       the alphabet this code is written in. */
+    const raw = String(value ?? "").replace(/[\s\u200e\u200f\u2066-\u2069_-]+/g, "").toUpperCase().replace(/[IL]/g, "1").replace(/O/g, "0");
     if (!raw) throw new Error("الصق رمز استعادة أولًا.");
     if (raw.length > codeMaxLength) throw new Error("هذا الرمز أطول من أي رمز تصدره هذه الأكاديمية.");
     if (!raw.startsWith(codePrefix)) invalid();
