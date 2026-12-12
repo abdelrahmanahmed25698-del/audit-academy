@@ -418,6 +418,7 @@
       const doneRaw=api.get("lessonDone",[]); const doneCount=(Array.isArray(doneRaw)?doneRaw:[]).filter(id=>lessons.some(l=>l.id===id)).length;
       el.innerHTML=[["roadmap",allSteps,allTotal,"خطوات أتممتها في كل الخطط · الحالية: "+(planNames[roadmap.active]||planNames.revenue)],["revenuedesk",cases,8,"حالات إيرادات راجعتَ قرارها واستنتاجها"],["learn",doneCount,lessons.length,"دروس أتممتها"]].map(([id,n,total,label])=>'<a class="study-stat" href="#'+id+'"><strong dir="ltr">'+n+' / '+total+'</strong><span>'+label+'</span></a>').join("");
     }
+    let practised = null;
     function draw() {
       const role = roleBy(api.get("role","senior"));
       const bank = api.questionBank();
@@ -426,11 +427,23 @@
       const right = tried.filter(question => activity(api,question).correct);
       const least = [...new Set(tried.filter(question=>!activity(api,question).correct).map(question=>question.topic))];
       const recommended = reviewOrder(api,due.length ? due : bank,role).slice(0,4);
+      // يُجاب على سؤال هذه الصفحة هنا بالمُقيّم نفسه الذي يستخدمه مسار التعلم،
+      // فتكون الإجابة المسجلة هنا مطابقة لإجابة مسار التعلم وتُحتسب في كل رقم أدناه.
+      const active = (practised && bank.find(item => item.id === practised.id)) || recommended[0] || null;
+      const rest = recommended.filter(item => !active || item.id !== active.id);
       const bookmarks = lessons.filter(item => api.get("bookmarks",[]).includes(item.id));
       root.innerHTML = '<div class="metrics"><div class="metric"><strong dir="ltr">' + tried.length + ' / ' + bank.length + '</strong> أسئلة مجرّبة</div><div class="metric"><strong>' + right.length +
         '</strong> إجابات أخيرة صحيحة</div><div class="metric"><strong>' + due.length + '</strong> مراجعات مستحقة</div><div class="metric"><strong>' + bookmarks.length + '</strong> موضوعات محفوظة</div></div>' +
         '<div class="grid two"><section class="panel"><h2>أولويات المراجعة</h2><p class="muted">' + (least.length ? "موضوعات بها إجابات أخيرة خاطئة · " + api.escape(least.map(titleFor).join("، ")) : "ابدأ بالإجابة على مجموعة أسئلة لتظهر موضوعات تحتاج مراجعة.") +
-        '</p><ul>' + recommended.map(item => '<li><a href="' + api.href("learn","q-anchor-"+item.id) + '">' + api.escape(item.prompt) + '</a></li>').join("") + '</ul></section>' +
+        '</p>' + (active ? '<form class="stack" id="progress-practice"><fieldset><legend tabindex="-1">' + api.escape(active.prompt) + '</legend><div class="quiz-choices">' +
+          active.choices.map((choice,index) => '<label><input type="radio" name="progress-choice" value="' + index + '" required> <span>' + api.escape(choice) + '</span></label>').join("") +
+          '</div></fieldset>' + (practised && practised.id === active.id ?
+            '<div class="feedback-box" id="progress-feedback" role="status" tabindex="-1"><strong>' + (practised.correct ? "الإجابة الصحيحة" : "الإجابة الأدق · " + api.escape(active.choices[active.answer])) + '</strong><p>' + api.escape(active.feedback) + '</p><p class="muted">' + api.escape(active.ref) + '</p></div>' :
+            '<div class="feedback-box" id="progress-feedback" role="status" tabindex="-1" hidden></div>') +
+          '<div class="actions"><button type="submit" class="button primary">تحقّق من إجابتي</button>' + (practised && practised.id === active.id ? '<button type="button" class="button" id="progress-next">سؤال آخر</button>' : '') +
+          '<a class="button" href="' + api.href("learn","q-anchor-"+active.id) + '">افتح في مسار التعلّم</a></div></form>' :
+          '<p class="muted">لا توجد أسئلة متاحة بعد.</p>') +
+        (rest.length ? '<ul>' + rest.map(item => '<li><a href="' + api.href("learn","q-anchor-"+item.id) + '">' + api.escape(item.prompt) + '</a></li>').join("") + '</ul>' : '') + '</section>' +
         '<section class="panel"><h2>الموضوعات المحفوظة</h2>' + (bookmarks.length ? '<ul>' + bookmarks.map(item => '<li><a href="' + api.href("learn","lesson-" + item.id) + '">' + api.escape(item.title) + '</a></li>').join("") + '</ul>' :
         '<p class="muted">احفظ موضوعًا أثناء قراءته ليظهر هنا.</p>') + '</section></div><section class="panel"><h2>كفاءات مسار ' + api.escape(role[1]) + '</h2><div class="grid two">' +
         role[3].map(topic=> {
@@ -445,6 +458,20 @@
         '<p class="notice">يعتمد التقدم على آخر إجابة لكل سؤال. تُعاد جدولة الخطأ بعد 10 دقائق، وتُباعد الإجابات الصحيحة المتتالية إلى 1 و3 و7 و14 و30 يومًا. يُحفظ تقدمك تلقائيًا في هذا المتصفح على هذا الجهاز.</p>';
       root.insertAdjacentHTML("afterbegin",'<section><h2>تدريبك العملي</h2><div data-studio-progress></div></section>');
       studioStats();
+      const practiceForm = root.querySelector("#progress-practice");
+      if (practiceForm) practiceForm.addEventListener("submit", event => {
+        event.preventDefault();
+        const selection = new FormData(practiceForm).get("progress-choice");
+        if (selection === null) return;
+        const correct = Number(selection) === active.answer;
+        practised = { id: active.id, correct };
+        saveAnswer(api, active, correct);
+        draw();
+        const box = root.querySelector("#progress-feedback");
+        if (box) { box.hidden = false; box.focus(); }
+      });
+      const nextQuestion = root.querySelector("#progress-next");
+      if (nextQuestion) nextQuestion.addEventListener("click", () => { practised = null; draw(); });
       root.querySelector("#save-note").addEventListener("click",() => {
         api.set("personalNote",root.querySelector("#personal-note").value);
         root.querySelector("#note-status").textContent = api.isDurable() ? "تم حفظ الملاحظات محليًا." : "تعمل الملاحظات لهذه الجلسة. تعذّر الحفظ بين الجلسات.";
