@@ -341,6 +341,18 @@ function authPath(pathname) {
 }
 
 /* record: { url, insecure, probe } → { verdict, severity, detail, title } */
+/* Two hosts belong to one organisation when they share a registrable domain.
+ * Two-label suffixes (.gov.sa, .org.sa, .co.uk) need one extra label, or
+ * www.socpa.org.sa and cma.org.sa would look like the same organisation. */
+const MULTI_PART_SUFFIX = ['gov.sa', 'org.sa', 'com.sa', 'net.sa', 'edu.sa', 'co.uk', 'org.uk', 'com.au', 'co.nz', 'com.br', 'co.in'];
+function baseDomain(host) {
+  const parts = String(host || '').toLowerCase().split('.').filter(Boolean);
+  if (parts.length <= 2) return parts.join('.');
+  const lastTwo = parts.slice(-2).join('.');
+  if (MULTI_PART_SUFFIX.indexOf(lastTwo) !== -1) return parts.slice(-3).join('.');
+  return lastTwo;
+}
+
 function classifyProbe(record) {
   const p = record.probe || {};
   const chain = p.chain || [];
@@ -400,8 +412,15 @@ function classifyProbe(record) {
     if (genericPath(to.pathname) && !genericPath(from.pathname)) {
       return { verdict: 'wrong-place', severity: 'major', detail: label + ' ' + kind + ' redirect to the site root (' + finalUrl + ') — the specific resource is gone' };
     }
+    // A move between two hosts of one organisation (launch.kpmg.com →
+    // assets-launch.kpmg.com) is a CDN or property rename, not a wrong
+    // destination: the learner still lands on the document that was named.
+    // Only a redirect to a different organisation is reported as wrong place.
+    if (baseDomain(hostOf(finalUrl)) !== baseDomain(hostOf(record.url))) {
+      return { verdict: 'wrong-place', severity: 'major', detail: label + ' ' + kind + ' redirect to another organisation: ' + hostOf(finalUrl) + ' (' + finalUrl + ')' };
+    }
     if (hostOf(finalUrl) !== hostOf(record.url)) {
-      return { verdict: 'wrong-place', severity: 'major', detail: label + ' ' + kind + ' cross-domain redirect to ' + hostOf(finalUrl) + ' (' + finalUrl + ')' };
+      return { verdict: 'redirect', severity: 'minor', detail: label + ' ' + kind + ' redirect to another host of the same organisation (' + finalUrl + ')' };
     }
     return { verdict: 'redirect', severity: 'minor', detail: label + ' ' + kind + ' redirect to ' + finalUrl };
   }
