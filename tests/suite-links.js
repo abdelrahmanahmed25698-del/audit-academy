@@ -47,13 +47,17 @@ const MIME = {
 };
 
 function startServer(docRoot) {
+  const root = path.resolve(docRoot);
   const server = http.createServer((req, res) => {
     const url = decodeURIComponent((req.url || '/').split('?')[0]);
-    let file = path.join(docRoot, url);
-    if (url.endsWith('/')) file = path.join(file, 'index.html');
-    const resolved = path.resolve(file);
-    if (!resolved.startsWith(path.resolve(docRoot)) ||
-        !fs.existsSync(resolved) || fs.statSync(resolved).isDirectory()) {
+    const base = path.join(root, url);
+    // Cloudflare Pages serves clean URLs: /reference resolves to reference.html
+    // and /learn/ resolves to learn/index.html. The harness must do the same or
+    // embedded frames and absolute links 404 here while working in production.
+    const resolved = [base, base + '.html', path.join(base, 'index.html')]
+      .map(candidate => path.resolve(candidate))
+      .find(candidate => candidate.startsWith(root) && fs.existsSync(candidate) && fs.statSync(candidate).isFile());
+    if (!resolved) {
       res.writeHead(404); res.end('not found'); return;
     }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(resolved)] || 'application/octet-stream' });
