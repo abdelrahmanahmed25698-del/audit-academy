@@ -62,18 +62,49 @@ function ratio(fg, bg) {
   return (light + 0.05) / (dark + 0.05);
 }
 
-/* First `:root{...}` / `[data-theme=dark]{...}` block is the live palette;
-   later ones sit inside @media print and restate paper colours. */
+/* Strip @media print blocks with brace balancing; a lazy regex stops at the
+   first inner `}` and leaves the print rules in the "screen" text. */
+function stripPrint(css) {
+  let out = '';
+  let index = 0;
+  for (;;) {
+    const at = css.indexOf('@media', index);
+    if (at < 0) { out += css.slice(index); return out; }
+    const head = css.slice(at, css.indexOf('{', at) + 1);
+    if (!/print/i.test(head)) { out += css.slice(index, at + head.length); index = at + head.length; continue; }
+    out += css.slice(index, at);
+    let depth = 1;
+    let cursor = at + head.length;
+    while (cursor < css.length && depth > 0) {
+      if (css[cursor] === '{') depth++;
+      else if (css[cursor] === '}') depth--;
+      cursor++;
+    }
+    index = cursor;
+  }
+}
+
+/* Merge every matching block, so the base palette and the appended contrast
+   layer both contribute tokens. */
 function readBlock(css, selector) {
-  const re = new RegExp(selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\{([^}]*)\\}');
-  const match = re.exec(css);
-  if (!match) return {};
   const out = {};
-  for (const decl of match[1].split(';')) {
-    const at = decl.indexOf(':');
-    if (at < 0) continue;
-    const key = decl.slice(0, at).trim();
-    if (key.startsWith('--')) out[key] = decl.slice(at + 1).trim();
+  const pattern = new RegExp(selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*\\{', 'g');
+  let match;
+  while ((match = pattern.exec(css))) {
+    let depth = 1;
+    let cursor = match.index + match[0].length;
+    const start = cursor;
+    while (cursor < css.length && depth > 0) {
+      if (css[cursor] === '{') depth++;
+      else if (css[cursor] === '}') depth--;
+      cursor++;
+    }
+    for (const decl of css.slice(start, cursor - 1).split(';')) {
+      const at = decl.indexOf(':');
+      if (at < 0) continue;
+      const key = decl.slice(0, at).trim();
+      if (key.startsWith('--')) out[key] = decl.slice(at + 1).trim();
+    }
   }
   return out;
 }
@@ -99,8 +130,9 @@ async function run() {
   try {
     for (const locale of ['ar', 'en']) {
       const css = fs.readFileSync(path.join(ROOT, locale, 'assets', 'academy.css'), 'utf8');
-      const light = readBlock(css, ':root');
-      const dark = readBlock(css, '[data-theme=dark]');
+      const screenCss = stripPrint(css);
+      const light = readBlock(screenCss, ':root');
+      const dark = readBlock(screenCss, '[data-theme=dark]');
 
       /* ---- the new tokens exist and are the navy/gold identity ---- */
       check(`[${locale}] focus tokens defined`, !!light['--focus'] && !!light['--focus-on-dark'],
@@ -159,7 +191,7 @@ async function run() {
         guardHero !== null && guardHero < 3, `--line ${light['--line']} on ${light['--bg']} = ${guardHero && guardHero.toFixed(2)}`);
 
       /* ---- no blanket focus suppression outside print ---- */
-      const screen = css.replace(/@media\s+print\s*\{[\s\S]*?\}\s*(?=\n|$)/g, '');
+      const screen = screenCss;
       const killed = /(^|[\s,{])[^,{}]*:focus[^{}]*\{[^}]*outline\s*:\s*(none|0)\b/i.test(screen);
       check(`[${locale}] focus is not suppressed outside @media print`, !killed,
         'a screen rule sets outline:none on :focus');
