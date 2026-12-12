@@ -47,6 +47,7 @@ const FLAGS = {
   live: argv.includes("--live"),
   baseline: argv.includes("--baseline"),
   json: argv.includes("--json"),
+  strict: argv.includes("--strict"),
   budgets: (() => {
     const i = argv.indexOf("--budgets");
     return i >= 0 ? argv[i + 1] : null;
@@ -391,7 +392,9 @@ async function main() {
     if (FLAGS.baseline) {
       console.log(`BASELINE MODE — no budget enforcement. ${rows.length} route/locale pairs measured.`);
       console.log("Suggested budgets = measured + 10%, rounded up (see BUDGETS in this file).");
-    } else if (breaches.length) {
+    } else if (!FLAGS.live && !enforcing) {
+      console.log(`Static markup mode — ${rows.length} route/locale pairs measured, not enforced.`);
+    } else if (breaches.length && enforcing) {
       console.log(`FAIL — ${breaches.length} of ${rows.length} route/locale pairs exceed budget:\n`);
       for (const b of breaches) {
         console.log(`  ${b.locale} ${b.route}`);
@@ -400,6 +403,15 @@ async function main() {
             `   (${o.excess > 0 ? "+" : ""}${o.excess} ${o.unit}, ${pct(o.measured, o.budget)}% of budget)`);
         }
       }
+    } else if (breaches.length) {
+      /* Repo mode, informational: report the same breaches, explain why they do
+         not fail the run, and name the flag that would make them fatal. */
+      console.log(`STATIC (not enforced) — ${breaches.length} of ${rows.length} pairs exceed the live budget ` +
+        "when every markup-declared module is counted.");
+      console.log("The snapshot declares all modules eagerly; the live site lazy-loads them, so these");
+      console.log("figures are a worst case. Run with --live to measure reality, or --strict to enforce this.");
+      const worst = breaches.slice().sort((a, b) => b.measured.total - a.measured.total).slice(0, 5);
+      for (const b of worst) console.log(`  ${b.locale} ${b.route.padEnd(14)} total ${b.measured.total}KB, js ${b.measured.js}KB`);
     } else {
       const heaviest = rows.filter(r => r.measured)
         .sort((a, b) => b.measured.total - a.measured.total).slice(0, 3);
@@ -425,7 +437,16 @@ async function main() {
   }
 
   const breaches = rows.filter(r => r.over && r.over.length);
-  process.exit(!FLAGS.baseline && breaches.length ? 1 : 0);
+
+  /* Enforcement contract:
+   *   live        — always enforced (this is the learner-facing truth)
+   *   repo        — informational by default, because the snapshot's markup
+   *                 declares every module eagerly while the live site lazy-loads
+   *                 them, so its figures are a static worst case and would fail
+   *                 a live-derived budget by construction. --strict enforces it.
+   *   --baseline  — never enforced. */
+  const enforcing = FLAGS.baseline ? false : FLAGS.live ? true : FLAGS.strict;
+  process.exit(enforcing && breaches.length ? 1 : 0);
 }
 
 if (require.main === module) main();
