@@ -303,6 +303,7 @@
   function mount(root, api) {
     var slot = root.querySelector("[data-progress-report]");
     if (!slot || !api || typeof api.get !== "function") return null;
+    if (slot.__progressReport) { slot.__progressReport.redraw(); return slot.__progressReport; }
 
     var copy = COPY;
     var draw = function () {
@@ -338,7 +339,8 @@
       current = draw();
     };
     document.addEventListener("academy:update", listener);
-    return { model: function () { return current; }, redraw: draw };
+    slot.__progressReport = { model: function () { return current; }, redraw: draw };
+    return slot.__progressReport;
   }
 
   window.ProgressReport = {
