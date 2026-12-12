@@ -576,7 +576,7 @@ html[data-theme="dark"] #view-documents .ref-card{box-shadow:0 1px 6px rgba(0,0,
 @media (max-width:650px){.mast .profile-link{display:none}.mast .wordmark span{font-size:0;line-height:1}.mast .wordmark span::before{content:"Audit Academy";font-size:.95rem;font-weight:700}}
 @media (max-width:374px){.mast .wordmark span{display:none}}
 [dir="ltr"] .studio-hero::before{transform:scaleX(-1);background-image:linear-gradient(270deg,rgba(9,45,37,.97) 0%,rgba(9,45,37,.89) 28%,rgba(8,44,35,.46) 55%,rgba(8,44,35,0) 78%),url("../media/hero.webp")}
-@media (max-width:650px){[dir="ltr"] .studio-hero::before{transform:scaleX(-1);background-image:linear-gradient(270deg,rgba(9,45,37,.93) 6%,rgba(9,45,37,.784) 51%,rgba(9,45,37,.24)),url("../media/hero.webp")}}
+@media (max-width:650px){[dir="ltr"] .studio-hero::before{transform:scaleX(-1);background-image:linear-gradient(270deg,rgba(9,45,37,.93) 6%,rgba(9,45,37,.784) 51%,rgba(9,45,37,.24)),url("../media/hero-800.webp")}}
 
 /* === Directory card headings as h3 (2026-12-01) === */
 .directory-item h3{font:700 1.15rem/1.7 var(--head);margin:2px 0 5px;font-size:1.08rem;line-height:1.5}
