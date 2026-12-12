@@ -136,11 +136,12 @@ async function run() {
     /* ---- per locale: format, round-trip, merge, corruption, idempotency -- */
     for (const locale of ['en', 'ar']) {
       const base = hosts[locale].base;
-      const source = sourcePayload(await fixtures(await (await browser.newContext()).newPage(), base));
+      const found = await fixtures(await (await browser.newContext()).newPage(), base);
+      const source = sourcePayload(found);
       check(`[${locale}] fixtures resolved (question, term, two topics)`,
-        !!(Object.keys(source.practice).length === 2 && source.bookmarks.length === 1 && source.lessonDone.length === 1 && source.bookmarks[0] && source.lessonDone[0]),
-        `fixtures: ${JSON.stringify(Object.keys(source.practice))} topics=${JSON.stringify(source.bookmarks)}/${JSON.stringify(source.lessonDone)}`);
-      const fx = { topicA: source.bookmarks[0], topicB: source.lessonDone[0], questionId: Object.keys(source.practice)[0], termId: Object.keys(source.practice).find(id => id.startsWith('term:'))?.slice(5) || '' };
+        !!(Object.keys(source.practice).length === 2 && found.topicA && found.topicB && found.topicA !== found.topicB),
+        `fixtures: ${JSON.stringify(Object.keys(source.practice))} topics=${JSON.stringify(found.topicA)}/${JSON.stringify(found.topicB)}`);
+      const fx = { topicA: found.topicA, topicB: found.topicB, questionId: found.questionId, termId: found.termId };
 
       /* 1. The code is a short, typeable, self-describing string. */
       const sourceContext = await browser.newContext();
