@@ -270,7 +270,7 @@ const Academy = (() => {
     const carried = {};
     for (const key of ["bookmarks","lessonDone","practice","ea-answers","ea-inputs","ifrs18-lab","studioRoadmap","theme","mode","role","lesson","lastActivity"])
       if (state[key] !== undefined) carried[key] = state[key];
-    if (plainState(state.mockExams) && Array.isArray(state.mockExams.attempts)) carried.mockExams = { attempts: state.mockExams.attempts.slice(-25) };
+    if (isObject(state.mockExams) && Array.isArray(state.mockExams.attempts)) carried.mockExams = { attempts: state.mockExams.attempts.slice(-25) };
     return carried;
   }
   function packCode() {
