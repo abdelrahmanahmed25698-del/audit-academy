@@ -200,3 +200,7 @@ mark{background:#f5d783;color:#25251b;border-radius:2px}
    minimum touch target, and too tightly spaced for the WCAG 2.5.8 spacing
    exception. Give them the minimum without changing their rhythm. */
 @media(max-width:700px){.mast-nav a,footer nav a{min-height:24px;display:inline-flex;align-items:center}}
+
+/* phone ergonomics: footer contact link and calculator citation links measured
+   17px and 20px tall — below the 24px minimum touch target. */
+@media(max-width:700px){.foot-contact a,.calc-assumptions p>a{display:inline-flex;align-items:center;min-height:24px}}
