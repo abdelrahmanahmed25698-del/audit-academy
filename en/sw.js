@@ -180,8 +180,10 @@ async function offlineDocument() {
 async function handleAsset(req, event) {
   const runtime = await caches.open(RUNTIME_CACHE);
   /* Precached shell assets (the icons, the offline page) live in the shell
-   * cache, so a miss in the runtime cache is not a real miss. */
-  const cached = (await runtime.match(req)) || (await caches.match(req));
+   * cache, so a miss in the runtime cache is not a real miss. Search ignores the
+   * cache-busting query, so /assets/core.js?v=123 still answers a bare request. */
+  const cached = (await runtime.match(req, { ignoreSearch: true })) ||
+    (await caches.match(req, { ignoreSearch: true }));
 
   /* One fetch, reused for both paths: the old version fetched twice on a miss,
    * so a slow network paid for the asset twice and a transient failure could
