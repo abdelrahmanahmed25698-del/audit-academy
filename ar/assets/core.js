@@ -222,12 +222,13 @@ const Academy = (() => {
   const api = { format, escape, get, set, source, term, link, href, questionBank, navigate, backup, restore, isDurable: () => durable };
 const activityPages = ["learn","engagement","statements","ifrs18","calculators","practicehub","quality","sampling","reviewroom","revenuedesk"];
   const groups = [
-    ["التعلم", ["home","catalog","roadmap","learn","progress"]],
+    ["التعلم", ["home","catalog","roadmap","videos","learn","progress"]],
     ["المعامل والحالات", ["engagement", "statements", "ifrs18", "reportdoc", "calculators", "map"]],
     ["التطبيق المهني", ["practicehub", "quality", "sampling", "revenuedesk", "reviewroom", "policyregister", "itemexam", "judgement"]],
     ["المراجع", ["documents", "standards", "isa315", "prolibrary", "library", "glossary", "termdrill", "sources"]]
   ];
   const iconPaths = {
+    videos:"M4 6h16v12H4z M10 9l5 3-5 3z",
     home:"M3 10 12 3l9 7v10H3z M9 20v-6h6v6", learn:"M4 5h7l1 2 1-2h7v14h-7l-1 2-1-2H4z M12 7v14",
     progress:"M4 20h16 M7 16v-5 M12 16V7 M17 16V4", engagement:"M3 7h7l2 2h9v11H3z M6 13h9 M6 16h6",
     statements:"M5 3h11l3 3v15H5z M8 9h8 M8 13h8 M8 17h5", ifrs18:"M3 5h7v14H3z M14 5h7v14h-7z M5 9h3 M16 9h3 M5 13h3 M16 13h3",
