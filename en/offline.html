@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>You're offline — Audit Dose</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a1a36">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/media/icon-192.png">
+<link rel="icon" href="/favicon.ico">
+<style>
+  :root { color-scheme: light dark; --ink:#0a1a36; --paper:#f7f8fb; --muted:#4a5568; --line:#dbe1ea; --accent:#0f62fe; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px;
+         font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+         color:var(--ink); background:var(--paper); }
+  main { width:100%; max-width:38rem; background:#fff; border:1px solid var(--line);
+         border-radius:16px; padding:clamp(20px,4vw,36px); box-shadow:0 1px 2px rgba(10,26,54,.06); }
+  .badge { display:inline-block; font-size:.78rem; font-weight:600; letter-spacing:.04em;
+           text-transform:uppercase; color:#8a4b00; background:#fff3e0; border:1px solid #ffd9a8;
+           border-radius:999px; padding:.2rem .6rem; margin-bottom:.9rem; }
+  h1 { margin:0 0 .6rem; font-size:clamp(1.35rem,4vw,1.8rem); line-height:1.25; }
+  p { margin:0 0 1rem; color:var(--muted); }
+  h2 { margin:1.6rem 0 .6rem; font-size:.82rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+  ul { list-style:none; margin:0 0 1.4rem; padding:0; display:grid; gap:.5rem;
+       grid-template-columns:repeat(auto-fit,minmax(11rem,1fr)); }
+  li a { display:block; padding:.7rem .9rem; border:1px solid var(--line); border-radius:10px;
+         color:var(--ink); text-decoration:none; font-weight:600; }
+  li a:hover, li a:focus-visible { border-color:var(--accent); color:var(--accent); }
+  .actions { display:flex; flex-wrap:wrap; gap:.6rem; margin-top:.4rem; }
+  .btn { display:inline-block; padding:.7rem 1.1rem; border-radius:10px; font-weight:600;
+         text-decoration:none; border:1px solid var(--accent); background:var(--accent); color:#fff; }
+  .btn.secondary { background:#fff; color:var(--accent); }
+  .note { margin-top:1.6rem; padding-top:1rem; border-top:1px solid var(--line); font-size:.9rem; color:var(--muted); }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink:#eef2f8; --paper:#0a1a36; --muted:#a9b6c9; --line:#22314f; }
+    main { background:#0e2140; }
+    .badge { color:#ffd9a8; background:#3a2a12; border-color:#5a4420; }
+    .btn.secondary { background:transparent; color:#9dc0ff; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <span class="badge">Offline</span>
+  <h1>You're offline</h1>
+  <p>This page hasn't been saved on this device, so there's nothing to show right now. The home page and any page you've already opened still work without a connection.</p>
+
+  <h2>Available offline</h2>
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/learn/">Lessons</a></li>
+    <li><a href="/calculators/">Calculators</a></li>
+    <li><a href="/glossary/">Glossary</a></li>
+  </ul>
+
+  <div class="actions">
+    <a class="btn" href="/">Back to home</a>
+    <a class="btn secondary" href="">Try again</a>
+  </div>
+
+  <p class="note">Pages you visit are saved automatically and refreshed the next time you're online. Progress you record is stored on this device and is not lost.</p>
+</main>
+</body>
+</html>
