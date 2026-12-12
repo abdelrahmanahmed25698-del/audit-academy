@@ -456,10 +456,12 @@ function indexUnits(units) {
 // ------------------------------------------------------------------ report
 
 function rank(allFindings) {
-  const weight = { missing: 4, empty: 3, untranslated: 2.5, thin: 1 };
+  const weight = { missing: 4, empty: 3, untranslated: 2.5, thin: 1.5, 'thin-text': 1 };
   return allFindings.slice().sort((a, b) => {
-    const sa = a.deficit * (weight[a.kind] || 1);
-    const sb = b.deficit * (weight[b.kind] || 1);
+    const wa = weight[a.kind] || 1;
+    const wb = weight[b.kind] || 1;
+    const sa = (a.blockDeficit || 0) * 120 * wa + (a.deficit || 0) * wa;
+    const sb = (b.blockDeficit || 0) * 120 * wb + (b.deficit || 0) * wb;
     if (sb !== sa) return sb - sa;
     return a.ratio - b.ratio;
   });
@@ -478,34 +480,37 @@ function markdown(results, findings, opts) {
   const lines = [];
   const totalEn = results.reduce((sum, r) => sum + r.en.chars, 0);
   const totalAr = results.reduce((sum, r) => sum + r.ar.chars, 0);
+  const totalEnBlocks = results.reduce((sum, r) => sum + r.en.blocks, 0);
+  const totalArBlocks = results.reduce((sum, r) => sum + r.ar.blocks, 0);
   const counts = findings.reduce((acc, f) => { acc[f.kind] = (acc[f.kind] || 0) + 1; return acc; }, {});
 
   lines.push('# Content parity: Arabic vs English', '');
   lines.push(`- Arabic root: \`${opts.ar}\``);
   lines.push(`- English root: \`${opts.en}\``);
   lines.push(`- Routes compared: ${results.length}`);
-  lines.push(`- Site-wide visible text: English ${totalEn.toLocaleString('en')} chars, Arabic ${totalAr.toLocaleString('en')} chars (${pct(totalAr / totalEn)})`);
-  lines.push(`- Findings: ${findings.length} (${counts.missing || 0} missing, ${counts.empty || 0} empty, ${counts.untranslated || 0} untranslated, ${counts.thin || 0} thin)`);
+  lines.push(`- Visible text: English ${totalEn.toLocaleString('en')} chars, Arabic ${totalAr.toLocaleString('en')} chars (${pct(totalAr / totalEn)})`);
+  lines.push(`- Structural blocks (paragraphs, list items, table rows, headings): English ${totalEnBlocks.toLocaleString('en')}, Arabic ${totalArBlocks.toLocaleString('en')} (${pct(totalArBlocks / totalEnBlocks)})`);
+  lines.push(`- Findings: ${findings.length} (${counts.missing || 0} missing, ${counts.empty || 0} empty, ${counts.untranslated || 0} untranslated, ${(counts.thin || 0)} thin, ${(counts['thin-text'] || 0)} thin text only)`);
   lines.push('');
-  lines.push('`ratio` = Arabic characters / English characters. Arabic is denser than English, so a fully translated unit still scores below 100%; a unit is only flagged when it is both under the absolute threshold and well below its own route median.');
+  lines.push('`text ratio` = Arabic characters / English characters. Arabic is denser than English, so a complete translation still scores below 100%. The language-independent signal is `structural`: Arabic block count / English block count for the same section. A section is flagged when it has fewer blocks than English (a missing paragraph, bullet, table row or example), when the Arabic text is mostly Latin script (untranslated), or when it is empty or absent.');
   lines.push('');
 
   lines.push('## Routes, thinnest first', '');
-  lines.push('| Route | Text ratio | Words ratio | Units EN/AR | Median unit ratio | Findings |');
-  lines.push('| --- | ---: | ---: | ---: | ---: | ---: |');
-  const byRatio = results.slice().sort((a, b) => a.ratio - b.ratio);
+  lines.push('| Route | Text ratio | Words ratio | Structural | Blocks EN/AR | Units EN/AR | Findings |');
+  lines.push('| --- | ---: | ---: | ---: | ---: | ---: | ---: |');
+  const byRatio = results.slice().sort((a, b) => a.blockRatio - b.blockRatio || a.ratio - b.ratio);
   for (const route of byRatio) {
-    lines.push(`| \`${route.route}\` | ${pct(route.ratio)} | ${pct(route.wordRatio)} | ${route.en.units}/${route.ar.units} | ${pct(route.routeMedian)} | ${route.findings.length} |`);
+    lines.push(`| \`${route.route}\` | ${pct(route.ratio)} | ${pct(route.wordRatio)} | ${pct(route.blockRatio)} | ${route.en.blocks}/${route.ar.blocks} | ${route.en.units}/${route.ar.units} | ${route.findings.length} |`);
   }
   lines.push('');
 
   lines.push('## Ranked findings', '');
-  lines.push('Ranked by missing content volume, weighted by kind (missing section > empty > untranslated > thin).');
+  lines.push('Ranked by missing content volume: structural blocks first (weighted by kind), then characters.');
   lines.push('');
-  lines.push('| # | Kind | Route | Section | English | Arabic | Ratio | Missing chars |');
-  lines.push('| ---: | --- | --- | --- | ---: | ---: | ---: | ---: |');
+  lines.push('| # | Kind | Severity | Route | Section | Blocks EN/AR | Text EN/AR | Text ratio |');
+  lines.push('| ---: | --- | --- | --- | --- | ---: | ---: | ---: |');
   findings.slice(0, 40).forEach((finding, index) => {
-    lines.push(`| ${index + 1} | ${finding.kind} | \`${finding.route}\` | ${truncate(finding.heading || finding.key, 60)} | ${finding.en.chars} | ${finding.ar.chars} | ${pct(finding.ratio)} | ${finding.deficit} |`);
+    lines.push(`| ${index + 1} | ${finding.kind} | ${finding.severity} | \`${finding.route}\` | ${truncate(finding.heading || finding.key, 56)} | ${finding.en.blocks}/${finding.ar.blocks} | ${finding.en.chars}/${finding.ar.chars} | ${pct(finding.ratio)} |`);
   });
   if (findings.length > 40) lines.push('', `_(${findings.length - 40} further findings in the JSON report.)_`);
   lines.push('');
