@@ -524,8 +524,11 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
     document.body.style.insetInline = "0";
     byId("menu").setAttribute("aria-expanded", "true");
     byId("menu").setAttribute("aria-label", "Sections");
-    (byId("navigation").querySelector("[aria-current=page]") || byId("rail").querySelector(".drawer-head button"))?.focus();
+    // The current-page link lives in the mast, which is made inert while the drawer is
+    // open, so focusing it there dropped focus on the floor. Make the background inert
+    // first, then focus a target inside the drawer itself.
     setDrawerBackgroundInert(true);
+    (byId("rail").querySelector("[aria-current=page]") || byId("rail").querySelector(".drawer-head button"))?.focus();
   }
 
   function buildLibrary(root) {
@@ -879,7 +882,18 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
   function openSearch() {
     closeMenu(true);
     const dialog = byId("search-dialog");
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) {
+      // showModal() restores focus to whatever was focused before it opened, which is
+      // <body> when the palette was opened with Ctrl+K. Remember the trigger instead.
+      searchOpener = document.activeElement && document.activeElement !== document.body ? document.activeElement : byId("open-search");
+      dialog.addEventListener("close", () => {
+        const back = searchOpener && document.contains(searchOpener) ? searchOpener : byId("open-search");
+        searchOpener = null;
+        back?.focus({ preventScroll: true });
+        requestAnimationFrame(() => { if (document.activeElement === document.body && back) back.focus({ preventScroll: true }); });
+      });
+      dialog.showModal();
+    }
     byId("academy-query").focus();
     byId("academy-query").select();
     // Search spans every section, so it waits for the deferred modules instead of
