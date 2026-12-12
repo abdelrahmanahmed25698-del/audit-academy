@@ -84,18 +84,19 @@ async function mainText(page) {
 
 async function scenarioCorrupt(browser, base, locale, log) {
   const context = await browser.newContext();
-  await context.addInitScript(store => {
-    try {
-      localStorage.setItem(store, '{"practice":{"q-isa540":{"seen":4,"correct":3},"q-ifrs15":{"seen":2}},"lessonDone":["l3","l7"],"bookmarks":["b1"]');
-      localStorage.setItem('auditref_realestate_v4', '{broken');
-    } catch (error) { /* storage unavailable: that is the disabled scenario */ }
-  }, STORE);
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(String(error.message || error).slice(0, 200)));
   const result = { scenario: 'corrupt', locale, route: '/progress/', errors, notice: [], backups: [], before: null, after: null };
   try {
     await page.goto(base + '/progress/', { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await page.waitForTimeout(600);
+    // Seed a half-written value, then reload so the app loads it for real.
+    await page.evaluate(store => {
+      localStorage.clear();
+      localStorage.setItem(store, '{"practice":{"q-isa540":{"seen":4,"correct":3},"q-ifrs15":{"seen":2}},"lessonDone":["l3","l7"],"bookmarks":["b1"]');
+    }, STORE);
+    await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 });
     await page.waitForTimeout(1200);
     result.before = await page.evaluate(store => {
       const keys = Object.keys(localStorage).filter(key => key.startsWith(store + '-corrupt'));
@@ -104,21 +105,25 @@ async function scenarioCorrupt(browser, base, locale, log) {
     result.notice = await visibleNotices(page);
     result.text = (await mainText(page)).slice(0, 300);
     result.progressShown = /0\s*\/|no progress|start/i.test(result.text) ? 'looks empty' : 'has content';
-    // A learner keeps using the site: the first persist overwrites the unreadable value.
-    await page.evaluate(store => {
-      try { localStorage.setItem(store, JSON.stringify({ practice: { 'q-new': { seen: 1 } } })); } catch (error) {}
-    }, STORE).catch(() => {});
-    await page.goto(base + '/reference/', { waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => {});
-    await page.waitForTimeout(600);
-    const option = page.locator('.opt').first();
-    if (await option.count()) await option.click({ timeout: 4000 }).catch(() => {});
-    await page.waitForTimeout(400);
+    // The learner keeps working: the next save persists the empty in-memory
+    // state over the unreadable value, so the old progress is gone for good.
+    const note = page.locator('#personal-note');
+    if (await note.count()) {
+      await note.fill('Checking whether my saved progress survived.');
+      const save = page.locator('#save-note');
+      if (await save.count()) await save.click({ timeout: 5000 }).catch(() => {});
+      await page.waitForTimeout(500);
+    }
     result.after = await page.evaluate(store => {
-      const keys = Object.keys(localStorage).filter(key => key.startsWith(store + '-corrupt'));
-      return { raw: (localStorage.getItem(store) || '').slice(0, 80), backups: keys.length };
+      const raw = localStorage.getItem(store) || '';
+      let parsed = null;
+      try { parsed = JSON.parse(raw); } catch (error) { parsed = null; }
+      return { raw: raw.slice(0, 60), valid: !!parsed, keys: parsed ? Object.keys(parsed) : [] };
     }, STORE).catch(() => null);
+    result.noteStatus = await page.evaluate(() => (document.getElementById('note-status') || {}).textContent || '').catch(() => '');
     result.noticeAfter = await visibleNotices(page);
     result.corruptBackupKept = !!(result.before && result.before.backups > 0);
+    result.progressWiped = !!(result.before && result.after && result.before.raw !== result.after.raw && result.after.valid);
     result.toldLearner = result.notice.length > 0 || (result.noticeAfter || []).length > 0;
     result.silent = !result.toldLearner;
   } catch (error) {
@@ -136,34 +141,38 @@ async function scenarioQuota(browser, base, locale, log) {
   page.on('pageerror', error => errors.push(String(error.message || error).slice(0, 200)));
   const result = { scenario: 'quota', locale, route: '/reference/', errors, notice: [] };
   try {
-    await page.goto(base + '/reference/', { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await page.goto(base + '/progress/', { waitUntil: 'domcontentloaded', timeout: 30000 });
     await page.waitForTimeout(800);
     // Fill the origin's quota, leaving almost no room.
     result.fill = await page.evaluate(() => {
-      const chunk = 'x'.repeat(256 * 1024);
-      let written = 0;
-      try {
-        for (let index = 0; index < 400; index += 1) { localStorage.setItem('filler-' + index, chunk); written += chunk.length; }
-      } catch (error) {
-        // Back off until a small write fits again, so the store has ~1 KB free.
-        let freed = 0;
-        for (let index = 0; index < 400 && freed < 4; index += 1) {
-          if (localStorage.getItem('filler-' + index)) { localStorage.removeItem('filler-' + index); freed += 1; }
-        }
+      const chunk = 'x'.repeat(128 * 1024);
+      let index = 0;
+      try { for (; index < 400; index += 1) localStorage.setItem('filler-' + index, chunk); } catch (error) { /* quota reached */ }
+      // Give back just enough for a small write, so the app's own save is
+      // attempted and fails on size rather than on a blocked origin.
+      while (index > 0) {
+        index -= 1;
+        localStorage.removeItem('filler-' + index);
+        try { localStorage.setItem('probe', 'x'.repeat(256)); localStorage.removeItem('probe'); break; } catch (error) {}
       }
-      return { writtenKb: Math.round(written / 1024), full: (() => { try { localStorage.setItem('probe', 'x'.repeat(4096)); localStorage.removeItem('probe'); return false; } catch (error) { return true; } })() };
+      return { filledKb: index * 128, roomForApp: (() => { try { localStorage.setItem('probe', 'x'.repeat(8192)); localStorage.removeItem('probe'); return '8KB+'; } catch (error) { return '<8KB'; } })() };
     });
     const before = await page.evaluate(store => localStorage.getItem(store), STORE);
-    const option = page.locator('.opt').first();
     result.acted = false;
-    if (await option.count()) { await option.click({ timeout: 5000 }).catch(() => {}); result.acted = true; }
+    const note = page.locator('#personal-note');
+    if (await note.count()) {
+      await note.fill('A note long enough that saving it cannot fit in what is left: ' + 'x'.repeat(3000));
+      const save = page.locator('#save-note');
+      if (await save.count()) { await save.click({ timeout: 5000 }).catch(() => {}); result.acted = true; }
+    }
     await page.waitForTimeout(600);
     const after = await page.evaluate(store => localStorage.getItem(store), STORE);
     result.notice = await visibleNotices(page);
+    result.noteStatus = await page.evaluate(() => (document.getElementById('note-status') || {}).textContent || '').catch(() => '');
     result.storedChanged = before !== after;
-    result.saved = !!after && after !== 'null';
+    result.claimsSaved = /saved|تم الحفظ|حُفظ/i.test(result.noteStatus || '');
     result.toldLearner = result.notice.length > 0;
-    result.silent = result.acted && !result.saved && !result.toldLearner;
+    result.silent = result.acted && !result.storedChanged && !result.toldLearner;
   } catch (error) {
     result.fatal = String(error.message || error).slice(0, 200);
   }
@@ -269,11 +278,11 @@ async function scenarioSlow(browser, base, locale, log) {
       };
     }).catch(() => ({ chars: 0, ready: 'unavailable', loading: false }));
     const samples = [];
-    for (let elapsed = 0; elapsed < 30000; elapsed += 1000) {
+    for (let elapsed = 0; elapsed < 20000; elapsed += 1000) {
       await page.waitForTimeout(1000);
       const sample = await read();
       samples.push({ at: Date.now() - started, chars: sample.chars, ready: sample.ready, loading: sample.loading });
-      if (sample.chars > 400 && sample.ready !== 'loading') break;
+      if (sample.chars > 400) break;
     }
     result.firstContentMs = (samples.find(sample => sample.chars > 400) || {}).at || null;
     result.loaded = samples.some(sample => sample.ready === 'complete');
@@ -281,15 +290,18 @@ async function scenarioSlow(browser, base, locale, log) {
     result.samples = samples;
     result.transferKb = Math.round(bytes / 1024);
     result.blankForSeconds = result.firstContentMs ? Math.round(result.firstContentMs / 1000) : '>30';
-    // What the browser must fetch before it can paint text.
-    result.blocking = await page.evaluate(() => {
-      const scripts = [...document.querySelectorAll('script[src]')];
-      return {
-        blockingScripts: scripts.filter(item => !item.defer && !item.async).length,
-        deferredScripts: scripts.filter(item => item.defer || item.async).length,
-        stylesheets: document.querySelectorAll('link[rel="stylesheet"]').length
+    // What the browser must fetch before it can paint text. Read from the
+    // source: mid-download the DOM does not contain the later tags yet.
+    try {
+      const html = await (await fetch(base + '/learn/')).text();
+      const scriptTags = html.match(/<script\b[^>]*src="[^"]*"[^>]*>/g) || [];
+      result.blocking = {
+        blockingScripts: scriptTags.filter(tag => !/\bdefer\b|\basync\b/.test(tag)).length,
+        deferredScripts: scriptTags.filter(tag => /\bdefer\b|\basync\b/.test(tag)).length,
+        stylesheets: (html.match(/<link\b[^>]*rel="stylesheet"[^>]*>/g) || []).length,
+        htmlKb: Math.round(html.length / 1024)
       };
-    }).catch(() => ({}));
+    } catch (error) { result.blocking = { error: String(error.message || error).slice(0, 120) }; }
     result.silent = result.firstContentMs === null;
   } catch (error) {
     result.fatal = String(error.message || error).slice(0, 200);
