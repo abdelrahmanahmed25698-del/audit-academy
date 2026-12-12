@@ -109,6 +109,7 @@ function check(label, actual, expected) {
     ]);
 
     const suggested = download.suggestedFilename();
+    const failure = await download.failure();
     const filePath = await download.path();
     const payload = JSON.parse(fs.readFileSync(filePath, 'utf8'));
     const clicks = await page.evaluate(() => window.__downloadClicks);
@@ -121,7 +122,7 @@ function check(label, actual, expected) {
     check('anchor was attached to the document at click time', clicks[0] && clicks[0].connected, true);
     check('anchor was inside document.body at click time', clicks[0] && clicks[0].inBody, true);
     check('download filename', suggested, 'audit-academy-progress.json');
-    check('download reported no failure', download.failure() === null || download.failure() === undefined, true);
+    check('download reported no failure', failure, null);
     check('payload type', payload.type, 'audit-academy-ultimate');
     check('payload version', payload.version, 1);
     check('payload progress is an object',
