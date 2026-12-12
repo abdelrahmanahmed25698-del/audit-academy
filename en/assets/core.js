@@ -503,7 +503,16 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
     unlockScroll();
     byId("menu").setAttribute("aria-expanded", "false");
     byId("menu").setAttribute("aria-label", "Sections");
-    if (restore) byId("menu").focus();
+    if (restore) {
+      const menuButton = byId("menu");
+      menuButton.focus({ preventScroll: true });
+      // Clearing `inert` on the shell can hand focus back to a node focused before
+      // it was set, which is how the drawer used to lose its focus return: Escape
+      // closed it and focus landed on a link behind it. Re-assert once settled.
+      requestAnimationFrame(() => {
+        if (document.activeElement !== menuButton && !byId("rail").classList.contains("open")) menuButton.focus({ preventScroll: true });
+      });
+    }
   }
   function toggleMenu() {
     if (byId("rail").classList.contains("open")) { closeMenu(true); return; }
@@ -907,13 +916,26 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
       anchors:() => [...legacyData.records.map(item => item.anchor), ...legacyData.synthetic.map(entry => entry[0])].filter(Boolean) });
     paintNav();
     const queryInput = byId("academy-query");
-    document.querySelector("a.skip").addEventListener("click", event => {
+    // /404, /reference and /offline carry no mast and no skip link, so an unguarded
+    // lookup here threw and aborted every listener registered after it.
+    document.querySelector("a.skip")?.addEventListener("click", event => {
       event.preventDefault();
       const main = byId("main");
       main.scrollIntoView({ block:"start" });
       main.focus({ preventScroll:true });
     });
     byId("open-search").addEventListener("click", openSearch);
+    // Keyboard entry to the palette from any page that has one: Ctrl/Cmd+K always,
+    // and "/" only while nothing is being typed into.
+    document.addEventListener("keydown", event => {
+      const target = event.target;
+      const editing = !!target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+      const combo = (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "k";
+      const slash = event.key === "/" && !editing && !event.ctrlKey && !event.metaKey && !event.altKey;
+      if ((!combo && !slash) || !byId("search-dialog")) return;
+      event.preventDefault();
+      openSearch();
+    });
     // The 404 page submits its search box to /?q=…, so a search started there
     // opens the palette with the query already applied instead of doing nothing.
     const bootQuery = new URLSearchParams(location.search).get("q");
