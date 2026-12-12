@@ -17,7 +17,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const { ROOT, section, testAsync, eq, ok } = require('./lib/harness');
+const { ROOT, section, testAsync, eq, ok, summary } = require('./lib/harness');
 
 const PLAYWRIGHT = '/opt/appjet/browser/node_modules/playwright/index.js';
 const CHROME_CANDIDATES = [
@@ -431,3 +431,8 @@ module.exports = async function run() {
     await browser.close();
   }
 };
+module.exports.run = module.exports;
+
+if (require.main === module) {
+  module.exports().then(() => { process.exitCode = summary(); }).catch(error => { console.error(error); process.exitCode = 1; });
+}
