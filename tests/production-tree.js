@@ -64,15 +64,37 @@ for (const src of docSources) {
     promised.get(p).add(rel(src));
   }
 }
+// The README's layout block names some files relative to pipeline/, so a bare
+// filename is resolved against the root and against pipeline/ before failing.
+const bareName = p => !p.includes("/");
+const workflowText = docSources
+  .filter(s => s.endsWith("produce.yml"))
+  .map(s => fs.readFileSync(s, "utf8"))
+  .join("\n");
+// Directories the workflow creates at run time cannot be committed; they are
+// expected to be absent from git and are reported as notes, not failures.
+const runtimePath = p => {
+  const dir = p.replace(/\/$/, "");
+  const madeByCi = new RegExp(`mkdir\\s+-p[^\\n]*${dir.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "m").test(workflowText);
+  const artifactPath = new RegExp(`^\\s*${dir.replace(/[.*+?^${}()|[\\]]/g, "\\$&")}/?$`, "m").test(workflowText);
+  return madeByCi || artifactPath;
+};
 let missing = 0;
+let runtime = 0;
 for (const [p, sources] of promised) {
   // A trailing slash in prose means "this directory"; both forms are accepted.
-  const target = path.join(root, p.replace(/\/$/, ""));
-  if (exists(target)) continue;
+  const candidates = [path.join(root, p.replace(/\/$/, ""))];
+  if (bareName(p)) candidates.push(path.join(root, "pipeline", p));
+  if (candidates.some(exists)) continue;
+  if (runtimePath(p)) {
+    runtime++;
+    pass("link integrity", `runtime path absent from git as expected: ${p}`, "created by the workflow during a run");
+    continue;
+  }
   missing++;
   fail("link integrity", `referenced path is missing: ${p}`, `referenced by ${[...sources].join(", ")}`);
 }
-if (!missing) pass("link integrity", `${promised.size} referenced paths all exist`, `${docSources.length} source documents`);
+if (!missing) pass("link integrity", `${promised.size - runtime} source paths resolve${runtime ? ` (+${runtime} runtime-only)` : ""}`, `${docSources.length} source documents`);
 
 /* ---------- 2. counts truthfulness ----------------------------------- */
 // (a) queue.json declares its own size.
