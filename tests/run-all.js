@@ -37,6 +37,7 @@ const suites = [
   ['media weight (responsive variants, lazy loading, quality)', './suite-media'],
   ['standards library integrity (counts, anchors, cross-references, both locales)', './suite-standards'],
   ['print experience (chrome, ink, answers and RTL on paper, both locales)', './suite-print'],
+  ['mobile ergonomics (phone widths, drawer, touch targets, text scaling, both locales)', './suite-mobile'],
   ['resilience (corrupted, full and blocked storage, no-JS fallback, both locales)', './suite-resilience']
 ];
 
