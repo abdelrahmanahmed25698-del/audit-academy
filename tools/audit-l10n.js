@@ -13,16 +13,19 @@
  *
  *  1. FORMATTING. A formatter call that names a foreign locale, or that omits
  *     the numbering system / calendar, renders whatever the host machine
- *     decides. The Arabic tree is the dangerous one: bare `ar-SA` produces
- *     Arabic-Indic digits (١٢) and may select the Umm al-Qura calendar, so a
- *     single page can show ١٢ beside 12 and a date in a different year.
+ *     decides. The Arabic tree is the dangerous one: bare `ar-SA` yields
+ *     Arabic-Indic digits (١٢) and may select the Umm al-Qura calendar, so one
+ *     page can show ١٢ beside 12 and a date in a different year.
  *
- *  2. CROSS-TREE TEXT. Arabic inside en/, or English prose inside ar/, that is
- *     not deliberate bilingual data. The trees legitimately carry a lot of the
- *     other language (filenames, the other half of a LANG table, search
- *     synonyms, diacritic normalisation), so this tool classifies every hit and
- *     only reports the unclassified remainder as a leak. A checker that simply
- *     greps for Arabic would drown in false positives and be ignored.
+ *  2. CROSS-TREE TEXT. Arabic inside en/, or English inside ar/, that reaches
+ *     the learner. The trees legitimately carry a great deal of the other
+ *     language — filenames, the other half of a LANG table, bilingual search
+ *     synonyms, diacritic normalisation, glossary term pairs — so a checker
+ *     that simply greps for Arabic drowns in false positives and gets ignored.
+ *     This tool therefore reports a cross-tree defect only for strings that
+ *     actually land on screen (a UI label, or an innerHTML/textContent sink),
+ *     and only when they are outside the other language's own LANG block.
+ *     Everything else is counted and classified, not flagged.
  */
 
 const fs = require('fs');
@@ -30,7 +33,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const TREES = ['ar', 'en'];
-const ARABIC = /[\u0600-\u06FF]/;
+const ARABIC_CHAR = /[\u0600-\u06FF]/;
 const LATIN_WORD = /[A-Za-z]{2,}/;
 
 const FORMATTERS = [
@@ -39,6 +42,12 @@ const FORMATTERS = [
   { name: 'toLocaleString', kind: 'number', re: /\.toLocaleString\s*\(/g },
   { name: 'toLocaleDateString', kind: 'date', re: /\.toLocaleDateString\s*\(/g },
   { name: 'toLocaleTimeString', kind: 'date', re: /\.toLocaleTimeString\s*\(/g }
+];
+
+/* Strings that reach the learner's screen. */
+const UI_PATTERNS = [
+  /(?:label|title|text|note|message|msg|heading|placeholder|desc|description|summary|hint|error|status|caption|alt|ariaLabel|aria-label|value)\s*[:=]\s*(["'`])([\s\S]*?)\1/g,
+  /(?:innerHTML|outerHTML|textContent|innerText|insertAdjacentHTML|alert|confirm|prompt)\s*(?:=|\()\s*(["'`])([\s\S]*?)\1/g
 ];
 
 /* ------------------------------------------------------------ helpers */
@@ -74,6 +83,36 @@ function localeFamily(locale) {
 /** Does this file ship a bilingual {en:..., ar:...}[LANG] table? */
 function shipsBilingualTable(source) {
   return /\bar\s*:\s*\{/.test(source) && /\ben\s*:\s*\{/.test(source);
+}
+
+/**
+ * Character ranges of every `key: { ... }` block in a file, so strings that
+ * belong to the *other* language's copy can be recognised as deliberate.
+ */
+function blockRanges(source, key) {
+  const ranges = [];
+  const re = new RegExp('\\b' + key + '\\s*:\\s*\\{', 'g');
+  let match;
+  while ((match = re.exec(source)) !== null) {
+    const open = source.indexOf('{', match.index);
+    if (open === -1) continue;
+    let depth = 0;
+    for (let i = open; i < source.length; i += 1) {
+      if (source[i] === '{') depth += 1;
+      else if (source[i] === '}') {
+        depth -= 1;
+        if (depth === 0) {
+          ranges.push([match.index, i]);
+          break;
+        }
+      }
+    }
+  }
+  return ranges;
+}
+
+function within(ranges, index) {
+  return ranges.some(([start, end]) => index >= start && index <= end);
 }
 
 /* ------------------------------------------------- formatting analysis */
@@ -153,59 +192,86 @@ function scanFormatting(source, meta) {
 
 /* --------------------------------------------------- cross-tree analysis */
 
-/** Classify one line containing the "wrong" language for its tree. */
-function classifyLine(line, tree, bilingual) {
-  if (tree === 'en') {
-    // Arabic inside the English tree.
-    if (/\.(mp4|jpe?g|png|webp|svg|gif|mp3|vtt)\b/i.test(line)) return 'filename';
-    if (/\\u06[0-9a-f]{2}/i.test(line)) return 'normalisation';
-    if (/replace\(\s*\/\[/.test(line)) return 'normalisation';
-    if (/["'][^"']*[\u0600-\u06FF][^"']*["']\s*:/.test(line)) return 'translation-key';
-    if (bilingual) return 'bilingual-table';
-    return 'leak';
+/** Every string literal that is rendered to the learner. */
+function uiStrings(source) {
+  const out = [];
+  for (const pattern of UI_PATTERNS) {
+    pattern.lastIndex = 0;
+    let match;
+    while ((match = pattern.exec(source)) !== null) {
+      out.push({ index: match.index, text: match[2] });
+    }
   }
-  // Latin text inside the Arabic tree.
-  if (/\.(mp4|jpe?g|png|webp|svg|gif|mp3|vtt)\b/i.test(line)) return 'filename';
-  if (/\b(ISA|IFRS|IAS|IFRIC|SOCPA|ACCA|CMA|CIA)\b\s*\d*/i.test(line)) return 'standard-code';
-  if (bilingual) return 'bilingual-table';
-  const prose = line.replace(/https?:\/\/\S+/g, ' ').match(/[A-Za-z][A-Za-z'’-]*(?:\s+[A-Za-z][A-Za-z'’-]*){3,}/);
-  if (prose) return 'english-prose';
-  return 'incidental';
+  return out;
 }
 
-/** Cross-tree language hits in one file, split into data vs leak. */
+/** Bucket one line carrying the "other" language, for the tally. */
+function classifyLine(line, tree, bilingual) {
+  const trimmed = line.trim();
+  if (trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('/*')) return 'comment';
+  if (/\.(mp4|jpe?g|png|webp|svg|gif|mp3|vtt)\b/i.test(line)) return 'filename';
+  if (/\(\?<=|\.replace\(|\/g,|RegExp\(|\\u06/.test(line)) return 'normalisation';
+
+  const quoted = line.match(/"[^"]*"|'[^']*'/g) || [];
+  const hasArabic = quoted.some(text => ARABIC_CHAR.test(text));
+  const hasLatin = quoted.some(text => /[A-Za-z]{3,}/.test(text));
+  if (quoted.length >= 2 && hasArabic && hasLatin) return 'bilingual-data';
+  if (bilingual) return 'bilingual-table';
+
+  if (tree === 'ar' && /\b(ISA|IFRS|IAS|IFRIC|SOCPA|ACCA|CMA|CIA)\b/i.test(line)) return 'standard-code';
+  if (hasArabic || hasLatin) return 'term-data';
+  return 'code-identifier';
+}
+
+/**
+ * Cross-tree language hits in one file. Returns the tally of everything found
+ * plus findings for the strings that actually reach the learner.
+ */
 function scanCrossTree(source, meta) {
   const bilingual = shipsBilingualTable(source);
-  const findings = [];
   const tally = Object.create(null);
-  const lines = source.split('\n');
 
-  lines.forEach((line, index) => {
-    const hasArabic = ARABIC.test(line);
-    const needsArabic = meta.tree === 'en';
-    if (needsArabic ? !hasArabic : !LATIN_WORD.test(line)) return;
-
+  source.split('\n').forEach(line => {
+    const wrong = meta.tree === 'en' ? ARABIC_CHAR.test(line) : LATIN_WORD.test(line);
+    if (!wrong) return;
     const kind = classifyLine(line, meta.tree, bilingual);
     tally[kind] = (tally[kind] || 0) + 1;
+  });
 
-    if (kind === 'leak') {
+  // Strings in the other language that live in that language's own LANG block
+  // are deliberate: that block is never rendered in this tree.
+  const otherLang = meta.tree === 'en' ? 'ar' : 'en';
+  const foreignBlocks = bilingual ? blockRanges(source, otherLang) : [];
+
+  const findings = [];
+  for (const ui of uiStrings(source)) {
+    if (within(foreignBlocks, ui.index)) continue;
+    const arabic = ARABIC_CHAR.test(ui.text);
+
+    if (meta.tree === 'en' && arabic) {
       findings.push({
         level: 'ERROR',
-        code: 'cross-tree-text',
+        code: 'cross-tree-ui',
         file: meta.file,
-        line: index + 1,
-        message: 'Arabic text in the English tree that is not data, a filename or a LANG table'
+        line: lineOf(source, ui.index),
+        message: 'Arabic text is rendered by the English tree: "' + ui.text.slice(0, 60) + '"'
       });
-    } else if (kind === 'english-prose') {
-      findings.push({
-        level: 'WARN',
-        code: 'cross-tree-prose',
-        file: meta.file,
-        line: index + 1,
-        message: 'English prose in the Arabic tree outside a LANG table'
-      });
+      continue;
     }
-  });
+
+    if (meta.tree === 'ar' && !arabic) {
+      const words = (ui.text.match(/[A-Za-z][A-Za-z'’-]*/g) || []).length;
+      if (words >= 3) {
+        findings.push({
+          level: 'WARN',
+          code: 'cross-tree-ui',
+          file: meta.file,
+          line: lineOf(source, ui.index),
+          message: 'English text is rendered by the Arabic tree: "' + ui.text.slice(0, 60) + '"'
+        });
+      }
+    }
+  }
 
   return { findings, tally };
 }
@@ -287,6 +353,8 @@ module.exports = {
   scanCrossTree,
   classifyLine,
   shipsBilingualTable,
+  blockRanges,
+  uiStrings,
   argsAt,
   firstQuoted,
   localeFamily,
