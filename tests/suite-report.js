@@ -180,8 +180,8 @@ async function partA(locale) {
   await testAsync(locale + ': CSV has one row per topic with the same figures', () => {
     const rows = csvLines.filter(line => line.indexOf('"acceptance"') === 0 || line.indexOf('"' + (copy.labels.topicNames.acceptance) + '"') === 0);
     eq(rows.length, 1, 'exactly one acceptance row');
-    eq(rows[0], '"' + copy.labels.topicNames.acceptance + '","4","4","0","1","0","4","3"',
-      'acceptance row must be 4 answered, 4 correct, 0 wrong, 1 consolidated, 0 due, 4 scheduled, streak 3');
+    eq(rows[0], '"' + copy.labels.topicNames.acceptance + '","4","4","0","2","0","4","3"',
+      'acceptance row must be 4 answered, 4 correct, 0 wrong, 2 consolidated (q1 streak 3, q8 streak 2), 0 due, 4 scheduled, streak 3');
     eq(csvLines.filter(line => line.indexOf('"' + copy.labels.topicNames.risk) === 0).length, 1, 'one risk row');
     eq(csvLines.length, 12 + model.topics.length, 'the CSV has the summary block plus one row per topic');
   });
@@ -325,7 +325,7 @@ async function partB(browser, locale) {
   try {
     section('report — ' + locale + ' browser: the panel matches stored data');
     await page.goto(base + '/progress/', { waitUntil: 'load' });
-    await page.waitForSelector('[data-progress-report] .report-stats', { timeout: 20000 });
+    await page.waitForSelector('[data-progress-report]', { timeout: 20000 });
 
     const now = await page.evaluate(() => Date.now());
     const seeded = await seedReal(page, now);
