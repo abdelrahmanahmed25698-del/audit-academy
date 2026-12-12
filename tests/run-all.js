@@ -21,6 +21,7 @@ const suites = [
   ['core interactions (browser, both locales)', './suite-core-interactions'],
   ['link integrity (browser, both locales)', './suite-links'],
   ['accessibility (unlabelled controls, both locales)', './suite-a11y'],
+  ['keyboard & focus (skip links, drawer and palette focus handling, SVG focus ring, both locales)', './suite-keyboard'],
   ['practice grading (browser, both locales)', './suite-progress-practice'],
   ['spaced repetition (browser, both locales)', './suite-spaced-review'],
   ['term drill (shared practice schedule, both locales)', './verify-termdrill'],
