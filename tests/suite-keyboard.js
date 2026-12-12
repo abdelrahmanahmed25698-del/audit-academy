@@ -182,7 +182,10 @@ async function runLocale(browser, locale) {
       ok(viaSlash, '"/" did not open the palette');
       await page.keyboard.press('Escape');
       await page.waitForFunction(() => !document.getElementById('search-dialog').hasAttribute('open'), null, { timeout: 3000 });
-      await page.fill('#academy-query', '');
+      // Escape closed the palette, so re-open it before typing into the field:
+      // "/" must stay a literal character while a text field has focus.
+      await page.keyboard.press('Control+k');
+      await page.waitForSelector('#academy-query', { state: 'visible' });
       await page.focus('#academy-query');
       await page.keyboard.press('/');
       const typed = await page.evaluate(() => ({
