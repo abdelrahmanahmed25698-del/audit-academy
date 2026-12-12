@@ -83,10 +83,15 @@ function decodeXmlText(value) {
 
 function parseSitemapLocs(xml) {
   const out = [];
-  const re = /<(?:[A-Za-z0-9_.-]+:)?loc\b[^>]*>([\s\S]*?)<\/(?:[A-Za-z0-9_.-]+:)?loc>/gi;
+  const re = /<([A-Za-z0-9_.-]+:)?loc\b[^>]*>([\s\S]*?)<\/(?:[A-Za-z0-9_.-]+:)?loc>/gi;
+  /* An image/video/news sitemap nests its own <image:loc> etc. Those are asset
+   * URLs, not pages, and crawling them as routes would invent pages that do not
+   * exist and then report them as broken. */
+  const ASSET_PREFIX = /^(image|video|news|xhtml|mobile)$/i;
   let match;
   while ((match = re.exec(String(xml || ''))) !== null) {
-    const value = decodeXmlText(match[1]).trim();
+    if (match[1] && ASSET_PREFIX.test(match[1].replace(/:$/, ''))) continue;
+    const value = decodeXmlText(match[2]).trim();
     if (value) out.push(value);
   }
   return out;
@@ -103,6 +108,8 @@ function sitemapRoutesFor(locs, origin) {
     let url;
     try { url = new URL(String(loc), base + '/'); } catch (e) { continue; }
     if (url.origin !== originKey) continue;
+    /* A sitemap index lists other sitemaps, not pages. */
+    if (/\.(xml|xml\.gz)$/i.test(url.pathname)) continue;
     routes.add(checks.normalisePath(url.pathname));
   }
   return [...routes].sort();
