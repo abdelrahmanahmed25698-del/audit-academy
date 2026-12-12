@@ -1002,3 +1002,79 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
   return { register, start, ensure, modules: () => [...modules.keys()], manifest: Object.keys(manifest), handoff: { merge: mergeProgress, pack: packHandoff, unpack: unpackHandoff, key: handoffKey, max: handoffMax, lang: handoffLang },
     links: { owners: anchorOwners, target: linkTarget, records: () => searchRecords || (buildSearch(), searchRecords) || [] } };
 })();
+
+/* PWA: register the worker, inject the manifest, and offer updates.
+   Progressive enhancement only — if service workers are unavailable, or
+   registration fails (private mode, first visit offline), nothing changes. */
+(() => {
+  if (!("serviceWorker" in navigator) || !navigator.serviceWorker) return;
+  const UPDATE_TEXT = "يتوفّر إصدار جديد.";
+  const UPDATE_ACTION = "تحديث";
+
+  function head() {
+    const h = document.head;
+    if (!h) return;
+    const add = (el, selector) => { if (!h.querySelector(selector)) h.appendChild(el); };
+    const manifest = document.createElement("link");
+    manifest.rel = "manifest";
+    manifest.href = "/manifest.webmanifest";
+    add(manifest, 'link[rel="manifest"]');
+    const theme = document.createElement("meta");
+    theme.name = "theme-color";
+    theme.content = "#0a1a36";
+    add(theme, 'meta[name="theme-color"]');
+    const icon = document.createElement("link");
+    icon.rel = "apple-touch-icon";
+    icon.href = "/media/icon-192.png";
+    add(icon, 'link[rel="apple-touch-icon"]');
+  }
+
+  function offerUpdate(registration) {
+    if (!document.body || document.getElementById("pwa-update")) return;
+    const bar = document.createElement("div");
+    bar.id = "pwa-update";
+    bar.setAttribute("role", "status");
+    bar.style.cssText = "position:fixed;inset-inline:0;bottom:1rem;margin:0 auto;width:max-content;max-width:calc(100% - 2rem);z-index:9999;display:flex;gap:.6rem;align-items:center;background:#0a1a36;color:#fff;padding:.6rem .8rem;border-radius:12px;font:600 14px/1.4 system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;box-shadow:0 6px 20px rgba(10,26,54,.28)";
+    const label = document.createElement("span");
+    label.textContent = UPDATE_TEXT;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = UPDATE_ACTION;
+    button.style.cssText = "border:0;border-radius:8px;background:#fff;color:#0a1a36;font:700 14px/1 inherit;padding:.45rem .7rem;cursor:pointer";
+    button.addEventListener("click", () => {
+      ready = true;
+      button.disabled = true;
+      if (registration.waiting) registration.waiting.postMessage({ type: "SKIP_WAITING" });
+      else window.location.reload();
+    });
+    bar.append(label, button);
+    document.body.appendChild(bar);
+  }
+
+  const hadController = !!navigator.serviceWorker.controller;
+  let ready = false;
+  let reloading = false;
+
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadController || !ready || reloading) return;
+    reloading = true;
+    window.location.reload();
+  });
+
+  function register() {
+    head();
+    navigator.serviceWorker.register("/sw.js", { scope: "/" }).then((registration) => {
+      if (registration.waiting && hadController) offerUpdate(registration);
+      registration.addEventListener("updatefound", () => {
+        const installing = registration.installing;
+        if (!installing) return;
+        installing.addEventListener("statechange", () => {
+          if (installing.state === "installed" && navigator.serviceWorker.controller) offerUpdate(registration);
+        });
+      });
+    }).catch(() => { /* offline first visit or unsupported context: ignore */ });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", register, { once: true });
+  else register();
+})();
