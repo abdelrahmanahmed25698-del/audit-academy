@@ -378,13 +378,21 @@ async function partB(browser, locale) {
       const text = fs.readFileSync(file, 'utf8');
       const lines = text.replace(/^\ufeff/, '').split('\r\n');
       ok(text.startsWith('\ufeff'), 'the CSV must start with a BOM so a spreadsheet reads the Arabic');
-      const answeredRow = lines.filter(line => /^"[^"]*","11"$/.test(line))[0];
-      ok(answeredRow, 'the CSV must carry the answered total of 11, saw: ' + lines.slice(0, 6).join(' | '));
-      ok(lines.some(line => /^"[^"]*","4"$/.test(line)), 'the CSV must carry the due-now total of 4');
-      ok(lines.some(line => /^"[^"]*","3"$/.test(line)), 'the CSV must carry the longest-streak total of 3');
-      eq(lines.length, 12 + expected.rows.length, 'CSV row count = summary block + one row per topic');
-      const topicRows = lines.slice(12);
-      const csvAnswered = topicRows.reduce((sum, line) => sum + Number(line.split('","')[1]), 0);
+      const labels = loadModule(locale).copy.labels;
+      const valueOf = label => {
+        const row = lines.filter(line => line.indexOf('"' + label + '",') === 0)[0];
+        return row ? Number((row.match(/","(.*)"$/) || [])[1]) : NaN;
+      };
+      eq(valueOf(labels.answered), expected.answered, 'CSV answered must equal the stored map, saw: ' + lines.slice(0, 6).join(' | '));
+      eq(valueOf(labels.dueNow), expected.dueNow, 'CSV due-now must equal the stored map');
+      eq(valueOf(labels.scheduled), expected.scheduled, 'CSV scheduled must equal the stored map');
+      eq(valueOf(labels.streak), expected.longestStreak, 'CSV longest streak must equal the stored map');
+      eq(valueOf(labels.consolidated), expected.consolidated, 'CSV consolidated must equal the stored map');
+      const headerIndex = lines.findIndex(line => line.indexOf('"' + labels.topic + '",') === 0);
+      ok(headerIndex > 0, 'the CSV must have a topic header row');
+      const topicRows = lines.slice(headerIndex + 1).filter(line => line.length > 0);
+      eq(topicRows.length, expected.rows.length, 'one CSV topic row per topic with records');
+      const csvAnswered = topicRows.reduce((sum, line) => sum + Number((line.match(/^"[^"]*","(\d+)"/) || [])[1]), 0);
       eq(csvAnswered, expected.answered, 'the CSV topic rows must add up to the same total as the panel');
     });
     await testAsync(locale + ': exported JSON reproduces the stored records', async () => {
