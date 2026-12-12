@@ -277,6 +277,32 @@ async function run() {
         /["']?\u2713|\\2713|"✓"/.test(feedback.content || '') || (feedback.content || '').includes('✓'),
         `::before content=${feedback.content}`);
 
+      /* Control boundaries: a bare button and a text field must expose an edge
+         at 3:1 against the page, or the control has no perceivable outline. */
+      const boundary = await page.evaluate(() => {
+        const probe = document.createElement('div');
+        probe.innerHTML = '<button></button><input type="text" aria-label="probe">';
+        document.body.appendChild(probe);
+        const read = el => {
+          const style = getComputedStyle(el);
+          return { color: style.borderTopColor, width: parseFloat(style.borderTopWidth) || 0 };
+        };
+        const result = { button: read(probe.querySelector('button')), input: read(probe.querySelector('input')) };
+        probe.remove();
+        return result;
+      });
+      const toHex = value => {
+        const rgb = (String(value).match(/\d+/g) || []).slice(0, 3).map(Number);
+        return rgb.length === 3 ? '#' + rgb.map(v => v.toString(16).padStart(2, '0')).join('') : null;
+      };
+      for (const [name, probe] of Object.entries(boundary)) {
+        const hex = toHex(probe.color);
+        const value = hex ? ratio(hex, light['--bg']) : null;
+        check(`[${locale}] rendered ${name} boundary meets 3:1 on the page`,
+          probe.width > 0 && value !== null && value >= 3,
+          `${probe.color} at ${probe.width}px on ${light['--bg']} = ${value === null ? 'uncomputable' : value.toFixed(2)}:1`);
+      }
+
       await context.close();
     }
 
