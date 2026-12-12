@@ -50,46 +50,76 @@ const FLAGS = {
 };
 
 /* ---------------------------------------------------------------- budgets
- * Set from the measured baseline (see --baseline) with deliberate headroom,
- * then rounded to a number a reviewer can remember. Rules behind the numbers:
+ * Two tiers, deliberately different jobs:
  *
- *  - total budget tracks what a learner on a slow 3G phone waits for, and the
- *    route class: a reading page has no excuse to be as heavy as a tool page.
+ *   BUDGETS — enforced. Derived from the measured live baseline (see
+ *             `--live --baseline`) plus ~10% headroom, then rounded up to a
+ *             number a reviewer can remember. Exceeding one is a regression and
+ *             fails the check, so a heavy route cannot quietly get heavier.
+ *
+ *   TARGETS — aspirational. The ceiling each route *should* meet, set by route
+ *             class rather than by what it happens to weigh today. Exceeding one
+ *             is reported as debt and does NOT fail: it is the honest signal that
+ *             a route is already too heavy, which a baseline-derived budget can
+ *             never tell you.
+ *
+ * Rules behind the numbers:
  *  - js is the budget that matters most: it is the only asset class that costs
  *    parse + execute, not just download. Routes already converted to lazy module
- *    loading get a tight js budget so the saving cannot silently regress.
- *  - img is generous on /videos/ (poster wall) and tight everywhere else.
+ *    loading get a tight js target so that saving cannot silently regress.
+ *  - img is generous on /videos/ (poster wall by design) and on / (hero art),
+ *    tight everywhere else.
  *  - req is a ceiling, not a target: HTTP/2 makes many small files cheap to send
  *    but each still costs a round trip on a high-latency connection.
+ *  - font is high on every route because the Arabic and English faces are subset
+ *    but numerous; it is one shared cost, so it is budgeted but not optimised
+ *    per route.
  *
- * A route absent from this table falls back to DEFAULT.
+ * One table serves both locales; each value is the max of the two measured
+ * baselines, so the tighter of the pair is still enforced.
+ *
+ * A route absent from a table falls back to DEFAULT / DEFAULT_TARGET.
  */
-const DEFAULT = { html: 120, js: 150, css: 90, img: 260, font: 90, total: 520, req: 26 };
+const DEFAULT = { html: 130, js: 150, css: 60, img: 250, font: 150, total: 500, req: 32 };
+const DEFAULT_TARGET = { js: 150, total: 450 };
 
 const BUDGETS = {
-  /* Reading routes: long-form text, should stay near a single document. */
-  "/learn/":         { html: 150, js: 130, css: 90, img: 200, font: 90, total: 470, req: 24 },
-  "/reference/":     { html: 200, js: 130, css: 90, img: 160, font: 90, total: 520, req: 24 },
-  "/library/":       { html: 160, js: 150, css: 90, img: 160, font: 90, total: 480, req: 24 },
-  "/appliedcases/":  { html: 160, js: 130, css: 90, img: 160, font: 90, total: 470, req: 24 },
-  "/socpaclinic/":   { html: 160, js: 130, css: 90, img: 160, font: 90, total: 470, req: 24 },
+  "/":              { html: 20,  js: 80,  css: 45, img: 250, font: 140, total: 480, req: 32 },
+  "/learn/":        { html: 30,  js: 15,  css: 5,  img: 10,  font: 5,   total: 40,  req: 11 },
+  "/videos/":       { html: 15,  js: 100, css: 40, img: 15,  font: 140, total: 300, req: 31 },
+  "/standards/":    { html: 60,  js: 140, css: 45, img: 15,  font: 140, total: 370, req: 31 },
+  "/library/":      { html: 10,  js: 280, css: 45, img: 15,  font: 140, total: 450, req: 32 },
+  "/reference/":    { html: 140, js: 10,  css: 5,  img: 50,  font: 140, total: 320, req: 14 },
+  "/calculators/":  { html: 50,  js: 130, css: 45, img: 15,  font: 140, total: 350, req: 30 },
+  "/itemexam/":     { html: 110, js: 175, css: 45, img: 15,  font: 140, total: 450, req: 30 },
+  "/map/":          { html: 110, js: 480, css: 45, img: 15,  font: 140, total: 740, req: 33 },
+  "/reviewroom/":   { html: 15,  js: 110, css: 45, img: 30,  font: 140, total: 325, req: 34 },
+  "/appliedcases/": { html: 10,  js: 10,  css: 5,  img: 10,  font: 5,   total: 15,  req: 10 },
+  "/socpaclinic/":  { html: 15,  js: 105, css: 40, img: 15,  font: 140, total: 290, req: 28 },
+  "/progress/":     { html: 10,  js: 680, css: 45, img: 15,  font: 140, total: 840, req: 32 },
+  "/glossary/":     { html: 45,  js: 465, css: 45, img: 15,  font: 140, total: 660, req: 30 }
+};
 
-  /* Reference/data routes: big inline datasets, little imagery. */
-  "/standards/":     { html: 240, js: 170, css: 90, img: 160, font: 90, total: 560, req: 26 },
-  "/glossary/":      { html: 220, js: 160, css: 90, img: 160, font: 90, total: 540, req: 26 },
-
-  /* Tool routes: calculators and exam engine legitimately carry more JS. */
-  "/calculators/":   { html: 140, js: 220, css: 90, img: 160, font: 90, total: 560, req: 26 },
-  "/itemexam/":      { html: 150, js: 240, css: 90, img: 160, font: 90, total: 590, req: 26 },
-  "/map/":           { html: 140, js: 230, css: 90, img: 160, font: 90, total: 570, req: 26 },
-  "/progress/":      { html: 150, js: 200, css: 90, img: 160, font: 90, total: 540, req: 26 },
-  "/reviewroom/":    { html: 150, js: 200, css: 90, img: 160, font: 90, total: 540, req: 26 },
-
-  /* Poster wall: many images by design. */
-  "/videos/":        { html: 170, js: 160, css: 90, img: 420, font: 90, total: 720, req: 30 }
+/* What each route should weigh, independent of what it weighs today. */
+const TARGETS = {
+  "/":              { js: 120, total: 400 },
+  "/learn/":        { js: 80,  total: 150 },
+  "/videos/":       { js: 120, total: 400 },
+  "/standards/":    { js: 150, total: 400 },
+  "/library/":      { js: 200, total: 450 },
+  "/reference/":    { js: 60,  total: 400 },
+  "/calculators/":  { js: 150, total: 400 },
+  "/itemexam/":     { js: 180, total: 450 },
+  "/map/":          { js: 200, total: 500 },
+  "/reviewroom/":   { js: 150, total: 400 },
+  "/appliedcases/": { js: 60,  total: 100 },
+  "/socpaclinic/":  { js: 150, total: 400 },
+  "/progress/":     { js: 200, total: 450 },
+  "/glossary/":     { js: 200, total: 450 }
 };
 
 const budgetFor = route => Object.assign({}, DEFAULT, BUDGETS[route] || {});
+const targetFor = route => Object.assign({}, DEFAULT_TARGET, TARGETS[route] || {});
 
 /* ---------------------------------------------------------------- helpers */
 const kb = n => Math.round((n / 1024) * 10) / 10;
@@ -254,6 +284,22 @@ function evaluate(measured, budget) {
         budget: budget[key],
         unit: key === "req" ? "" : "KB",
         excess: key === "req" ? measured[key] - budget[key] : Math.round((measured[key] - budget[key]) * 10) / 10
+      });
+    }
+  }
+  return over;
+}
+
+/* Debt = over the aspirational target, reported but never fatal. */
+function evaluateTargets(measured, target) {
+  const over = [];
+  for (const key of ["js", "total"]) {
+    if (measured[key] > target[key]) {
+      over.push({
+        metric: key,
+        measured: measured[key],
+        target: target[key],
+        excess: Math.round((measured[key] - target[key]) * 10) / 10
       });
     }
   }
