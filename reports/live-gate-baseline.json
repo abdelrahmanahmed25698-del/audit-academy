@@ -1,0 +1,909 @@
+{
+  "generated": "2026-12-12 22:53:33 UTC",
+  "origins": {
+    "ar": "https://auditdose.pages.dev",
+    "en": "https://auditdose-en.pages.dev"
+  },
+  "routes": [
+    "/",
+    "/learn/",
+    "/videos/",
+    "/standards/",
+    "/library/",
+    "/reference/",
+    "/calculators/",
+    "/itemexam/",
+    "/map/",
+    "/reviewroom/",
+    "/appliedcases/",
+    "/socpaclinic/",
+    "/progress/",
+    "/glossary/"
+  ],
+  "coverage": {
+    "mode": "list",
+    "routes": [
+      "/",
+      "/learn/",
+      "/videos/",
+      "/standards/",
+      "/library/",
+      "/reference/",
+      "/calculators/",
+      "/itemexam/",
+      "/map/",
+      "/reviewroom/",
+      "/appliedcases/",
+      "/socpaclinic/",
+      "/progress/",
+      "/glossary/"
+    ]
+  },
+  "checksRun": [
+    "links (160 target(s) status-checked)",
+    "controls",
+    "counts",
+    "l10n (44 live asset(s) scanned)",
+    "questions (16 finding(s), 6.8s)",
+    "videos (2 finding(s), 1.3s)",
+    "parity (0 finding(s), 13.5s)",
+    "glossary (7 finding(s), 2.1s)",
+    "standards (19 finding(s), 11.1s)",
+    "contrast (0 finding(s), 26s)",
+    "perf (1 finding(s), 75.2s)"
+  ],
+  "areasSkipped": [],
+  "notes": [],
+  "tally": {
+    "critical": 0,
+    "major": 17,
+    "minor": 12,
+    "info": 12,
+    "total": 41
+  },
+  "findings": [
+    {
+      "area": "links",
+      "id": "links/dead-anchor",
+      "severity": "major",
+      "title": "1 deep link(s) target anchors that /learn/ does not render [ar]",
+      "evidence": "examples: #journey3d — linked from /, /map/",
+      "where": "https://auditdose.pages.dev/learn/",
+      "impact": "A learner following these lands on the page but not at the section, so a cross-reference or search result appears broken.",
+      "fix": "Point the links at ids the page actually renders, or render the rows so the anchors exist."
+    },
+    {
+      "area": "links",
+      "id": "links/dead-anchor",
+      "severity": "major",
+      "title": "330 deep link(s) target anchors that /library/ does not render [ar]",
+      "evidence": "examples: #m8, #intro, #m1, #ux-ref-m1-0, #ux-ref-m1-1, #ux-ref-m1-2, … — linked from /map/, /glossary/",
+      "where": "https://auditdose.pages.dev/library/",
+      "impact": "A learner following these lands on the page but not at the section, so a cross-reference or search result appears broken.",
+      "fix": "Point the links at ids the page actually renders, or render the rows so the anchors exist."
+    },
+    {
+      "area": "links",
+      "id": "links/dead-anchor",
+      "severity": "major",
+      "title": "13 deep link(s) target anchors that /standards/ does not render [ar]",
+      "evidence": "examples: #std-row-IFRS-4, #std-row-IFRS-18, #std-row-IFRS-19, #std-row-IFRS-20, #std-row-IAPN-1000, #std-row-IFRIC-9, … — linked from /map/",
+      "where": "https://auditdose.pages.dev/standards/",
+      "impact": "A learner following these lands on the page but not at the section, so a cross-reference or search result appears broken.",
+      "fix": "Point the links at ids the page actually renders, or render the rows so the anchors exist."
+    },
+    {
+      "area": "links",
+      "id": "links/dead-anchor",
+      "severity": "major",
+      "title": "4 deep link(s) target anchors that /map/ does not render [ar]",
+      "evidence": "examples: #map-it-sales, #map-payables, #map-property, #map-ffr-pressure — linked from /glossary/",
+      "where": "https://auditdose.pages.dev/map/",
+      "impact": "A learner following these lands on the page but not at the section, so a cross-reference or search result appears broken.",
+      "fix": "Point the links at ids the page actually renders, or render the rows so the anchors exist."
+    },
+    {
+      "area": "links",
+      "id": "links/dead-anchor",
+      "severity": "major",
+      "title": "1 deep link(s) target anchors that /learn/ does not render [en]",
+      "evidence": "examples: #journey3d — linked from /, /map/",
+      "where": "https://auditdose-en.pages.dev/learn/",
+      "impact": "A learner following these lands on the page but not at the section, so a cross-reference or search result appears broken.",
+      "fix": "Point the links at ids the page actually renders, or render the rows so the anchors exist."
+    },
+    {
+      "area": "links",
+      "id": "links/dead-anchor",
+      "severity": "major",
+      "title": "330 deep link(s) target anchors that /library/ does not render [en]",
+      "evidence": "examples: #m8, #intro, #m1, #ux-ref-m1-0, #ux-ref-m1-1, #ux-ref-m1-2, … — linked from /map/, /glossary/",
+      "where": "https://auditdose-en.pages.dev/library/",
+      "impact": "A learner following these lands on the page but not at the section, so a cross-reference or search result appears broken.",
+      "fix": "Point the links at ids the page actually renders, or render the rows so the anchors exist."
+    },
+    {
+      "area": "links",
+      "id": "links/dead-anchor",
+      "severity": "major",
+      "title": "13 deep link(s) target anchors that /standards/ does not render [en]",
+      "evidence": "examples: #std-row-IFRS-4, #std-row-IFRS-18, #std-row-IFRS-19, #std-row-IFRS-20, #std-row-IAPN-1000, #std-row-IFRIC-9, … — linked from /map/",
+      "where": "https://auditdose-en.pages.dev/standards/",
+      "impact": "A learner following these lands on the page but not at the section, so a cross-reference or search result appears broken.",
+      "fix": "Point the links at ids the page actually renders, or render the rows so the anchors exist."
+    },
+    {
+      "area": "links",
+      "id": "links/dead-anchor",
+      "severity": "major",
+      "title": "4 deep link(s) target anchors that /map/ does not render [en]",
+      "evidence": "examples: #map-it-sales, #map-payables, #map-property, #map-ffr-pressure — linked from /glossary/",
+      "where": "https://auditdose-en.pages.dev/map/",
+      "impact": "A learner following these lands on the page but not at the section, so a cross-reference or search result appears broken.",
+      "fix": "Point the links at ids the page actually renders, or render the rows so the anchors exist."
+    },
+    {
+      "area": "controls",
+      "id": "controls/unlabelled-textarea",
+      "severity": "major",
+      "title": "123 <textarea> control(s) have no accessible name (ar)",
+      "evidence": "pattern textarea||v3-note — example: .v3-note — on 1 route(s): /reference/",
+      "where": "/reference/",
+      "impact": "A screen-reader user hears \"edit text, blank\" and cannot tell what the field is for, so the feature is effectively unusable without sight.",
+      "fix": "Give each control an accessible name — a visible <label for>, aria-label, or aria-labelledby pointing at nearby text."
+    },
+    {
+      "area": "perf",
+      "id": "perf/over-budget",
+      "severity": "major",
+      "title": "/ exceeds its performance budget (ar)",
+      "evidence": "img 264.1/240, total 477.7/470",
+      "where": "https://auditdose.pages.dev/",
+      "impact": "A heavier route costs a learner on a slow connection seconds of waiting before anything is readable.",
+      "fix": "Load the route's non-critical modules on demand instead of in the first bundle."
+    },
+    {
+      "area": "l10n",
+      "id": "l10n/locale-blind-format",
+      "severity": "major",
+      "title": "Arabic page formats with the English locale \"en-US\"",
+      "evidence": "formatter call at line 249: Intl.NumberFormat(\"en-US\", { maximumFractionDigits: digits }).format(value) : \"—",
+      "where": "https://auditdose.pages.dev/assets/core.js?v=20261213-gd02:249",
+      "impact": "Numbers and dates render in the wrong convention for the reader — Latin digits and en-US separators in Arabic, or Arabic-Indic digits in English.",
+      "fix": "Route the value through the tree's own L10N helper instead of pinning a host locale."
+    },
+    {
+      "area": "l10n",
+      "id": "l10n/locale-blind-format",
+      "severity": "major",
+      "title": "Arabic page formats with the English locale \"en-CA\"",
+      "evidence": "formatter call at line 106: Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digi",
+      "where": "https://auditdose.pages.dev/assets/portal.js?v=20261212-catmotion2:106",
+      "impact": "Numbers and dates render in the wrong convention for the reader — Latin digits and en-US separators in Arabic, or Arabic-Indic digits in English.",
+      "fix": "Route the value through the tree's own L10N helper instead of pinning a host locale."
+    },
+    {
+      "area": "l10n",
+      "id": "l10n/locale-blind-format",
+      "severity": "major",
+      "title": "Arabic page formats with the English locale \"en-US\"",
+      "evidence": "formatter call at line 49: Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(value); const asMo",
+      "where": "https://auditdose.pages.dev/assets/calculators.js?v=20261211-filler-cde-b2:49",
+      "impact": "Numbers and dates render in the wrong convention for the reader — Latin digits and en-US separators in Arabic, or Arabic-Indic digits in English.",
+      "fix": "Route the value through the tree's own L10N helper instead of pinning a host locale."
+    },
+    {
+      "area": "l10n",
+      "id": "l10n/locale-blind-format",
+      "severity": "major",
+      "title": "Arabic page formats with the English locale \"en-US\"",
+      "evidence": "formatter call at line 41: Intl.NumberFormat('en-US').format(n); function brGenerate(){ const pool=[.",
+      "where": "https://auditdose.pages.dev/assets/itemexam.js?v=20261212-comp2a1:41",
+      "impact": "Numbers and dates render in the wrong convention for the reader — Latin digits and en-US separators in Arabic, or Arabic-Indic digits in English.",
+      "fix": "Route the value through the tree's own L10N helper instead of pinning a host locale."
+    },
+    {
+      "area": "questions",
+      "id": "questions/unspecified",
+      "severity": "major",
+      "title": "3-option answers are not uniformly placed: B holds 48% vs 33% chance (chi2=14.2 > 13.816, n=122)",
+      "evidence": "3-option (n=122): A=40 B=58 C=24 | top 48% vs chance 33% | chi2=14.2 (99.9% crit 13.816)",
+      "where": "https://auditdose.pages.dev/itemexam/",
+      "impact": "A bank with biased or duplicated questions trains the wrong instinct, and missing feedback teaches nothing.",
+      "fix": "Fix the flagged questions in the source data; both trees read the same bank."
+    },
+    {
+      "area": "standards",
+      "id": "standards/locale-parity",
+      "severity": "major",
+      "title": "rendered standards differ between locales: 0 EN-only, 8 AR-only",
+      "evidence": "entry: std-row-IFRS-4, std-row-IAPN-1000, std-row-IFRIC-9",
+      "where": "https://auditdose-en.pages.dev/standards/",
+      "impact": "A standards library that miscounts or misclassifies entries sends a learner to the wrong standard.",
+      "fix": "Derive counts and anchors from the catalogue data rather than from status prose."
+    },
+    {
+      "area": "standards",
+      "id": "standards/locale-parity",
+      "severity": "major",
+      "title": "8 standard row(s) render in only one language (onlyAr)",
+      "evidence": "std-row-IFRS-4, std-row-IAPN-1000, std-row-IFRIC-9, std-row-SIC-15, std-row-SIC-27, std-row-SIC-31, std-row-IFRS-Practice-Statement-1, std-row-IFRS-Practice-Statement-2",
+      "where": "https://auditdose.pages.dev/standards/",
+      "impact": "The two libraries are not the same library; a learner switching language loses entries.",
+      "fix": "Render the same catalogue in both trees and classify by a shared status field."
+    },
+    {
+      "area": "videos",
+      "id": "videos/stale-vs-live",
+      "severity": "minor",
+      "title": "tree publishes 69 videos but live publishes 104 (35 missing locally)",
+      "evidence": "35 id(s), first: 28, 47, 50, 51, 58, 59, 62, 65",
+      "where": "https://auditdose.pages.dev/videos/ (en)",
+      "impact": "The video library promises the same catalogue in both languages; a learner in one language sees fewer videos than advertised.",
+      "fix": "Either publish the missing language versions or make the count and the language claim reflect what exists."
+    },
+    {
+      "area": "standards",
+      "id": "standards/prerender-stale",
+      "severity": "minor",
+      "title": "no-JS prerender has 146 ids inside [data-list], the renderer emits 144",
+      "evidence": "see tool output",
+      "where": "https://auditdose-en.pages.dev/standards/",
+      "impact": "Minor inconsistency; a careful learner may notice the library disagreeing with itself.",
+      "fix": "Regenerate the prerendered markup from the same data the renderer uses."
+    },
+    {
+      "area": "standards",
+      "id": "standards/prerender-stale",
+      "severity": "minor",
+      "title": "no-JS prerender has 146 ids inside [data-list], the renderer emits 145",
+      "evidence": "see tool output",
+      "where": "https://auditdose.pages.dev/standards/",
+      "impact": "Minor inconsistency; a careful learner may notice the library disagreeing with itself.",
+      "fix": "Regenerate the prerendered markup from the same data the renderer uses."
+    },
+    {
+      "area": "standards",
+      "id": "standards/thin-entry",
+      "severity": "minor",
+      "title": "\"IFRS 4\" has a missing/thin description",
+      "evidence": "entry: IFRS 4",
+      "where": "https://auditdose.pages.dev/standards/",
+      "impact": "Minor inconsistency; a careful learner may notice the library disagreeing with itself.",
+      "fix": "Regenerate the prerendered markup from the same data the renderer uses."
+    },
+    {
+      "area": "standards",
+      "id": "standards/tree-stale",
+      "severity": "minor",
+      "title": "en: 1 row anchor(s) in the tree are absent from live: std-row-Assurance-Framework",
+      "evidence": "see tool output",
+      "where": "https://auditdose-en.pages.dev/standards/",
+      "impact": "Minor inconsistency; a careful learner may notice the library disagreeing with itself.",
+      "fix": "Regenerate the prerendered markup from the same data the renderer uses."
+    },
+    {
+      "area": "standards",
+      "id": "standards/tree-stale",
+      "severity": "minor",
+      "title": "ar: 9 row anchor(s) in the tree are absent from live: std-row-IFRS-4, std-row-IAPN-1000, std-row-IFRIC-9, std-row-SIC-15, std-row-SIC-27",
+      "evidence": "see tool output",
+      "where": "https://auditdose.pages.dev/standards/",
+      "impact": "Minor inconsistency; a careful learner may notice the library disagreeing with itself.",
+      "fix": "Regenerate the prerendered markup from the same data the renderer uses."
+    },
+    {
+      "area": "standards",
+      "id": "standards/tree-stale-count",
+      "severity": "minor",
+      "title": "en: live chip \"all\" = 132, tree catalogue has 131",
+      "evidence": "see tool output",
+      "where": "https://auditdose-en.pages.dev/standards/",
+      "impact": "Minor inconsistency; a careful learner may notice the library disagreeing with itself.",
+      "fix": "Regenerate the prerendered markup from the same data the renderer uses."
+    },
+    {
+      "area": "standards",
+      "id": "standards/tree-stale-count",
+      "severity": "minor",
+      "title": "ar: live chip \"effective\" = 119, tree catalogue has 127",
+      "evidence": "see tool output",
+      "where": "https://auditdose.pages.dev/standards/",
+      "impact": "Minor inconsistency; a careful learner may notice the library disagreeing with itself.",
+      "fix": "Regenerate the prerendered markup from the same data the renderer uses."
+    },
+    {
+      "area": "glossary",
+      "id": "glossary/arabic-term-drift",
+      "severity": "minor",
+      "title": "arabic-term-drift",
+      "evidence": "\"ar tree: «مخاطر الأعمال والمناخ والذكاء الاصطناعي» vs en tree: «مخاطر الأعمال والمناخ والذكاء الاصطناعي في تقييم المخاطر»\"",
+      "where": "https://auditdose.pages.dev/glossary/",
+      "impact": "A glossary with missing or drifted definitions teaches the wrong term.",
+      "fix": "Fix the entry in learning.js and let both trees read the same row."
+    },
+    {
+      "area": "glossary",
+      "id": "glossary/english-term-drift",
+      "severity": "minor",
+      "title": "english-term-drift",
+      "evidence": "\"ar tree: \\\"Exam technique\\\" vs en tree: \\\"Q1 Risk Prioritisation\\\"\"",
+      "where": "https://auditdose.pages.dev/glossary/",
+      "impact": "A glossary with missing or drifted definitions teaches the wrong term.",
+      "fix": "Fix the entry in learning.js and let both trees read the same row."
+    },
+    {
+      "area": "glossary",
+      "id": "glossary/repo-behind",
+      "severity": "minor",
+      "title": "repo-behind",
+      "evidence": "\"93 live term(s) absent from the snapshot, e.g. briefing-note, exam-technique, ethics-independence, joint-transnational-audits, regulation-governance, business-climate-ai-risk, soqm-system, compilation-proforma\"",
+      "where": "https://auditdose.pages.dev/glossary/",
+      "impact": "A glossary with missing or drifted definitions teaches the wrong term.",
+      "fix": "Fix the entry in learning.js and let both trees read the same row."
+    },
+    {
+      "area": "glossary",
+      "id": "glossary/thin-definition",
+      "severity": "minor",
+      "title": "thin-definition",
+      "evidence": "\"84 chars versus a median of 261\"",
+      "where": "https://auditdose.pages.dev/glossary/",
+      "impact": "A glossary with missing or drifted definitions teaches the wrong term.",
+      "fix": "Fix the entry in learning.js and let both trees read the same row."
+    },
+    {
+      "area": "links",
+      "id": "links/external-unverified",
+      "severity": "info",
+      "title": "1180 external link(s) were not fetched",
+      "evidence": "1180 links point outside the audited origins; 5362 internal links were resolved",
+      "where": "https://auditdose.pages.dev",
+      "impact": "None directly — an external target can still be dead, and this audit does not claim otherwise.",
+      "fix": "If external link health matters, check them separately and deliberately."
+    },
+    {
+      "area": "links",
+      "id": "links/route-not-visited",
+      "severity": "info",
+      "title": "80 linked route(s) exist but were not part of this crawl [ar]",
+      "evidence": "examples: /catalog/, /roadmap/, /documents/, /engagement/, /assertions/, /judgement/, /sampling/, /practicehub/, …",
+      "where": "https://auditdose.pages.dev",
+      "impact": "Links into these routes were not verified in this run; this is not evidence of a defect.",
+      "fix": "Add the routes to --routes to have their anchors verified."
+    },
+    {
+      "area": "links",
+      "id": "links/route-not-visited",
+      "severity": "info",
+      "title": "80 linked route(s) exist but were not part of this crawl [en]",
+      "evidence": "examples: /catalog/, /roadmap/, /documents/, /engagement/, /assertions/, /judgement/, /sampling/, /practicehub/, …",
+      "where": "https://auditdose-en.pages.dev",
+      "impact": "Links into these routes were not verified in this run; this is not evidence of a defect.",
+      "fix": "Add the routes to --routes to have their anchors verified."
+    },
+    {
+      "area": "links",
+      "id": "links/target-unverified",
+      "severity": "info",
+      "title": "140 linked target(s) could not be resolved or status-checked [ar]",
+      "evidence": "examples: /careerpath/, /companies/, /statements/, /ifrs18/, /reportdoc/, /estimates/, /revenuedesk/, /quality/, …",
+      "where": "https://auditdose.pages.dev",
+      "impact": "Unknown, not broken. This run cannot say whether these targets exist.",
+      "fix": "Nothing to fix here; re-run when the targets respond."
+    },
+    {
+      "area": "links",
+      "id": "links/target-unverified",
+      "severity": "info",
+      "title": "140 linked target(s) could not be resolved or status-checked [en]",
+      "evidence": "examples: /careerpath/, /companies/, /statements/, /ifrs18/, /reportdoc/, /estimates/, /revenuedesk/, /quality/, …",
+      "where": "https://auditdose-en.pages.dev",
+      "impact": "Unknown, not broken. This run cannot say whether these targets exist.",
+      "fix": "Nothing to fix here; re-run when the targets respond."
+    },
+    {
+      "area": "counts",
+      "id": "counts/unverifiable-lessons",
+      "severity": "info",
+      "title": "Claim about lessons could not be verified from the rendered DOM (ar)",
+      "evidence": "5 claim(s), e.g. \"ن: 208 (104 لكل لغة) 58 درس\", on /, /learn/, /progress/ — no countable element for lessons",
+      "where": "/",
+      "impact": "None proven; this is a gap in the check, not evidence that the number is wrong.",
+      "fix": "Expose the rendered items with a stable selector so the count can be measured."
+    },
+    {
+      "area": "counts",
+      "id": "counts/unverifiable-questions",
+      "severity": "info",
+      "title": "Claim about questions could not be verified from the rendered DOM (ar)",
+      "evidence": "11 claim(s), e.g. \"حة 35 حاسبة تفاعلية 510 سؤال\", on /, /reference/, /progress/ — no countable element for questions",
+      "where": "/",
+      "impact": "None proven; this is a gap in the check, not evidence that the number is wrong.",
+      "fix": "Expose the rendered items with a stable selector so the count can be measured."
+    },
+    {
+      "area": "counts",
+      "id": "counts/unverifiable-questions",
+      "severity": "info",
+      "title": "Claim about questions could not be verified from the rendered DOM (en)",
+      "evidence": "8 claim(s), e.g. \"iz in this file has 105 questions\", on /reference/, /progress/ — no countable element for questions",
+      "where": "/reference/",
+      "impact": "None proven; this is a gap in the check, not evidence that the number is wrong.",
+      "fix": "Expose the rendered items with a stable selector so the count can be measured."
+    },
+    {
+      "area": "counts",
+      "id": "counts/unverifiable-standards",
+      "severity": "info",
+      "title": "Claim about standards could not be verified from the rendered DOM (en)",
+      "evidence": "1 claim(s), e.g. \"ning path 10 Lessons 58 Standards\", on /map/ — no countable element for standards",
+      "where": "/map/",
+      "impact": "None proven; this is a gap in the check, not evidence that the number is wrong.",
+      "fix": "Expose the rendered items with a stable selector so the count can be measured."
+    },
+    {
+      "area": "counts",
+      "id": "counts/unverifiable-terms",
+      "severity": "info",
+      "title": "Claim about terms could not be verified from the rendered DOM (ar)",
+      "evidence": "1 claim(s), e.g. \"مصطلحات عرض 148 من 148 مصطلح\", on /glossary/ — no countable element for terms",
+      "where": "/glossary/",
+      "impact": "None proven; this is a gap in the check, not evidence that the number is wrong.",
+      "fix": "Expose the rendered items with a stable selector so the count can be measured."
+    },
+    {
+      "area": "counts",
+      "id": "counts/unverifiable-videos",
+      "severity": "info",
+      "title": "Claim about videos could not be verified from the rendered DOM (ar)",
+      "evidence": "12 claim(s), e.g. \"2026 جرّب الحالة من 89 فيديو\", on /, /videos/ — no countable element for videos",
+      "where": "/",
+      "impact": "None proven; this is a gap in the check, not evidence that the number is wrong.",
+      "fix": "Expose the rendered items with a stable selector so the count can be measured."
+    },
+    {
+      "area": "videos",
+      "id": "videos/parity-ok",
+      "severity": "info",
+      "title": "both languages publish the same 104 video ids",
+      "evidence": "see tool output",
+      "where": "https://auditdose.pages.dev/videos/ (both)",
+      "impact": "The video library promises the same catalogue in both languages; a learner in one language sees fewer videos than advertised.",
+      "fix": "Either publish the missing language versions or make the count and the language claim reflect what exists."
+    }
+  ],
+  "areas": {
+    "links": [
+      {
+        "area": "links",
+        "id": "links/dead-anchor",
+        "severity": "major",
+        "title": "1 deep link(s) target anchors that /learn/ does not render [ar]",
+        "evidence": "examples: #journey3d — linked from /, /map/",
+        "where": "https://auditdose.pages.dev/learn/",
+        "impact": "A learner following these lands on the page but not at the section, so a cross-reference or search result appears broken.",
+        "fix": "Point the links at ids the page actually renders, or render the rows so the anchors exist."
+      },
+      {
+        "area": "links",
+        "id": "links/dead-anchor",
+        "severity": "major",
+        "title": "330 deep link(s) target anchors that /library/ does not render [ar]",
+        "evidence": "examples: #m8, #intro, #m1, #ux-ref-m1-0, #ux-ref-m1-1, #ux-ref-m1-2, … — linked from /map/, /glossary/",
+        "where": "https://auditdose.pages.dev/library/",
+        "impact": "A learner following these lands on the page but not at the section, so a cross-reference or search result appears broken.",
+        "fix": "Point the links at ids the page actually renders, or render the rows so the anchors exist."
+      },
+      {
+        "area": "links",
+        "id": "links/dead-anchor",
+        "severity": "major",
+        "title": "13 deep link(s) target anchors that /standards/ does not render [ar]",
+        "evidence": "examples: #std-row-IFRS-4, #std-row-IFRS-18, #std-row-IFRS-19, #std-row-IFRS-20, #std-row-IAPN-1000, #std-row-IFRIC-9, … — linked from /map/",
+        "where": "https://auditdose.pages.dev/standards/",
+        "impact": "A learner following these lands on the page but not at the section, so a cross-reference or search result appears broken.",
+        "fix": "Point the links at ids the page actually renders, or render the rows so the anchors exist."
+      },
+      {
+        "area": "links",
+        "id": "links/dead-anchor",
+        "severity": "major",
+        "title": "4 deep link(s) target anchors that /map/ does not render [ar]",
+        "evidence": "examples: #map-it-sales, #map-payables, #map-property, #map-ffr-pressure — linked from /glossary/",
+        "where": "https://auditdose.pages.dev/map/",
+        "impact": "A learner following these lands on the page but not at the section, so a cross-reference or search result appears broken.",
+        "fix": "Point the links at ids the page actually renders, or render the rows so the anchors exist."
+      },
+      {
+        "area": "links",
+        "id": "links/dead-anchor",
+        "severity": "major",
+        "title": "1 deep link(s) target anchors that /learn/ does not render [en]",
+        "evidence": "examples: #journey3d — linked from /, /map/",
+        "where": "https://auditdose-en.pages.dev/learn/",
+        "impact": "A learner following these lands on the page but not at the section, so a cross-reference or search result appears broken.",
+        "fix": "Point the links at ids the page actually renders, or render the rows so the anchors exist."
+      },
+      {
+        "area": "links",
+        "id": "links/dead-anchor",
+        "severity": "major",
+        "title": "330 deep link(s) target anchors that /library/ does not render [en]",
+        "evidence": "examples: #m8, #intro, #m1, #ux-ref-m1-0, #ux-ref-m1-1, #ux-ref-m1-2, … — linked from /map/, /glossary/",
+        "where": "https://auditdose-en.pages.dev/library/",
+        "impact": "A learner following these lands on the page but not at the section, so a cross-reference or search result appears broken.",
+        "fix": "Point the links at ids the page actually renders, or render the rows so the anchors exist."
+      },
+      {
+        "area": "links",
+        "id": "links/dead-anchor",
+        "severity": "major",
+        "title": "13 deep link(s) target anchors that /standards/ does not render [en]",
+        "evidence": "examples: #std-row-IFRS-4, #std-row-IFRS-18, #std-row-IFRS-19, #std-row-IFRS-20, #std-row-IAPN-1000, #std-row-IFRIC-9, … — linked from /map/",
+        "where": "https://auditdose-en.pages.dev/standards/",
+        "impact": "A learner following these lands on the page but not at the section, so a cross-reference or search result appears broken.",
+        "fix": "Point the links at ids the page actually renders, or render the rows so the anchors exist."
+      },
+      {
+        "area": "links",
+        "id": "links/dead-anchor",
+        "severity": "major",
+        "title": "4 deep link(s) target anchors that /map/ does not render [en]",
+        "evidence": "examples: #map-it-sales, #map-payables, #map-property, #map-ffr-pressure — linked from /glossary/",
+        "where": "https://auditdose-en.pages.dev/map/",
+        "impact": "A learner following these lands on the page but not at the section, so a cross-reference or search result appears broken.",
+        "fix": "Point the links at ids the page actually renders, or render the rows so the anchors exist."
+      },
+      {
+        "area": "links",
+        "id": "links/external-unverified",
+        "severity": "info",
+        "title": "1180 external link(s) were not fetched",
+        "evidence": "1180 links point outside the audited origins; 5362 internal links were resolved",
+        "where": "https://auditdose.pages.dev",
+        "impact": "None directly — an external target can still be dead, and this audit does not claim otherwise.",
+        "fix": "If external link health matters, check them separately and deliberately."
+      },
+      {
+        "area": "links",
+        "id": "links/route-not-visited",
+        "severity": "info",
+        "title": "80 linked route(s) exist but were not part of this crawl [ar]",
+        "evidence": "examples: /catalog/, /roadmap/, /documents/, /engagement/, /assertions/, /judgement/, /sampling/, /practicehub/, …",
+        "where": "https://auditdose.pages.dev",
+        "impact": "Links into these routes were not verified in this run; this is not evidence of a defect.",
+        "fix": "Add the routes to --routes to have their anchors verified."
+      },
+      {
+        "area": "links",
+        "id": "links/route-not-visited",
+        "severity": "info",
+        "title": "80 linked route(s) exist but were not part of this crawl [en]",
+        "evidence": "examples: /catalog/, /roadmap/, /documents/, /engagement/, /assertions/, /judgement/, /sampling/, /practicehub/, …",
+        "where": "https://auditdose-en.pages.dev",
+        "impact": "Links into these routes were not verified in this run; this is not evidence of a defect.",
+        "fix": "Add the routes to --routes to have their anchors verified."
+      },
+      {
+        "area": "links",
+        "id": "links/target-unverified",
+        "severity": "info",
+        "title": "140 linked target(s) could not be resolved or status-checked [ar]",
+        "evidence": "examples: /careerpath/, /companies/, /statements/, /ifrs18/, /reportdoc/, /estimates/, /revenuedesk/, /quality/, …",
+        "where": "https://auditdose.pages.dev",
+        "impact": "Unknown, not broken. This run cannot say whether these targets exist.",
+        "fix": "Nothing to fix here; re-run when the targets respond."
+      },
+      {
+        "area": "links",
+        "id": "links/target-unverified",
+        "severity": "info",
+        "title": "140 linked target(s) could not be resolved or status-checked [en]",
+        "evidence": "examples: /careerpath/, /companies/, /statements/, /ifrs18/, /reportdoc/, /estimates/, /revenuedesk/, /quality/, …",
+        "where": "https://auditdose-en.pages.dev",
+        "impact": "Unknown, not broken. This run cannot say whether these targets exist.",
+        "fix": "Nothing to fix here; re-run when the targets respond."
+      }
+    ],
+    "controls": [
+      {
+        "area": "controls",
+        "id": "controls/unlabelled-textarea",
+        "severity": "major",
+        "title": "123 <textarea> control(s) have no accessible name (ar)",
+        "evidence": "pattern textarea||v3-note — example: .v3-note — on 1 route(s): /reference/",
+        "where": "/reference/",
+        "impact": "A screen-reader user hears \"edit text, blank\" and cannot tell what the field is for, so the feature is effectively unusable without sight.",
+        "fix": "Give each control an accessible name — a visible <label for>, aria-label, or aria-labelledby pointing at nearby text."
+      }
+    ],
+    "counts": [
+      {
+        "area": "counts",
+        "id": "counts/unverifiable-lessons",
+        "severity": "info",
+        "title": "Claim about lessons could not be verified from the rendered DOM (ar)",
+        "evidence": "5 claim(s), e.g. \"ن: 208 (104 لكل لغة) 58 درس\", on /, /learn/, /progress/ — no countable element for lessons",
+        "where": "/",
+        "impact": "None proven; this is a gap in the check, not evidence that the number is wrong.",
+        "fix": "Expose the rendered items with a stable selector so the count can be measured."
+      },
+      {
+        "area": "counts",
+        "id": "counts/unverifiable-questions",
+        "severity": "info",
+        "title": "Claim about questions could not be verified from the rendered DOM (ar)",
+        "evidence": "11 claim(s), e.g. \"حة 35 حاسبة تفاعلية 510 سؤال\", on /, /reference/, /progress/ — no countable element for questions",
+        "where": "/",
+        "impact": "None proven; this is a gap in the check, not evidence that the number is wrong.",
+        "fix": "Expose the rendered items with a stable selector so the count can be measured."
+      },
+      {
+        "area": "counts",
+        "id": "counts/unverifiable-questions",
+        "severity": "info",
+        "title": "Claim about questions could not be verified from the rendered DOM (en)",
+        "evidence": "8 claim(s), e.g. \"iz in this file has 105 questions\", on /reference/, /progress/ — no countable element for questions",
+        "where": "/reference/",
+        "impact": "None proven; this is a gap in the check, not evidence that the number is wrong.",
+        "fix": "Expose the rendered items with a stable selector so the count can be measured."
+      },
+      {
+        "area": "counts",
+        "id": "counts/unverifiable-standards",
+        "severity": "info",
+        "title": "Claim about standards could not be verified from the rendered DOM (en)",
+        "evidence": "1 claim(s), e.g. \"ning path 10 Lessons 58 Standards\", on /map/ — no countable element for standards",
+        "where": "/map/",
+        "impact": "None proven; this is a gap in the check, not evidence that the number is wrong.",
+        "fix": "Expose the rendered items with a stable selector so the count can be measured."
+      },
+      {
+        "area": "counts",
+        "id": "counts/unverifiable-terms",
+        "severity": "info",
+        "title": "Claim about terms could not be verified from the rendered DOM (ar)",
+        "evidence": "1 claim(s), e.g. \"مصطلحات عرض 148 من 148 مصطلح\", on /glossary/ — no countable element for terms",
+        "where": "/glossary/",
+        "impact": "None proven; this is a gap in the check, not evidence that the number is wrong.",
+        "fix": "Expose the rendered items with a stable selector so the count can be measured."
+      },
+      {
+        "area": "counts",
+        "id": "counts/unverifiable-videos",
+        "severity": "info",
+        "title": "Claim about videos could not be verified from the rendered DOM (ar)",
+        "evidence": "12 claim(s), e.g. \"2026 جرّب الحالة من 89 فيديو\", on /, /videos/ — no countable element for videos",
+        "where": "/",
+        "impact": "None proven; this is a gap in the check, not evidence that the number is wrong.",
+        "fix": "Expose the rendered items with a stable selector so the count can be measured."
+      }
+    ],
+    "contrast": [],
+    "perf": [
+      {
+        "area": "perf",
+        "id": "perf/over-budget",
+        "severity": "major",
+        "title": "/ exceeds its performance budget (ar)",
+        "evidence": "img 264.1/240, total 477.7/470",
+        "where": "https://auditdose.pages.dev/",
+        "impact": "A heavier route costs a learner on a slow connection seconds of waiting before anything is readable.",
+        "fix": "Load the route's non-critical modules on demand instead of in the first bundle."
+      }
+    ],
+    "l10n": [
+      {
+        "area": "l10n",
+        "id": "l10n/locale-blind-format",
+        "severity": "major",
+        "title": "Arabic page formats with the English locale \"en-US\"",
+        "evidence": "formatter call at line 249: Intl.NumberFormat(\"en-US\", { maximumFractionDigits: digits }).format(value) : \"—",
+        "where": "https://auditdose.pages.dev/assets/core.js?v=20261213-gd02:249",
+        "impact": "Numbers and dates render in the wrong convention for the reader — Latin digits and en-US separators in Arabic, or Arabic-Indic digits in English.",
+        "fix": "Route the value through the tree's own L10N helper instead of pinning a host locale."
+      },
+      {
+        "area": "l10n",
+        "id": "l10n/locale-blind-format",
+        "severity": "major",
+        "title": "Arabic page formats with the English locale \"en-CA\"",
+        "evidence": "formatter call at line 106: Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digi",
+        "where": "https://auditdose.pages.dev/assets/portal.js?v=20261212-catmotion2:106",
+        "impact": "Numbers and dates render in the wrong convention for the reader — Latin digits and en-US separators in Arabic, or Arabic-Indic digits in English.",
+        "fix": "Route the value through the tree's own L10N helper instead of pinning a host locale."
+      },
+      {
+        "area": "l10n",
+        "id": "l10n/locale-blind-format",
+        "severity": "major",
+        "title": "Arabic page formats with the English locale \"en-US\"",
+        "evidence": "formatter call at line 49: Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(value); const asMo",
+        "where": "https://auditdose.pages.dev/assets/calculators.js?v=20261211-filler-cde-b2:49",
+        "impact": "Numbers and dates render in the wrong convention for the reader — Latin digits and en-US separators in Arabic, or Arabic-Indic digits in English.",
+        "fix": "Route the value through the tree's own L10N helper instead of pinning a host locale."
+      },
+      {
+        "area": "l10n",
+        "id": "l10n/locale-blind-format",
+        "severity": "major",
+        "title": "Arabic page formats with the English locale \"en-US\"",
+        "evidence": "formatter call at line 41: Intl.NumberFormat('en-US').format(n); function brGenerate(){ const pool=[.",
+        "where": "https://auditdose.pages.dev/assets/itemexam.js?v=20261212-comp2a1:41",
+        "impact": "Numbers and dates render in the wrong convention for the reader — Latin digits and en-US separators in Arabic, or Arabic-Indic digits in English.",
+        "fix": "Route the value through the tree's own L10N helper instead of pinning a host locale."
+      }
+    ],
+    "parity": [],
+    "questions": [
+      {
+        "area": "questions",
+        "id": "questions/unspecified",
+        "severity": "major",
+        "title": "3-option answers are not uniformly placed: B holds 48% vs 33% chance (chi2=14.2 > 13.816, n=122)",
+        "evidence": "3-option (n=122): A=40 B=58 C=24 | top 48% vs chance 33% | chi2=14.2 (99.9% crit 13.816)",
+        "where": "https://auditdose.pages.dev/itemexam/",
+        "impact": "A bank with biased or duplicated questions trains the wrong instinct, and missing feedback teaches nothing.",
+        "fix": "Fix the flagged questions in the source data; both trees read the same bank."
+      }
+    ],
+    "videos": [
+      {
+        "area": "videos",
+        "id": "videos/stale-vs-live",
+        "severity": "minor",
+        "title": "tree publishes 69 videos but live publishes 104 (35 missing locally)",
+        "evidence": "35 id(s), first: 28, 47, 50, 51, 58, 59, 62, 65",
+        "where": "https://auditdose.pages.dev/videos/ (en)",
+        "impact": "The video library promises the same catalogue in both languages; a learner in one language sees fewer videos than advertised.",
+        "fix": "Either publish the missing language versions or make the count and the language claim reflect what exists."
+      },
+      {
+        "area": "videos",
+        "id": "videos/parity-ok",
+        "severity": "info",
+        "title": "both languages publish the same 104 video ids",
+        "evidence": "see tool output",
+        "where": "https://auditdose.pages.dev/videos/ (both)",
+        "impact": "The video library promises the same catalogue in both languages; a learner in one language sees fewer videos than advertised.",
+        "fix": "Either publish the missing language versions or make the count and the language claim reflect what exists."
+      }
+    ],
+    "standards": [
+      {
+        "area": "standards",
+        "id": "standards/locale-parity",
+        "severity": "major",
+        "title": "rendered standards differ between locales: 0 EN-only, 8 AR-only",
+        "evidence": "entry: std-row-IFRS-4, std-row-IAPN-1000, std-row-IFRIC-9",
+        "where": "https://auditdose-en.pages.dev/standards/",
+        "impact": "A standards library that miscounts or misclassifies entries sends a learner to the wrong standard.",
+        "fix": "Derive counts and anchors from the catalogue data rather than from status prose."
+      },
+      {
+        "area": "standards",
+        "id": "standards/locale-parity",
+        "severity": "major",
+        "title": "8 standard row(s) render in only one language (onlyAr)",
+        "evidence": "std-row-IFRS-4, std-row-IAPN-1000, std-row-IFRIC-9, std-row-SIC-15, std-row-SIC-27, std-row-SIC-31, std-row-IFRS-Practice-Statement-1, std-row-IFRS-Practice-Statement-2",
+        "where": "https://auditdose.pages.dev/standards/",
+        "impact": "The two libraries are not the same library; a learner switching language loses entries.",
+        "fix": "Render the same catalogue in both trees and classify by a shared status field."
+      },
+      {
+        "area": "standards",
+        "id": "standards/prerender-stale",
+        "severity": "minor",
+        "title": "no-JS prerender has 146 ids inside [data-list], the renderer emits 144",
+        "evidence": "see tool output",
+        "where": "https://auditdose-en.pages.dev/standards/",
+        "impact": "Minor inconsistency; a careful learner may notice the library disagreeing with itself.",
+        "fix": "Regenerate the prerendered markup from the same data the renderer uses."
+      },
+      {
+        "area": "standards",
+        "id": "standards/prerender-stale",
+        "severity": "minor",
+        "title": "no-JS prerender has 146 ids inside [data-list], the renderer emits 145",
+        "evidence": "see tool output",
+        "where": "https://auditdose.pages.dev/standards/",
+        "impact": "Minor inconsistency; a careful learner may notice the library disagreeing with itself.",
+        "fix": "Regenerate the prerendered markup from the same data the renderer uses."
+      },
+      {
+        "area": "standards",
+        "id": "standards/thin-entry",
+        "severity": "minor",
+        "title": "\"IFRS 4\" has a missing/thin description",
+        "evidence": "entry: IFRS 4",
+        "where": "https://auditdose.pages.dev/standards/",
+        "impact": "Minor inconsistency; a careful learner may notice the library disagreeing with itself.",
+        "fix": "Regenerate the prerendered markup from the same data the renderer uses."
+      },
+      {
+        "area": "standards",
+        "id": "standards/tree-stale",
+        "severity": "minor",
+        "title": "en: 1 row anchor(s) in the tree are absent from live: std-row-Assurance-Framework",
+        "evidence": "see tool output",
+        "where": "https://auditdose-en.pages.dev/standards/",
+        "impact": "Minor inconsistency; a careful learner may notice the library disagreeing with itself.",
+        "fix": "Regenerate the prerendered markup from the same data the renderer uses."
+      },
+      {
+        "area": "standards",
+        "id": "standards/tree-stale",
+        "severity": "minor",
+        "title": "ar: 9 row anchor(s) in the tree are absent from live: std-row-IFRS-4, std-row-IAPN-1000, std-row-IFRIC-9, std-row-SIC-15, std-row-SIC-27",
+        "evidence": "see tool output",
+        "where": "https://auditdose.pages.dev/standards/",
+        "impact": "Minor inconsistency; a careful learner may notice the library disagreeing with itself.",
+        "fix": "Regenerate the prerendered markup from the same data the renderer uses."
+      },
+      {
+        "area": "standards",
+        "id": "standards/tree-stale-count",
+        "severity": "minor",
+        "title": "en: live chip \"all\" = 132, tree catalogue has 131",
+        "evidence": "see tool output",
+        "where": "https://auditdose-en.pages.dev/standards/",
+        "impact": "Minor inconsistency; a careful learner may notice the library disagreeing with itself.",
+        "fix": "Regenerate the prerendered markup from the same data the renderer uses."
+      },
+      {
+        "area": "standards",
+        "id": "standards/tree-stale-count",
+        "severity": "minor",
+        "title": "ar: live chip \"effective\" = 119, tree catalogue has 127",
+        "evidence": "see tool output",
+        "where": "https://auditdose.pages.dev/standards/",
+        "impact": "Minor inconsistency; a careful learner may notice the library disagreeing with itself.",
+        "fix": "Regenerate the prerendered markup from the same data the renderer uses."
+      }
+    ],
+    "glossary": [
+      {
+        "area": "glossary",
+        "id": "glossary/arabic-term-drift",
+        "severity": "minor",
+        "title": "arabic-term-drift",
+        "evidence": "\"ar tree: «مخاطر الأعمال والمناخ والذكاء الاصطناعي» vs en tree: «مخاطر الأعمال والمناخ والذكاء الاصطناعي في تقييم المخاطر»\"",
+        "where": "https://auditdose.pages.dev/glossary/",
+        "impact": "A glossary with missing or drifted definitions teaches the wrong term.",
+        "fix": "Fix the entry in learning.js and let both trees read the same row."
+      },
+      {
+        "area": "glossary",
+        "id": "glossary/english-term-drift",
+        "severity": "minor",
+        "title": "english-term-drift",
+        "evidence": "\"ar tree: \\\"Exam technique\\\" vs en tree: \\\"Q1 Risk Prioritisation\\\"\"",
+        "where": "https://auditdose.pages.dev/glossary/",
+        "impact": "A glossary with missing or drifted definitions teaches the wrong term.",
+        "fix": "Fix the entry in learning.js and let both trees read the same row."
+      },
+      {
+        "area": "glossary",
+        "id": "glossary/repo-behind",
+        "severity": "minor",
+        "title": "repo-behind",
+        "evidence": "\"93 live term(s) absent from the snapshot, e.g. briefing-note, exam-technique, ethics-independence, joint-transnational-audits, regulation-governance, business-climate-ai-risk, soqm-system, compilation-proforma\"",
+        "where": "https://auditdose.pages.dev/glossary/",
+        "impact": "A glossary with missing or drifted definitions teaches the wrong term.",
+        "fix": "Fix the entry in learning.js and let both trees read the same row."
+      },
+      {
+        "area": "glossary",
+        "id": "glossary/thin-definition",
+        "severity": "minor",
+        "title": "thin-definition",
+        "evidence": "\"84 chars versus a median of 261\"",
+        "where": "https://auditdose.pages.dev/glossary/",
+        "impact": "A glossary with missing or drifted definitions teaches the wrong term.",
+        "fix": "Fix the entry in learning.js and let both trees read the same row."
+      }
+    ]
+  },
+  "durationMs": 109501
+}
