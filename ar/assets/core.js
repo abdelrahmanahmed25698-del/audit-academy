@@ -460,8 +460,8 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
   // on the critical path. Keys are module ids; values are [file, cache version].
   const manifest = {
     standards:["standards.js","20261202-3"], itemexam:["itemexam.js","20261130-3"], mockexam:["mockexam.js","20261212-2"], oci:["oci.js","20261202-2"],
-    prolibrary:["prolibrary.js","20261202-3"], learn:["learning.js","20261202-5"], progress:["learning.js","20261202-5"],
-    map:["learning.js","20261202-5"], glossary:["learning.js","20261202-5"], sources:["learning.js","20261202-5"],
+    prolibrary:["prolibrary.js","20261202-3"], learn:["learning.js","20261213-1"], progress:["learning.js","20261213-1"],
+    map:["learning.js","20261213-1"], glossary:["learning.js","20261213-1"], sources:["learning.js","20261213-1"],
     engagement:["engagement.js","20261202-6"], statements:["engagement.js","20261202-6"],
     ifrs18:["reporting.js","20261202-3"], reportdoc:["reporting.js","20261202-3"],
     calculators:["calculators.js","20261202-2"], sampling:["sampling.js","20261130-3"], quality:["quality.js","20261202-5"],
