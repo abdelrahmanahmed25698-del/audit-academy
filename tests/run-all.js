@@ -16,6 +16,7 @@ const suites = [
   ['calculators (numeric logic)', './suite-calculators'],
   ['shareable calculator links (both locales)', './suite-calc-share'],
   ['sampling (domain logic)', './suite-sampling'],
+  ['pwa offline + install contract (worker sandbox, both locales)', './suite-pwa'],
   ['language hand-off (progress across origins)', './suite-handoff'],
   ['core interactions (browser, both locales)', './suite-core-interactions'],
   ['link integrity (browser, both locales)', './suite-links'],
