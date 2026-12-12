@@ -264,15 +264,48 @@
     const item = answers[question.id] || {};
     return { correct:item.correct === true, due:Number(item.due) || 0, seen:Number(item.seen) || 0, streak:Number(item.streak) || 0, wrong:Number(item.wrong) || 0 };
   }
+  /* قائمة المراجعة المتباعدة. تقرأ فقط ما يحفظه سجل التدريب أصلًا
+     (seen, due, streak, wrong, correct) — بلا مفتاح جديد وبلا خادم — وتجيب
+     سؤالًا واحدًا: ما الذي أراجعه الآن؟ المستحق أولًا وأكثره تأخرًا في المقدمة،
+     ثم ما لم يُجب عنه، ثم ما جُدول للمستقبل بأقرب موعد أولًا. */
+  function reviewQueue(api, bank, now) {
+    const at = Number(now) || Date.now();
+    const rows = bank.map((question, index) => ({question, index, state:activity(api,question)}));
+    const byDue = (a,b) => a.state.due - b.state.due || a.index - b.index;
+    const due = rows.filter(row => row.state.seen && row.state.due <= at).sort(byDue).map(row => row.question);
+    const fresh = rows.filter(row => !row.state.seen).map(row => row.question);
+    const later = rows.filter(row => row.state.seen && row.state.due > at).sort(byDue).map(row => row.question);
+    return {due, fresh, later, ordered:[...due, ...fresh, ...later]};
+  }
+  /* في أي جزء من القائمة يقع السؤال الآن. */
+  function queueState(api, question, now) {
+    const state = activity(api,question), at = Number(now) || Date.now();
+    if (!state.seen) return "new";
+    return state.due <= at ? "due" : "scheduled";
+  }
+  /* قراءة مقروءة لتاريخ الاستحقاق المحفوظ. */
+  function scheduleLabel(api, question, now) {
+    const state = activity(api,question), at = Number(now) || Date.now();
+    if (!state.seen) return "لم تُجب عنه بعد";
+    const left = state.due - at;
+    if (left <= 0) return "مستحق الآن";
+    const minutes = Math.ceil(left / 60_000);
+    return minutes < 60 ? "مستحق بعد " + minutes + " دقيقة" : "مستحق بعد " + Math.ceil(left / day) + " يوم";
+  }
+  /* الصلة داخل المجموعة نفسها: موضوعات مسارك ونقاط ضعفك أولًا، فيبقى الترتيب
+     شخصيًا من دون أن يطغى أبدًا على ترتيب الاستحقاق. */
   function reviewOrder(api, bank, role) {
+    const queue = reviewQueue(api, bank), groupOf = new Map();
+    queue.due.forEach(question => groupOf.set(question.id, 0));
+    queue.fresh.forEach(question => groupOf.set(question.id, 1));
+    queue.later.forEach(question => groupOf.set(question.id, 2));
     const score = question => {
       const item = activity(api,question);
-      return (item.seen && item.due <= Date.now() ? 14 : 0) + (!item.seen ? 6 : 0) + (role[3].includes(question.topic) ? 4 : 0) +
-        (question.difficulty === role[4] ? 3 : 0) + (item.seen && !item.correct ? 5 : 0) + Math.min(4,item.wrong) + (String(question.id).startsWith("q-") ? 8 : 0);
+      return (role[3].includes(question.topic) ? 4 : 0) + (question.difficulty === role[4] ? 3 : 0) +
+        (item.seen && !item.correct ? 5 : 0) + Math.min(4,item.wrong) + (String(question.id).startsWith("q-") ? 8 : 0) - (question.legacyAnchor ? 6 : 0);
     };
-    const ordered = [...bank].map(question => ({question, rank:score(question), random:Math.random()})).sort((a,b) => b.rank - a.rank || a.random - b.random).map(row => row.question);
-    const legacy = ordered.filter(question => question.legacyAnchor), fresh = ordered.filter(question => !question.legacyAnchor);
-    return [...fresh.slice(0,3), ...legacy.slice(0,1), ...fresh.slice(3), ...legacy.slice(1)];
+    return [...bank].map((question, index) => ({question, index, group:groupOf.get(question.id) ?? 1, rank:score(question), random:Math.random()}))
+      .sort((a,b) => a.group - b.group || b.rank - a.rank || a.random - b.random).map(row => row.question);
   }
   function saveAnswer(api, question, correct) {
     const old = activity(api,question), correctRun = correct ? old.streak + 1 : 0;
@@ -423,10 +456,11 @@
       const role = roleBy(api.get("role","senior"));
       const bank = api.questionBank();
       const tried = bank.filter(question => activity(api,question).seen);
-      const due = tried.filter(question => activity(api,question).due <= Date.now());
+      const queue = reviewQueue(api, bank);
+      const due = queue.due;
       const right = tried.filter(question => activity(api,question).correct);
       const least = [...new Set(tried.filter(question=>!activity(api,question).correct).map(question=>question.topic))];
-      const recommended = reviewOrder(api,due.length ? due : bank,role).slice(0,4);
+      const recommended = reviewOrder(api,queue.ordered,role).slice(0,4);
       // يُجاب على سؤال هذه الصفحة هنا بالمُقيّم نفسه الذي يستخدمه مسار التعلم،
       // فتكون الإجابة المسجلة هنا مطابقة لإجابة مسار التعلم وتُحتسب في كل رقم أدناه.
       const active = (practised && bank.find(item => item.id === practised.id)) || recommended[0] || null;
