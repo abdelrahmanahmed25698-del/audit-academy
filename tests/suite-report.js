@@ -430,7 +430,22 @@ async function partB(browser, locale) {
   }
 }
 
+/* The two locale modules must differ only in their COPY block: same maths, same
+ * exports, same guard. Drift here is how a fix lands in one language only. */
+function codeOutsideCopy(locale) {
+  const file = path.join(ROOT, locale, 'assets', 'report.js');
+  const source = fs.readFileSync(file, 'utf8');
+  const start = source.indexOf('  var COPY = {');
+  const end = source.indexOf('  function num(');
+  if (start < 0 || end < 0) throw new Error('COPY markers not found in ' + file);
+  return source.slice(0, start) + source.slice(end);
+}
+
 module.exports = async function run() {
+  section('report — locale parity');
+  await testAsync('the Arabic and English modules differ only in their copy block', () => {
+    eq(codeOutsideCopy('ar'), codeOutsideCopy('en'), 'the two locale modules drifted outside the copy block');
+  });
   for (const locale of ['en', 'ar']) await partA(locale);
   const browser = await chromium();
   try {
