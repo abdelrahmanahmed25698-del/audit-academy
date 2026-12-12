@@ -204,6 +204,9 @@ const MEASURE_TARGETS = () => {
     if (cs.visibility === 'hidden' || cs.display === 'none') continue;
     const r = el.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) continue;
+    /* The skip link is clipped to 1x1 until it is focused, when it expands to a
+       full-size button — it is not a small target a thumb has to hit. */
+    if (r.width < 2 || r.height < 2) continue;
     if (r.width >= 24 && r.height >= 24) continue;
     if (inlineInText(el)) continue;
     if (el.matches('input[type="checkbox"], input[type="radio"]')) {
