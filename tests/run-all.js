@@ -33,7 +33,8 @@ const suites = [
   ['seo metadata (canonical, hreflang, OG, JSON-LD, sitemap)', './suite-seo'],
   ['search quality (cross-language, codes, phrasings, both locales)', './suite-search'],
   ['media weight (responsive variants, lazy loading, quality)', './suite-media'],
-  ['standards library integrity (counts, anchors, cross-references, both locales)', './suite-standards']
+  ['standards library integrity (counts, anchors, cross-references, both locales)', './suite-standards'],
+  ['print experience (chrome, ink, answers and RTL on paper, both locales)', './suite-print']
 ];
 
 (async () => {
