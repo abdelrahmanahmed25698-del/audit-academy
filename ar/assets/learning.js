@@ -245,7 +245,7 @@
     ["deficiency-indicators","مؤشرات القصور الرقابي المهم","ISA 265","265 · 260","مؤشرات كلاسيكية على قصور مهم: حوكمة لا تفحص معاملات مصلحة الإدارة، أو غش إدارة لم تمنعه الرقابة، أو قصور مهم سابق بلا معالجة، أو عملية تقييم مخاطر ضعيفة لدى المنشأة، أو تحريفات اكتشفها المراجع وفاتت الرقابة، أو إعادة إصدار قوائم، أو عجز الإدارة عن الإشراف على إعداد القوائم.","الاكتمال والدقة والتقييم — عبر الحسابات المتأثرة بالضابط القاصر","فحص المكلفين بالحوكمة لمعاملات مصلحة الإدارة، ومتابعة معالجة أوجه القصور السابقة، وقدرة الإدارة المشرفة على إعداد القوائم.","قيّم كل مؤشر بالاحتمالية والحجم المحتمل في محرك الخطورة، وجمّع أوجه القصور ذات السبب الجذري الواحد، وافحص الضوابط التعويضية بشروطها قبل التخفيف.","محاضر المجلس ولجنة المراجعة، سجل متابعة أوجه القصور السابقة وخطط معالجتها، أدلة إعادة الإصدار وأسبابها، تقييم خطورة موثق لكل قصور.","بقاء قصور مهم من العام السابق دون معالجة ودون سبب مقنع من الإدارة.","قصور مهم يُبلَّغ كتابةً للمكلفين بالحوكمة في الوقت المناسب؛ وبقاء قصور سابق دون معالجة قد يكون بذاته قصورًا مهمًا."],
   ];
 
-  Academy.content = {questions:caseQuestions,glossary,topics:lessons.map(item=>item.id),search:[
+  Academy.content = {questions:caseQuestions,glossary,lessons:lessons.map(item=>({id:item.id,title:item.title,refs:item.refs})),topics:lessons.map(item=>item.id),search:[
     ...lessons.map(item => ({title:item.title,text:item.refs + " · " + item.deep,tag:"standard",page:"learn",anchor:"lesson-" + item.id})),
     ...glossary.map(item => ({title:item.title,text:item.en + " · " + item.text,tag:"term",page:"glossary",anchor:"term-" + item.id})),
     ...relationships.flatMap(item => [{title:item[1],text:[item[2],item[4],item[5],item[7]].join(" · "),tag:"account",page:"map",anchor:"map-" + item[0]},
@@ -424,6 +424,9 @@
       chosen = value;
       root.querySelector("#academy-lesson").value = chosen;
       api.set("lesson",chosen);
+      // The home strip reads this pair, so store the title with the id instead of
+      // making the home module guess a label for a bare id.
+      api.set("lessonTitle",(lessons.find(item=>item.id===chosen)||{}).title||"");
       quizTopic = "";
       renderReading();
       renderQuiz();
