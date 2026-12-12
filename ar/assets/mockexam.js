@@ -95,6 +95,7 @@
       minutesShort: "min",
       notAnsweredNote: "Unanswered questions count as incorrect.",
       dateLocale: "en-GB",
+      dateOptions: { calendar: "gregory", numberingSystem: "latn" },
       dateCol: "Date"
     },
     ar: {
@@ -139,6 +140,7 @@
       minutesShort: "دقيقة",
       notAnsweredNote: "السؤال غير المُجاب يُحسب غير صحيح.",
       dateLocale: "ar-SA",
+      dateOptions: { calendar: "gregory", numberingSystem: "latn" },
       dateCol: "التاريخ"
     }
   }[LANG];
@@ -281,7 +283,7 @@
         '<div class="table-wrap"><table><caption class="sr-only">' + esc(S.history) + '</caption>' +
         '<thead><tr><th scope="col">' + esc(S.dateCol) + '</th><th scope="col">' + esc(S.topicCol) + '</th>' +
         '<th scope="col">' + esc(S.score) + '</th><th scope="col">' + esc(S.clock) + '</th></tr></thead><tbody>' +
-        rows.map(row => '<tr data-attempt="' + Number(row.at) + '"><td>' + esc(new Date(Number(row.at) || 0).toLocaleDateString(S.dateLocale)) + '</td>' +
+        rows.map(row => '<tr data-attempt="' + Number(row.at) + '"><td>' + esc(new Date(Number(row.at) || 0).toLocaleDateString(S.dateLocale, S.dateOptions)) + '</td>' +
           '<td>' + esc(row.topic ? topicTitle(row.topic) : S.allTopics) + '</td>' +
           '<td><bdi dir="ltr">' + Number(row.score) + ' / ' + Number(row.count) + '</bdi></td>' +
           '<td><bdi dir="ltr">' + Number(row.minutes) + ' ' + esc(S.minutesShort) + '</bdi></td></tr>').join("") +
