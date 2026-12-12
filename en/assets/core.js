@@ -1112,7 +1112,8 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
     setTimeout(() => ensureAll(), 120);
   }
   return { register, start, ensure, modules: () => [...modules.keys()], manifest: Object.keys(manifest), handoff: { merge: mergeProgress, pack: packHandoff, unpack: unpackHandoff, key: handoffKey, max: handoffMax, lang: handoffLang },
-    links: { owners: anchorOwners, target: linkTarget, records: () => searchRecords || (buildSearch(), searchRecords) || [] } };
+    links: { owners: anchorOwners, target: linkTarget, records: () => searchRecords || (buildSearch(), searchRecords) || [] },
+    storage: () => storageState, unreadable: () => unreadable, isDurable: () => durable };
 })();
 
 /* PWA: register the worker, inject the manifest, and offer updates.
