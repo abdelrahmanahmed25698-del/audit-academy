@@ -183,10 +183,12 @@ function wireBytes(file) {
 /* Assets a route requests on load: scripts, styles, images, prefetch/preload. */
 function repoAssets(locale, route) {
   const dir = path.join(ROOT, locale);
-  const routeFile = route === "/"
-    ? path.join(dir, "index.html")
-    : path.join(dir, route.replace(/^\/|\/$/g, ""), "index.html");
-  if (!fs.existsSync(routeFile)) return null;
+  const slug = route.replace(/^\/|\/$/g, "");
+  const candidates = slug
+    ? [path.join(dir, slug, "index.html"), path.join(dir, slug + ".html")]
+    : [path.join(dir, "index.html")];
+  const routeFile = candidates.find(p => fs.existsSync(p));
+  if (!routeFile) return null;
 
   const html = fs.readFileSync(routeFile, "utf8");
   const found = [{ url: route, type: "html", bytes: wireBytes(routeFile) }];
@@ -195,7 +197,11 @@ function repoAssets(locale, route) {
   const push = (ref, type) => {
     if (!ref || /^(https?:)?\/\//.test(ref) || ref.startsWith("data:") || ref.startsWith("#")) return;
     const clean = ref.split("?")[0].split("#")[0];
-    const abs = path.resolve(path.dirname(routeFile), clean);
+    /* Site markup uses root-absolute paths (/assets/core.js, /media/x.webp);
+       those resolve against the locale root, not against the route's folder. */
+    const abs = clean.startsWith("/")
+      ? path.resolve(dir, clean.slice(1))
+      : path.resolve(path.dirname(routeFile), clean);
     if (!abs.startsWith(dir) || !fs.existsSync(abs) || fs.statSync(abs).isDirectory()) return;
     if (seen.has(abs)) return;
     seen.add(abs);
@@ -222,8 +228,9 @@ function summarise(entries) {
   const byType = { html: 0, js: 0, css: 0, img: 0, font: 0, other: 0 };
   const external = [];
   for (const e of entries) {
-    const type = classify(e.url, e.initiatorType);
-    const bytes = e.encoded || e.decoded || 0;
+    /* Repo mode already knows the type from the markup; live mode infers it. */
+    const type = e.type || classify(e.url, e.initiatorType);
+    const bytes = e.encoded || e.decoded || e.bytes || 0;
     if (type === "other" && /^https?:/.test(e.url) && !/auditdose/.test(e.url)) {
       external.push({ url: e.url, bytes });
     }
