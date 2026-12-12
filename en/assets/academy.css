@@ -277,7 +277,9 @@ textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
 .search input,.search select,
 input:not([type=checkbox]):not([type=radio]):not([type=range]),
 select,textarea,
-.search-opener,.icon-button,.button,button:not([class]){
+.search-opener,.icon-button,.button,button:not([class]),
+.quiz-choices label,.search-result,.mode-cards .tile,
+.rd-docs details,.rd-response details,dialog{
   border-color:var(--line-strong);
 }
 .std-badge{border-color:var(--line-strong)}
