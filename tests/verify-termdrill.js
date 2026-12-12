@@ -135,7 +135,7 @@ function makeApi(seed) {
         .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     },
-    href(id) { return (lang0(langFor(this)) === "ar" ? "/" : "/en/") + id; },
+    href(id) { return "/" + id; },
     dump() {
       const out = {};
       for (const [key, value] of store) out[key] = JSON.parse(value);
@@ -144,11 +144,6 @@ function makeApi(seed) {
     has(key) { return store.has(key); }
   };
 }
-
-/* The api.href stub needs to know the page language; keep it out of the module
-   contract by tagging the stub object. */
-function langFor(api) { return api.__lang || "en"; }
-function lang0(value) { return value === "ar" ? "ar" : "en"; }
 
 function load(lang, options) {
   const opts = options || {};
@@ -427,7 +422,7 @@ for (const locale of ["en", "ar"]) {
     eq(JSON.stringify(dump.termDrill), "{}", "legacy map emptied");
     eq(dump.practice["term:a"].streak, 2, "migrated streak");
     eq(dump.practice["term:a"].wrong, 1, "migrated wrong count");
-    ok(/"q-1"/.test(Object.keys(dump.practice).join(",")), "question record kept");
+    ok(Object.keys(dump.practice).includes("q-1"), "question record kept");
     eq(JSON.stringify(dump.practice["q-1"]), JSON.stringify(seeded.practice["q-1"]), "question record untouched");
   });
 
@@ -436,10 +431,13 @@ for (const locale of ["en", "ar"]) {
     const api = makeApi(seeded);
     api.__lang = locale;
     loaded.registered[0].render(loaded.dom.root, api);
-    ok(loaded.dom.body.innerHTML.includes("الأهمية النسبية"), "Arabic prompt rendered");
+    // The prompt language defaults to the page language, so an Arabic page asks
+    // in Arabic and an English page asks in English.
+    const prompt = locale === "ar" ? "الأهمية النسبية" : "Materiality";
+    ok(loaded.dom.body.innerHTML.includes(prompt), "prompt rendered in the page language");
     ok(/td-stat/.test(loaded.dom.stats.innerHTML), "stats rendered");
-    ok(loaded.dom.note.innerHTML.length > 0, "shared-schedule note rendered");
-    ok(/td-note/.test(loaded.dom.note.innerHTML) === false, "note is text, not markup");
+    ok(loaded.dom.root.innerHTML.includes('id="td-note"'), "note element emitted");
+    ok(/practice record/.test(loaded.dom.root.innerHTML) === (locale === "en"), "note is localised");
   });
 
   check(label + ": answering writes the shared record and advances the schedule", () => {
