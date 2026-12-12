@@ -275,6 +275,7 @@ function parseUnits(html) {
     }
     unit.text = normalizeText(stripTags(own));
     unit.heading = firstHeading(own);
+    unit.blocks = structure(own);
     unit.key = unitKey(unit);
   }
 
@@ -286,6 +287,29 @@ function firstHeading(html) {
   const match = html.match(/<h([1-6])[^>]*>([\s\S]*?)<\/h\1>/i);
   if (!match) return '';
   return normalizeText(stripTags(match[2])).slice(0, 90);
+}
+
+/**
+ * Structural content counts. This is the language-independent parity signal:
+ * Arabic needs fewer characters than English for the same sentence, but a
+ * missing paragraph, bullet, table row or example still shows up as a count
+ * that does not match.
+ */
+function structure(html) {
+  const count = re => (html.match(re) || []).length;
+  const parts = {
+    p: count(/<p\b/gi),
+    li: count(/<li\b/gi),
+    h: count(/<h[1-6]\b/gi),
+    tr: count(/<tr\b/gi),
+    dt: count(/<dt\b/gi),
+    dd: count(/<dd\b/gi),
+    table: count(/<table\b/gi),
+    img: count(/<img\b/gi),
+    figure: count(/<figure\b/gi)
+  };
+  parts.blocks = parts.p + parts.li + parts.tr + parts.dt + parts.h;
+  return parts;
 }
 
 function normalizeText(text) {
