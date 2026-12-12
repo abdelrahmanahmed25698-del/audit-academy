@@ -615,7 +615,11 @@ async function main() {
   process.exitCode = failures.length ? 2 : findings.length ? 1 : 0;
 }
 
-main().catch(error => {
-  process.stderr.write(`parity-check failed: ${error && error.stack || error}\n`);
-  process.exit(2);
-});
+if (require.main === module) {
+  main().catch(error => {
+    process.stderr.write(`parity-check failed: ${error && error.stack || error}\n`);
+    process.exit(2);
+  });
+}
+
+module.exports = { parseUnits, metrics, structure, compareRoute, discoverRoutes, unitKey };
