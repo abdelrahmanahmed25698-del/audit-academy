@@ -248,10 +248,59 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
   api.module = id => modules.get(id);
   api.legacy = legacyData;
 
+  // Route boot only waits for the modules a page can render. Every other module
+  // is fetched after the first render and then fills the navigation list and the
+  // search index, so the same links and the same search results exist — just not
+  // on the critical path. Keys are module ids; values are [file, cache version].
+  const manifest = {
+    standards:["standards.js","20261202-3"], itemexam:["itemexam.js","20261202-6"], oci:["oci.js","20261202-6"],
+    prolibrary:["prolibrary.js","20261202-3"], learn:["learning.js","20261202-5"], progress:["learning.js","20261202-5"],
+    map:["learning.js","20261202-5"], glossary:["learning.js","20261202-5"], sources:["learning.js","20261202-5"],
+    engagement:["engagement.js","20261202-6"], statements:["engagement.js","20261202-6"],
+    reporting:["reporting.js","20261202-3"], ifrs18:["reporting.js","20261202-3"], reportdoc:["reporting.js","20261202-3"],
+    calculators:["calculators.js","20261202-2"], sampling:["sampling.js","20261202-6"], quality:["quality.js","20261202-6"],
+    reviewroom:["review.js","20261201-2"], policyregister:["policies.js","20261130-3"], practicehub:["policies.js","20261130-3"],
+    revenuedesk:["revenue.js","20261202-3"], companies:["companies.js","20261202-3"], documents:["file-library.js","20261202-2"],
+    estimates:["estimates.js","20261130-3"], assertions:["assertions.js","20261130-1"], isa315:["isa315.js","20261202-2"],
+    judgement:["judgement.js","20261202-2"], home:["portal.js","20261202-3"], catalog:["portal.js","20261202-3"],
+    roadmap:["portal.js","20261202-3"]
+  };
+  const fileLoads = new Map();
+  const loadedFiles = new Set();
+  let booted = false;
+  function loadFile(file, version) {
+    if (loadedFiles.has(file)) return Promise.resolve();
+    if (fileLoads.has(file)) return fileLoads.get(file);
+    const promise = new Promise(resolve => {
+      const script = document.createElement("script");
+      script.src = "/assets/" + file + "?v=" + version;
+      script.async = true;
+      script.onload = script.onerror = () => { loadedFiles.add(file); resolve(); };
+      document.head.append(script);
+    });
+    fileLoads.set(file, promise);
+    return promise;
+  }
+  function ensure(id) {
+    if (modules.has(id) || !manifest[id]) return Promise.resolve();
+    return loadFile(manifest[id][0], manifest[id][1]);
+  }
+  function ensureAll() {
+    return Promise.all(Object.keys(manifest).filter(id => !modules.has(id)).map(ensure));
+  }
+  function paintNav() {
+    const navigation = byId("navigation");
+    if (!navigation) return;
+    navigation.innerHTML = groups.map(([heading, ids]) => '<div class="nav-group"><div class="nav-heading">' + escape(heading) + '</div>' +
+      ids.filter(id => modules.has(id)).map(id => '<a class="nav-link" data-page="' + id + '" href="' + href(id) + '">' + icon(id) + escape(modules.get(id).label || modules.get(id).title) + '</a>').join("") + "</div>").join("");
+  }
   function register(definition) {
     if (modules.has(definition.id)) throw new Error("Duplicate academy module " + definition.id);
     modules.set(definition.id, definition);
     anchorOwnerMap = null;
+    // A module that arrives after the first render still has to appear in the
+    // navigation and contribute its anchors to the search index.
+    if (booted) { searchRecords = null; paintNav(); }
   }
 
   const backupType = "audit-academy-ultimate";
@@ -345,6 +394,17 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
     if (modules.has(id)) return [id, anchor || ""];
     pendingNotice = "The section \"" + id + "\" does not exist — check the link.";
     return [current || "home", ""];
+  }
+  function routeId() {
+    const raw = location.hash.slice(1).split("/")[0] || "";
+    try { return decodeURIComponent(raw); } catch { return raw; }
+  }
+  // A route whose module has not arrived yet is loaded first, then rendered, so
+  // a deep link to a deferred section behaves exactly like a direct page load.
+  function renderRoute() {
+    const id = routeId();
+    if (id && !modules.has(id) && manifest[id]) { ensure(id).then(() => show(...route())); return; }
+    show(...route());
   }
   function navigate(id, anchor = "") {
     const target = href(id, anchor);
@@ -750,6 +810,14 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
     if (!dialog.open) dialog.showModal();
     byId("academy-query").focus();
     byId("academy-query").select();
+    // Search spans every section, so it waits for the deferred modules instead of
+    // silently answering from a partial index.
+    if (Object.keys(manifest).some(id => !modules.has(id))) {
+      const status = byId("academy-search-status");
+      if (status) status.textContent = "Loading the search index…";
+      ensureAll().then(renderSearch);
+      return;
+    }
     renderSearch();
   }
   function showTerm(id) {
@@ -774,9 +842,7 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
       // This route serves the reference document's own anchors by forwarding them
       // into the embedded frame (goLegacy), so it genuinely owns them.
       anchors:() => [...legacyData.records.map(item => item.anchor), ...legacyData.synthetic.map(entry => entry[0])].filter(Boolean) });
-    const navigation = byId("navigation");
-    navigation.innerHTML = groups.map(([heading, ids]) => '<div class="nav-group"><div class="nav-heading">' + escape(heading) + '</div>' +
-      ids.filter(id => modules.has(id)).map(id => '<a class="nav-link" data-page="' + id + '" href="' + href(id) + '">' + icon(id) + escape(modules.get(id).label || modules.get(id).title) + '</a>').join("") + "</div>").join("");
+    paintNav();
     const queryInput = byId("academy-query");
     document.querySelector("a.skip").addEventListener("click", event => {
       event.preventDefault();
@@ -835,21 +901,32 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
       const termButton = event.target.closest("[data-term]");
       if (termButton) showTerm(termButton.dataset.term);
       const query = event.target.closest("[data-query]");
-      if (query) { byId("academy-query").value = query.dataset.query; renderSearch(); }
+      if (query) {
+        byId("academy-query").value = query.dataset.query;
+        if (Object.keys(manifest).every(id => modules.has(id))) renderSearch();
+        else ensureAll().then(renderSearch);
+      }
       const address = event.target.closest('a[href^="#"]');
       if (event.defaultPrevented || !address || address.hash === "#main" || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       const dialog = address.closest("dialog");
       if (dialog) dialog.close();
       if (address.hash === location.hash) {
         event.preventDefault();
-        show(...route());
+        renderRoute();
       }
     });
-    window.addEventListener("hashchange", () => show(...route()));
-    show(...route());
-    if (handoffNotice) showHandoffNotice(handoffNotice);
-    document.querySelector("[data-home-placeholder]")?.remove();
+    window.addEventListener("hashchange", () => renderRoute());
+    const firstRoute = () => {
+      renderRoute();
+      if (handoffNotice) showHandoffNotice(handoffNotice);
+      document.querySelector("[data-home-placeholder]")?.remove();
+    };
+    booted = true;
+    const wanted = routeId();
+    if (wanted && !modules.has(wanted) && manifest[wanted]) ensure(wanted).then(firstRoute);
+    else firstRoute();
+    setTimeout(() => ensureAll(), 120);
   }
-  return { register, start, handoff: { merge: mergeProgress, pack: packHandoff, unpack: unpackHandoff, key: handoffKey, max: handoffMax, lang: handoffLang },
+  return { register, start, ensure, modules: () => [...modules.keys()], manifest: Object.keys(manifest), handoff: { merge: mergeProgress, pack: packHandoff, unpack: unpackHandoff, key: handoffKey, max: handoffMax, lang: handoffLang },
     links: { owners: anchorOwners, target: linkTarget, records: () => searchRecords || (buildSearch(), searchRecords) || [] } };
 })();
