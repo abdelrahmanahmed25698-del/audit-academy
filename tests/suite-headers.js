@@ -22,6 +22,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const { chromium } = require("/opt/appjet/browser/node_modules/playwright");
+const harness = require("./lib/harness");
 
 const ROOT = path.join(__dirname, "..");
 const LOCALES = ["en", "ar"];
@@ -116,6 +117,8 @@ function startServer(locale) {
 const results = [];
 function check(name, ok, detail) {
   results.push({ name, ok: !!ok, detail: detail === undefined ? "" : String(detail) });
+  // Feed the shared runner so a failure here fails `node tests/run-all.js`.
+  harness.results.push({ name, pass: !!ok, error: detail === undefined ? "" : String(detail) });
   if (!ok) console.log("  FAIL  " + name + (detail ? " — " + detail : ""));
   else console.log("  PASS  " + name);
 }
@@ -313,7 +316,11 @@ async function run() {
   return { passed: results.length - failed.length, total: results.length, failed: failed.length };
 }
 
-module.exports = { run, parseHeadersFile, headersFor, patternToRegExp };
+module.exports = run;
+module.exports.run = run;
+module.exports.parseHeadersFile = parseHeadersFile;
+module.exports.headersFor = headersFor;
+module.exports.patternToRegExp = patternToRegExp;
 
 if (require.main === module) {
   run().then(summary => { if (summary.failed) process.exit(1); }).catch(error => { console.error(error); process.exit(1); });
