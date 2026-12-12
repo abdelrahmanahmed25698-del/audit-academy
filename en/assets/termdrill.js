@@ -20,6 +20,7 @@
   const KEY = "termDrill";        // per-term schedule records
   const DIR_KEY = "termDrillDir"; // chosen prompt language
   const DAY = 86400000;
+  const MAX_INTERVAL = 36500; // 100 years; also the clamp used by sanitize()
   const ARABIC = /[\u0600-\u06FF]/;
   const hasArabic = value => ARABIC.test(String(value ?? ""));
   const LANG = document.documentElement.lang === "ar" ? "ar" : "en";
@@ -104,12 +105,12 @@
       r.due = now;
     } else if (result === "hard") {
       r.reps += 1;
-      r.interval = Math.max(1, Math.round((r.interval || 0) * 1.2));
+      r.interval = Math.max(1, Math.min(MAX_INTERVAL, Math.round((r.interval || 0) * 1.2)));
       r.ease = Math.max(1.3, r.ease - 0.15);
       r.due = now + r.interval * DAY;
     } else {
       r.reps += 1;
-      r.interval = r.reps === 1 ? 1 : r.reps === 2 ? 3 : Math.max(1, Math.round((r.interval || 1) * r.ease));
+      r.interval = r.reps === 1 ? 1 : r.reps === 2 ? 3 : Math.max(1, Math.min(MAX_INTERVAL, Math.round((r.interval || 1) * r.ease)));
       r.due = now + r.interval * DAY;
     }
     return r;
@@ -156,7 +157,7 @@
       if (!ids.has(id) || !record || typeof record !== "object") continue;
       out[id] = {
         ease: num(record.ease, 2.5, 1.3, 3),
-        interval: num(record.interval, 0, 0, 36500),
+        interval: num(record.interval, 0, 0, MAX_INTERVAL),
         due: num(record.due, 0, 0, Number.MAX_SAFE_INTEGER),
         reps: num(record.reps, 0, 0, 10000),
         lapses: num(record.lapses, 0, 0, 10000)
