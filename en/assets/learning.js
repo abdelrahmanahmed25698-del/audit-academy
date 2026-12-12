@@ -245,6 +245,7 @@
       const doneRaw=api.get("lessonDone",[]); const doneCount=(Array.isArray(doneRaw)?doneRaw:[]).filter(id=>lessons.some(l=>l.id===id)).length;
       el.innerHTML=[["roadmap",allSteps,allTotal,"Steps you have completed across all plans · Current: "+(planNames[roadmap.active]||planNames.revenue)],["revenuedesk",cases,8,"Revenue cases whose decision and conclusion you reviewed"],["learn",doneCount,lessons.length,"Lessons completed"]].map(([id,n,total,label])=>'<a class="study-stat" href="#'+id+'"><strong dir="ltr">'+n+' / '+total+'</strong><span>'+label+'</span></a>').join("");
     }
+    let practised = null;
     function draw() {
       const role = roleBy(api.get("role","senior"));
       const bank = api.questionBank();
@@ -253,11 +254,24 @@
       const right = tried.filter(question => activity(api,question).correct);
       const least = [...new Set(tried.filter(question=>!activity(api,question).correct).map(question=>question.topic))];
       const recommended = reviewOrder(api,due.length ? due : bank,role).slice(0,4);
+      // The question on this page is answered here with the same grader the
+      // learning path uses, so an answer given on this page is stored exactly
+      // like one given on /learn/ and counts in every number below.
+      const active = (practised && bank.find(item => item.id === practised.id)) || recommended[0] || null;
+      const rest = recommended.filter(item => !active || item.id !== active.id);
       const bookmarks = lessons.filter(item => api.get("bookmarks",[]).includes(item.id));
       root.innerHTML = '<div class="metrics"><div class="metric"><strong dir="ltr">' + tried.length + ' / ' + bank.length + '</strong> questions attempted</div><div class="metric"><strong>' + right.length +
         '</strong> recent answers correct</div><div class="metric"><strong>' + due.length + '</strong> reviews due</div><div class="metric"><strong>' + bookmarks.length + '</strong> bookmarked topics</div></div>' +
         '<div class="grid two"><section class="panel"><h2>Review priorities</h2><p class="muted">' + (least.length ? "Topics with recent wrong answers · " + api.escape(least.map(titleFor).join(", ")) : "Start by answering a set of questions to reveal topics that need review.") +
-        '</p><ul>' + recommended.map(item => '<li><a href="' + api.href("learn","q-anchor-"+item.id) + '">' + api.escape(item.prompt) + '</a></li>').join("") + '</ul></section>' +
+        '</p>' + (active ? '<form class="stack" id="progress-practice"><fieldset><legend tabindex="-1">' + api.escape(active.prompt) + '</legend><div class="quiz-choices">' +
+          active.choices.map((choice,index) => '<label><input type="radio" name="progress-choice" value="' + index + '" required> <span>' + api.escape(choice) + '</span></label>').join("") +
+          '</div></fieldset>' + (practised && practised.id === active.id ?
+            '<div class="feedback-box" id="progress-feedback" role="status" tabindex="-1"><strong>' + (practised.correct ? "Correct answer" : "The most accurate answer · " + api.escape(active.choices[active.answer])) + '</strong><p>' + api.escape(active.feedback) + '</p><p class="muted">' + api.escape(active.ref) + '</p></div>' :
+            '<div class="feedback-box" id="progress-feedback" role="status" tabindex="-1" hidden></div>') +
+          '<div class="actions"><button type="submit" class="button primary">Check my answer</button>' + (practised && practised.id === active.id ? '<button type="button" class="button" id="progress-next">Next question</button>' : '') +
+          '<a class="button" href="' + api.href("learn","q-anchor-"+active.id) + '">Open in the learning path</a></div></form>' :
+          '<p class="muted">There are no questions available yet.</p>') +
+        (rest.length ? '<ul>' + rest.map(item => '<li><a href="' + api.href("learn","q-anchor-"+item.id) + '">' + api.escape(item.prompt) + '</a></li>').join("") + '</ul>' : '') + '</section>' +
         '<section class="panel"><h2>Bookmarked topics</h2>' + (bookmarks.length ? '<ul>' + bookmarks.map(item => '<li><a href="' + api.href("learn","lesson-" + item.id) + '">' + api.escape(item.title) + '</a></li>').join("") + '</ul>' :
         '<p class="muted">Bookmark a topic while reading it and it will appear here.</p>') + '</section></div><section class="panel"><h2>Competencies of the ' + api.escape(role[1]) + '</h2><div class="grid two">' +
         role[3].map(topic=> {
@@ -272,6 +286,20 @@
         '<p class="notice">Progress is based on the last answer to each question. A wrong answer is rescheduled after 10 minutes, and consecutive correct answers are spaced out to 1, 3, 7, 14 and 30 days. Your progress is saved automatically in this browser on this device.</p>';
       root.insertAdjacentHTML("afterbegin",'<section><h2>Your practical training</h2><div data-studio-progress></div></section>');
       studioStats();
+      const practiceForm = root.querySelector("#progress-practice");
+      if (practiceForm) practiceForm.addEventListener("submit", event => {
+        event.preventDefault();
+        const selection = new FormData(practiceForm).get("progress-choice");
+        if (selection === null) return;
+        const correct = Number(selection) === active.answer;
+        practised = { id: active.id, correct };
+        saveAnswer(api, active, correct);
+        draw();
+        const box = root.querySelector("#progress-feedback");
+        if (box) { box.hidden = false; box.focus(); }
+      });
+      const nextQuestion = root.querySelector("#progress-next");
+      if (nextQuestion) nextQuestion.addEventListener("click", () => { practised = null; draw(); });
       root.querySelector("#save-note").addEventListener("click",() => {
         api.set("personalNote",root.querySelector("#personal-note").value);
         root.querySelector("#note-status").textContent = api.isDurable() ? "Notes saved locally." : "Notes work for this session only. Saving between sessions was not possible.";
