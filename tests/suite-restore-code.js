@@ -82,7 +82,11 @@ async function fixtures(page, base) {
   const termId = await page.evaluate(() => {
     try {
       const rows = Academy.content && Academy.content.glossary;
-      if (Array.isArray(rows) && rows[0] && typeof rows[0][0] === 'string') return rows[0][0];
+      if (Array.isArray(rows) && rows[0]) {
+        const first = rows[0];
+        if (first && typeof first === 'object' && typeof first.id === 'string') return first.id;
+        if (Array.isArray(first) && typeof first[0] === 'string') return first[0];
+      }
     } catch { /* module not ready: fall through to the DOM */ }
     return document.querySelector('[data-term]')?.getAttribute('data-term') || '';
   });
