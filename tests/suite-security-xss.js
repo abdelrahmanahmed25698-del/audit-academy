@@ -61,11 +61,18 @@ function startServer(rootDir) {
       if (!file.startsWith(rootDir)) { res.writeHead(403); return res.end(); }
       fs.readFile(file, (error, data) => {
         if (error) {
-          const alt = path.join(rootDir, rel, 'index.html');
-          return fs.readFile(alt, (second, html) => {
-            if (second) { res.writeHead(404); return res.end('not found'); }
-            res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-            res.end(html);
+          const flat = path.join(rootDir, rel.replace(/\/$/, '') + '.html');
+          return fs.readFile(flat, (flatError, flatHtml) => {
+            if (!flatError) {
+              res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+              return res.end(flatHtml);
+            }
+            const alt = path.join(rootDir, rel, 'index.html');
+            return fs.readFile(alt, (second, html) => {
+              if (second) { res.writeHead(404); return res.end('not found'); }
+              res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+              res.end(html);
+            });
           });
         }
         res.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream' });
@@ -110,11 +117,17 @@ function b64url(value) {
 
 async function attackSearchInput(page, base, payload) {
   await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
-  const input = page.locator('#academy-query').first();
-  if (!(await input.count())) return { skipped: 'no #academy-query on the home page' };
-  await input.fill(payload.value);
-  await input.dispatchEvent('input');
-  await page.waitForTimeout(500);
+  // The palette lives in a closed drawer, so open it the way a keyboard user does.
+  await page.keyboard.press('Control+k');
+  await page.waitForTimeout(400);
+  const present = await page.locator('#academy-query').count();
+  if (!present) return { skipped: 'no #academy-query on the home page' };
+  await page.evaluate(value => {
+    const el = document.getElementById('academy-query');
+    el.value = value;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  }, payload.value);
+  await page.waitForTimeout(600);
   const result = await probe(page);
   const shown = await page.evaluate(() => {
     const box = document.getElementById('academy-results');
@@ -139,6 +152,7 @@ async function attackHashRoute(page, base, payload) {
 
 async function attackNotes(page, base, payload) {
   await page.goto(base + '/reference/', { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(500);
   const textarea = page.locator('textarea').first();
   if (!(await textarea.count())) return { skipped: 'no note textarea on /reference/' };
   await page.evaluate(value => {
@@ -226,20 +240,28 @@ async function attackStorePoison(page, base, payload, storeKey) {
         bookmarks: [value],
         lessonDone: [value],
         notes: { topic1: value },
-        practice: { [value]: { seen: 1, correct: 1, wrong: 0, due: 0, streak: 1 } }
+        practice: {
+          [value]: { seen: 1, correct: 1, wrong: 0, due: 0, streak: 1 },
+          q1: { seen: 2, correct: 1, wrong: 1, due: 0, streak: 1, topic: value, id: value, ref: value },
+          ['term:' + value]: { seen: 1, correct: 1, wrong: 0, due: 0, streak: 1 }
+        }
       }));
     } catch (error) { /* storage blocked: the attack is simply impossible */ }
   }, [storeKey, payload.value]);
   const results = [];
-  for (const route of ['/', '/progress/', '/learn/', '/reference/']) {
+  for (const route of ['/', '/progress/', '/learn/', '/reference/', '/glossary/']) {
     await page.goto(base + route, { waitUntil: 'domcontentloaded' });
-    await page.waitForTimeout(600);
+    await page.waitForTimeout(700);
     const result = await probe(page);
     const strip = await page.evaluate(() => {
       const node = document.getElementById('studio-resume');
       return node ? node.innerHTML.slice(0, 300) : '';
     });
-    results.push({ route, result, strip, verdict: verdict(result) });
+    const reportPanel = await page.evaluate(() => {
+      const node = document.querySelector('[data-progress-report]');
+      return node ? node.innerHTML.slice(0, 300) : '';
+    });
+    results.push({ route, result, strip, reportPanel, verdict: verdict(result) });
   }
   const worst = results.reduce((acc, item) => {
     if (item.result.executed) return item;
