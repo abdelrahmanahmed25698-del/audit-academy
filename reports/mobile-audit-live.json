@@ -1,0 +1,801 @@
+{
+  "origins": {
+    "ar": "https://auditdose.pages.dev",
+    "en": "https://auditdose-en.pages.dev"
+  },
+  "routes": [
+    "/",
+    "/learn/",
+    "/calculators/",
+    "/standards/",
+    "/reference/",
+    "/itemexam/",
+    "/progress/"
+  ],
+  "widths": [
+    320,
+    390
+  ],
+  "summary": [
+    {
+      "locale": "ar",
+      "route": "/",
+      "width": 320,
+      "targets": 56,
+      "small": 2,
+      "violations": 0,
+      "under44": 22,
+      "overflowX": 0,
+      "pxLockedShare": 28,
+      "tinyFields": 0,
+      "covered": 0
+    },
+    {
+      "locale": "ar",
+      "route": "/",
+      "width": 390,
+      "targets": 56,
+      "small": 2,
+      "violations": 0,
+      "under44": 22,
+      "overflowX": 0,
+      "pxLockedShare": 28,
+      "tinyFields": 0,
+      "covered": 0
+    },
+    {
+      "locale": "ar",
+      "route": "/learn/",
+      "width": 320,
+      "targets": 273,
+      "small": 17,
+      "violations": 0,
+      "under44": 18,
+      "overflowX": 0,
+      "pxLockedShare": 0,
+      "tinyFields": 0,
+      "covered": 0
+    },
+    {
+      "locale": "ar",
+      "route": "/learn/",
+      "width": 390,
+      "targets": 273,
+      "small": 21,
+      "violations": 1,
+      "under44": 22,
+      "overflowX": 0,
+      "pxLockedShare": 0,
+      "tinyFields": 0,
+      "covered": 0
+    },
+    {
+      "locale": "ar",
+      "route": "/calculators/",
+      "width": 320,
+      "targets": 411,
+      "small": 1,
+      "violations": 0,
+      "under44": 269,
+      "overflowX": 0,
+      "pxLockedShare": 46,
+      "tinyFields": 0,
+      "covered": 0
+    },
+    {
+      "locale": "ar",
+      "route": "/calculators/",
+      "width": 390,
+      "targets": 407,
+      "small": 1,
+      "violations": 0,
+      "under44": 274,
+      "overflowX": 0,
+      "pxLockedShare": 46,
+      "tinyFields": 0,
+      "covered": 0
+    },
+    {
+      "locale": "ar",
+      "route": "/standards/",
+      "width": 320,
+      "targets": 403,
+      "small": 1,
+      "violations": 0,
+      "under44": 202,
+      "overflowX": 0,
+      "pxLockedShare": 43,
+      "tinyFields": 0,
+      "covered": 0
+    },
+    {
+      "locale": "ar",
+      "route": "/standards/",
+      "width": 390,
+      "targets": 403,
+      "small": 1,
+      "violations": 0,
+      "under44": 326,
+      "overflowX": 0,
+      "pxLockedShare": 43,
+      "tinyFields": 0,
+      "covered": 0
+    },
+    {
+      "locale": "ar",
+      "route": "/reference/",
+      "width": 320,
+      "targets": 1743,
+      "small": 199,
+      "violations": 39,
+      "under44": 520,
+      "overflowX": 0,
+      "pxLockedShare": 100,
+      "tinyFields": 32,
+      "covered": 0
+    },
+    {
+      "locale": "ar",
+      "route": "/reference/",
+      "width": 390,
+      "targets": 1743,
+      "small": 202,
+      "violations": 40,
+      "under44": 594,
+      "overflowX": 0,
+      "pxLockedShare": 100,
+      "tinyFields": 32,
+      "covered": 0
+    },
+    {
+      "locale": "ar",
+      "route": "/itemexam/",
+      "width": 320,
+      "targets": 214,
+      "small": 1,
+      "violations": 0,
+      "under44": 118,
+      "overflowX": 0,
+      "pxLockedShare": 67,
+      "tinyFields": 0,
+      "covered": 0
+    },
+    {
+      "locale": "ar",
+      "route": "/itemexam/",
+      "width": 390,
+      "targets": 222,
+      "small": 1,
+      "violations": 0,
+      "under44": 149,
+      "overflowX": 0,
+      "pxLockedShare": 67,
+      "tinyFields": 0,
+      "covered": 0
+    },
+    {
+      "locale": "ar",
+      "route": "/progress/",
+      "width": 320,
+      "targets": 37,
+      "small": 1,
+      "violations": 0,
+      "under44": 25,
+      "overflowX": 0,
+      "pxLockedShare": 51,
+      "tinyFields": 0,
+      "covered": 0
+    },
+    {
+      "locale": "ar",
+      "route": "/progress/",
+      "width": 390,
+      "targets": 37,
+      "small": 1,
+      "violations": 0,
+      "under44": 26,
+      "overflowX": 0,
+      "pxLockedShare": 51,
+      "tinyFields": 0,
+      "covered": 0
+    },
+    {
+      "locale": "en",
+      "route": "/",
+      "width": 320,
+      "targets": 56,
+      "small": 6,
+      "violations": 0,
+      "under44": 21,
+      "overflowX": 0,
+      "pxLockedShare": 28,
+      "tinyFields": 0,
+      "covered": 0
+    },
+    {
+      "locale": "en",
+      "route": "/",
+      "width": 390,
+      "targets": 56,
+      "small": 6,
+      "violations": 0,
+      "under44": 22,
+      "overflowX": 0,
+      "pxLockedShare": 28,
+      "tinyFields": 0,
+      "covered": 0
+    },
+    {
+      "locale": "en",
+      "route": "/learn/",
+      "width": 320,
+      "targets": 273,
+      "small": 8,
+      "violations": 0,
+      "under44": 9,
+      "overflowX": 0,
+      "pxLockedShare": 0,
+      "tinyFields": 0,
+      "covered": 0
+    },
+    {
+      "locale": "en",
+      "route": "/learn/",
+      "width": 390,
+      "targets": 273,
+      "small": 12,
+      "violations": 0,
+      "under44": 13,
+      "overflowX": 0,
+      "pxLockedShare": 0,
+      "tinyFields": 0,
+      "covered": 0
+    },
+    {
+      "locale": "en",
+      "route": "/calculators/",
+      "width": 320,
+      "targets": 411,
+      "small": 21,
+      "violations": 16,
+      "under44": 351,
+      "overflowX": 0,
+      "pxLockedShare": 46,
+      "tinyFields": 0,
+      "covered": 0
+    },
+    {
+      "locale": "en",
+      "route": "/calculators/",
+      "width": 390,
+      "targets": 408,
+      "small": 26,
+      "violations": 18,
+      "under44": 356,
+      "overflowX": 0,
+      "pxLockedShare": 46,
+      "tinyFields": 0,
+      "covered": 0
+    },
+    {
+      "locale": "en",
+      "route": "/standards/",
+      "width": 320,
+      "targets": 407,
+      "small": 4,
+      "violations": 0,
+      "under44": 66,
+      "overflowX": 0,
+      "pxLockedShare": 43,
+      "tinyFields": 0,
+      "covered": 0
+    },
+    {
+      "locale": "en",
+      "route": "/standards/",
+      "width": 390,
+      "targets": 407,
+      "small": 98,
+      "violations": 0,
+      "under44": 205,
+      "overflowX": 0,
+      "pxLockedShare": 43,
+      "tinyFields": 0,
+      "covered": 0
+    },
+    {
+      "locale": "en",
+      "route": "/reference/",
+      "width": 320,
+      "targets": 1743,
+      "small": 196,
+      "violations": 26,
+      "under44": 478,
+      "overflowX": 0,
+      "pxLockedShare": 100,
+      "tinyFields": 33,
+      "covered": 0
+    },
+    {
+      "locale": "en",
+      "route": "/reference/",
+      "width": 390,
+      "targets": 1743,
+      "small": 198,
+      "violations": 29,
+      "under44": 543,
+      "overflowX": 0,
+      "pxLockedShare": 100,
+      "tinyFields": 33,
+      "covered": 0
+    },
+    {
+      "locale": "en",
+      "route": "/itemexam/",
+      "width": 320,
+      "targets": 179,
+      "small": 3,
+      "violations": 0,
+      "under44": 94,
+      "overflowX": 0,
+      "pxLockedShare": 67,
+      "tinyFields": 0,
+      "covered": 0
+    },
+    {
+      "locale": "en",
+      "route": "/itemexam/",
+      "width": 390,
+      "targets": 187,
+      "small": 3,
+      "violations": 2,
+      "under44": 119,
+      "overflowX": 0,
+      "pxLockedShare": 67,
+      "tinyFields": 0,
+      "covered": 0
+    },
+    {
+      "locale": "en",
+      "route": "/progress/",
+      "width": 320,
+      "targets": 37,
+      "small": 8,
+      "violations": 0,
+      "under44": 23,
+      "overflowX": 0,
+      "pxLockedShare": 51,
+      "tinyFields": 0,
+      "covered": 0
+    },
+    {
+      "locale": "en",
+      "route": "/progress/",
+      "width": 390,
+      "targets": 37,
+      "small": 10,
+      "violations": 0,
+      "under44": 25,
+      "overflowX": 0,
+      "pxLockedShare": 51,
+      "tinyFields": 0,
+      "covered": 0
+    }
+  ],
+  "findings": [
+    {
+      "level": "ERROR",
+      "id": "drawer-offscreen",
+      "locale": "ar",
+      "route": "/",
+      "width": 390,
+      "detail": "Open drawer sits outside the viewport: left -1, right 319, width 320 vs viewport 390.",
+      "fix": "Size the drawer to 100% of the viewport width (max-width:100vw) and anchor it to the inline start."
+    },
+    {
+      "level": "ERROR",
+      "id": "drawer-offscreen",
+      "locale": "en",
+      "route": "/",
+      "width": 390,
+      "detail": "Open drawer sits outside the viewport: left 76, right 396, width 320 vs viewport 390.",
+      "fix": "Size the drawer to 100% of the viewport width (max-width:100vw) and anchor it to the inline start."
+    },
+    {
+      "level": "MAJOR",
+      "id": "anchor-under-header",
+      "locale": "ar",
+      "route": "/",
+      "width": 320,
+      "detail": "5 anchor targets have scroll-margin-top below the sticky header height (64px): section#view-home.view 0px, h1#title-home 0px, section#whats-new.featured.dose-new 0px, h2#wn-heading 0px",
+      "fix": "Set scroll-margin-top >= header height on anchor targets."
+    },
+    {
+      "level": "MAJOR",
+      "id": "anchor-under-header",
+      "locale": "ar",
+      "route": "/",
+      "width": 390,
+      "detail": "5 anchor targets have scroll-margin-top below the sticky header height (64px): section#view-home.view 0px, h1#title-home 0px, section#whats-new.featured.dose-new 0px, h2#wn-heading 0px",
+      "fix": "Set scroll-margin-top >= header height on anchor targets."
+    },
+    {
+      "level": "MAJOR",
+      "id": "anchor-under-header",
+      "locale": "ar",
+      "route": "/calculators/",
+      "width": 320,
+      "detail": "9 anchor targets have scroll-margin-top below the sticky header height (64px): section#view-calculators.view 0px, h1#title-calculators 0px, h2#matsim-heading 0px, h2#wpsim-heading 0px",
+      "fix": "Set scroll-margin-top >= header height on anchor targets."
+    },
+    {
+      "level": "MAJOR",
+      "id": "anchor-under-header",
+      "locale": "ar",
+      "route": "/calculators/",
+      "width": 390,
+      "detail": "9 anchor targets have scroll-margin-top below the sticky header height (64px): section#view-calculators.view 0px, h1#title-calculators 0px, h2#matsim-heading 0px, h2#wpsim-heading 0px",
+      "fix": "Set scroll-margin-top >= header height on anchor targets."
+    },
+    {
+      "level": "MAJOR",
+      "id": "anchor-under-header",
+      "locale": "ar",
+      "route": "/standards/",
+      "width": 320,
+      "detail": "5 anchor targets have scroll-margin-top below the sticky header height (64px): section#view-standards.view 0px, h1#title-standards 0px, h2#stdgraph-heading 0px, section#std-sme-compare.panel.stack 0px",
+      "fix": "Set scroll-margin-top >= header height on anchor targets."
+    },
+    {
+      "level": "MAJOR",
+      "id": "anchor-under-header",
+      "locale": "ar",
+      "route": "/standards/",
+      "width": 390,
+      "detail": "5 anchor targets have scroll-margin-top below the sticky header height (64px): section#view-standards.view 0px, h1#title-standards 0px, h2#stdgraph-heading 0px, section#std-sme-compare.panel.stack 0px",
+      "fix": "Set scroll-margin-top >= header height on anchor targets."
+    },
+    {
+      "level": "MAJOR",
+      "id": "anchor-under-header",
+      "locale": "ar",
+      "route": "/itemexam/",
+      "width": 320,
+      "detail": "3 anchor targets have scroll-margin-top below the sticky header height (64px): section#view-itemexam.view 0px, h1#title-itemexam 0px, h2#term-heading 0px",
+      "fix": "Set scroll-margin-top >= header height on anchor targets."
+    },
+    {
+      "level": "MAJOR",
+      "id": "anchor-under-header",
+      "locale": "ar",
+      "route": "/itemexam/",
+      "width": 390,
+      "detail": "3 anchor targets have scroll-margin-top below the sticky header height (64px): section#view-itemexam.view 0px, h1#title-itemexam 0px, h2#term-heading 0px",
+      "fix": "Set scroll-margin-top >= header height on anchor targets."
+    },
+    {
+      "level": "MAJOR",
+      "id": "anchor-under-header",
+      "locale": "ar",
+      "route": "/progress/",
+      "width": 320,
+      "detail": "3 anchor targets have scroll-margin-top below the sticky header height (64px): section#view-progress.view 0px, h1#title-progress 0px, h2#term-heading 0px",
+      "fix": "Set scroll-margin-top >= header height on anchor targets."
+    },
+    {
+      "level": "MAJOR",
+      "id": "anchor-under-header",
+      "locale": "ar",
+      "route": "/progress/",
+      "width": 390,
+      "detail": "3 anchor targets have scroll-margin-top below the sticky header height (64px): section#view-progress.view 0px, h1#title-progress 0px, h2#term-heading 0px",
+      "fix": "Set scroll-margin-top >= header height on anchor targets."
+    },
+    {
+      "level": "MAJOR",
+      "id": "anchor-under-header",
+      "locale": "en",
+      "route": "/",
+      "width": 320,
+      "detail": "5 anchor targets have scroll-margin-top below the sticky header height (64px): section#view-home.view 0px, h1#title-home 0px, section#whats-new.featured.dose-new 0px, h2#wn-heading 0px",
+      "fix": "Set scroll-margin-top >= header height on anchor targets."
+    },
+    {
+      "level": "MAJOR",
+      "id": "anchor-under-header",
+      "locale": "en",
+      "route": "/",
+      "width": 390,
+      "detail": "5 anchor targets have scroll-margin-top below the sticky header height (64px): section#view-home.view 0px, h1#title-home 0px, section#whats-new.featured.dose-new 0px, h2#wn-heading 0px",
+      "fix": "Set scroll-margin-top >= header height on anchor targets."
+    },
+    {
+      "level": "MAJOR",
+      "id": "anchor-under-header",
+      "locale": "en",
+      "route": "/calculators/",
+      "width": 320,
+      "detail": "9 anchor targets have scroll-margin-top below the sticky header height (64px): section#view-calculators.view 0px, h1#title-calculators 0px, h2#matsim-heading 0px, h2#wpsim-heading 0px",
+      "fix": "Set scroll-margin-top >= header height on anchor targets."
+    },
+    {
+      "level": "MAJOR",
+      "id": "anchor-under-header",
+      "locale": "en",
+      "route": "/calculators/",
+      "width": 390,
+      "detail": "9 anchor targets have scroll-margin-top below the sticky header height (64px): section#view-calculators.view 0px, h1#title-calculators 0px, h2#matsim-heading 0px, h2#wpsim-heading 0px",
+      "fix": "Set scroll-margin-top >= header height on anchor targets."
+    },
+    {
+      "level": "MAJOR",
+      "id": "anchor-under-header",
+      "locale": "en",
+      "route": "/standards/",
+      "width": 320,
+      "detail": "5 anchor targets have scroll-margin-top below the sticky header height (64px): section#view-standards.view 0px, h1#title-standards 0px, h2#stdgraph-heading 0px, section#std-sme-compare.panel.stack 0px",
+      "fix": "Set scroll-margin-top >= header height on anchor targets."
+    },
+    {
+      "level": "MAJOR",
+      "id": "anchor-under-header",
+      "locale": "en",
+      "route": "/standards/",
+      "width": 390,
+      "detail": "5 anchor targets have scroll-margin-top below the sticky header height (64px): section#view-standards.view 0px, h1#title-standards 0px, h2#stdgraph-heading 0px, section#std-sme-compare.panel.stack 0px",
+      "fix": "Set scroll-margin-top >= header height on anchor targets."
+    },
+    {
+      "level": "MAJOR",
+      "id": "anchor-under-header",
+      "locale": "en",
+      "route": "/itemexam/",
+      "width": 320,
+      "detail": "3 anchor targets have scroll-margin-top below the sticky header height (64px): section#view-itemexam.view 0px, h1#title-itemexam 0px, h2#term-heading 0px",
+      "fix": "Set scroll-margin-top >= header height on anchor targets."
+    },
+    {
+      "level": "MAJOR",
+      "id": "anchor-under-header",
+      "locale": "en",
+      "route": "/itemexam/",
+      "width": 390,
+      "detail": "3 anchor targets have scroll-margin-top below the sticky header height (64px): section#view-itemexam.view 0px, h1#title-itemexam 0px, h2#term-heading 0px",
+      "fix": "Set scroll-margin-top >= header height on anchor targets."
+    },
+    {
+      "level": "MAJOR",
+      "id": "anchor-under-header",
+      "locale": "en",
+      "route": "/progress/",
+      "width": 320,
+      "detail": "3 anchor targets have scroll-margin-top below the sticky header height (64px): section#view-progress.view 0px, h1#title-progress 0px, h2#term-heading 0px",
+      "fix": "Set scroll-margin-top >= header height on anchor targets."
+    },
+    {
+      "level": "MAJOR",
+      "id": "anchor-under-header",
+      "locale": "en",
+      "route": "/progress/",
+      "width": 390,
+      "detail": "3 anchor targets have scroll-margin-top below the sticky header height (64px): section#view-progress.view 0px, h1#title-progress 0px, h2#term-heading 0px",
+      "fix": "Set scroll-margin-top >= header height on anchor targets."
+    },
+    {
+      "level": "MAJOR",
+      "id": "input-zoom",
+      "locale": "ar",
+      "route": "/reference/",
+      "width": 320,
+      "detail": "32 of 56 form fields are below 16px (iOS zooms the whole page on focus): input#bench 13px, input#omr 13px, input#pmr 13px, input#ctr 13px",
+      "fix": "Set font-size:16px (or max(16px,1rem)) on inputs at phone widths."
+    },
+    {
+      "level": "MAJOR",
+      "id": "input-zoom",
+      "locale": "ar",
+      "route": "/reference/",
+      "width": 390,
+      "detail": "32 of 56 form fields are below 16px (iOS zooms the whole page on focus): input#bench 13px, input#omr 13px, input#pmr 13px, input#ctr 13px",
+      "fix": "Set font-size:16px (or max(16px,1rem)) on inputs at phone widths."
+    },
+    {
+      "level": "MAJOR",
+      "id": "input-zoom",
+      "locale": "en",
+      "route": "/reference/",
+      "width": 320,
+      "detail": "33 of 56 form fields are below 16px (iOS zooms the whole page on focus): input#search.search 14px, input#bench 13px, input#omr 13px, input#pmr 13px",
+      "fix": "Set font-size:16px (or max(16px,1rem)) on inputs at phone widths."
+    },
+    {
+      "level": "MAJOR",
+      "id": "input-zoom",
+      "locale": "en",
+      "route": "/reference/",
+      "width": 390,
+      "detail": "33 of 56 form fields are below 16px (iOS zooms the whole page on focus): input#search.search 14px, input#bench 13px, input#omr 13px, input#pmr 13px",
+      "fix": "Set font-size:16px (or max(16px,1rem)) on inputs at phone widths."
+    },
+    {
+      "level": "MAJOR",
+      "id": "reflow-200",
+      "locale": "ar",
+      "route": "/progress/",
+      "width": 320,
+      "detail": "At 200% text the page overflows horizontally by 30px.",
+      "fix": "Size containers in relative units and let text wrap at 320px/200%."
+    },
+    {
+      "level": "MAJOR",
+      "id": "reflow-200",
+      "locale": "en",
+      "route": "/",
+      "width": 320,
+      "detail": "At 200% text the page overflows horizontally by 51px.",
+      "fix": "Size containers in relative units and let text wrap at 320px/200%."
+    },
+    {
+      "level": "MAJOR",
+      "id": "reflow-200",
+      "locale": "en",
+      "route": "/learn/",
+      "width": 320,
+      "detail": "At 200% text the page overflows horizontally by 27px.",
+      "fix": "Size containers in relative units and let text wrap at 320px/200%."
+    },
+    {
+      "level": "MAJOR",
+      "id": "reflow-200",
+      "locale": "en",
+      "route": "/calculators/",
+      "width": 320,
+      "detail": "At 200% text the page overflows horizontally by 51px.",
+      "fix": "Size containers in relative units and let text wrap at 320px/200%."
+    },
+    {
+      "level": "MAJOR",
+      "id": "reflow-200",
+      "locale": "en",
+      "route": "/standards/",
+      "width": 320,
+      "detail": "At 200% text the page overflows horizontally by 99px.",
+      "fix": "Size containers in relative units and let text wrap at 320px/200%."
+    },
+    {
+      "level": "MAJOR",
+      "id": "reflow-200",
+      "locale": "en",
+      "route": "/standards/",
+      "width": 390,
+      "detail": "At 200% text the page overflows horizontally by 30px.",
+      "fix": "Size containers in relative units and let text wrap at 320px/200%."
+    },
+    {
+      "level": "MAJOR",
+      "id": "reflow-200",
+      "locale": "en",
+      "route": "/itemexam/",
+      "width": 320,
+      "detail": "At 200% text the page overflows horizontally by 68px.",
+      "fix": "Size containers in relative units and let text wrap at 320px/200%."
+    },
+    {
+      "level": "MAJOR",
+      "id": "reflow-200",
+      "locale": "en",
+      "route": "/progress/",
+      "width": 320,
+      "detail": "At 200% text the page overflows horizontally by 51px.",
+      "fix": "Size containers in relative units and let text wrap at 320px/200%."
+    },
+    {
+      "level": "MAJOR",
+      "id": "tap-targets",
+      "locale": "ar",
+      "route": "/reference/",
+      "width": 320,
+      "detail": "39 of 1743 interactive elements are smaller than 24x24px with no spacing exemption (WCAG 2.2 AA 2.5.8): a 68x19 ×22, input 16x16 ×17; a further 520 are below 44x44.",
+      "fix": "Give small inline links and icon buttons min-width/min-height 24px (44px preferred) with padding, not font-size tricks."
+    },
+    {
+      "level": "MAJOR",
+      "id": "tap-targets",
+      "locale": "ar",
+      "route": "/reference/",
+      "width": 390,
+      "detail": "40 of 1743 interactive elements are smaller than 24x24px with no spacing exemption (WCAG 2.2 AA 2.5.8): a 68x19 ×23, input 16x16 ×17; a further 594 are below 44x44.",
+      "fix": "Give small inline links and icon buttons min-width/min-height 24px (44px preferred) with padding, not font-size tricks."
+    },
+    {
+      "level": "MAJOR",
+      "id": "tap-targets",
+      "locale": "en",
+      "route": "/calculators/",
+      "width": 320,
+      "detail": "16 of 411 interactive elements are smaller than 24x24px with no spacing exemption (WCAG 2.2 AA 2.5.8): a 59x17 ×16; a further 351 are below 44x44.",
+      "fix": "Give small inline links and icon buttons min-width/min-height 24px (44px preferred) with padding, not font-size tricks."
+    },
+    {
+      "level": "MAJOR",
+      "id": "tap-targets",
+      "locale": "en",
+      "route": "/calculators/",
+      "width": 390,
+      "detail": "18 of 408 interactive elements are smaller than 24x24px with no spacing exemption (WCAG 2.2 AA 2.5.8): a 59x17 ×18; a further 356 are below 44x44.",
+      "fix": "Give small inline links and icon buttons min-width/min-height 24px (44px preferred) with padding, not font-size tricks."
+    },
+    {
+      "level": "MAJOR",
+      "id": "tap-targets",
+      "locale": "en",
+      "route": "/reference/",
+      "width": 320,
+      "detail": "26 of 1743 interactive elements are smaller than 24x24px with no spacing exemption (WCAG 2.2 AA 2.5.8): input 16x16 ×14, a 83x19 ×12; a further 478 are below 44x44.",
+      "fix": "Give small inline links and icon buttons min-width/min-height 24px (44px preferred) with padding, not font-size tricks."
+    },
+    {
+      "level": "MAJOR",
+      "id": "tap-targets",
+      "locale": "en",
+      "route": "/reference/",
+      "width": 390,
+      "detail": "29 of 1743 interactive elements are smaller than 24x24px with no spacing exemption (WCAG 2.2 AA 2.5.8): input 16x16 ×15, a 83x19 ×14; a further 543 are below 44x44.",
+      "fix": "Give small inline links and icon buttons min-width/min-height 24px (44px preferred) with padding, not font-size tricks."
+    },
+    {
+      "level": "MINOR",
+      "id": "numeric-inputmode",
+      "locale": "ar",
+      "route": "/calculators/",
+      "width": 320,
+      "detail": "5 numeric-looking field(s) use type=text without inputmode, so phones show a full keyboard.",
+      "fix": "Add inputmode=\"decimal\" to numeric text fields."
+    },
+    {
+      "level": "MINOR",
+      "id": "numeric-inputmode",
+      "locale": "ar",
+      "route": "/calculators/",
+      "width": 390,
+      "detail": "5 numeric-looking field(s) use type=text without inputmode, so phones show a full keyboard.",
+      "fix": "Add inputmode=\"decimal\" to numeric text fields."
+    },
+    {
+      "level": "MINOR",
+      "id": "numeric-inputmode",
+      "locale": "en",
+      "route": "/calculators/",
+      "width": 320,
+      "detail": "5 numeric-looking field(s) use type=text without inputmode, so phones show a full keyboard.",
+      "fix": "Add inputmode=\"decimal\" to numeric text fields."
+    },
+    {
+      "level": "MINOR",
+      "id": "numeric-inputmode",
+      "locale": "en",
+      "route": "/calculators/",
+      "width": 390,
+      "detail": "5 numeric-looking field(s) use type=text without inputmode, so phones show a full keyboard.",
+      "fix": "Add inputmode=\"decimal\" to numeric text fields."
+    },
+    {
+      "level": "MINOR",
+      "id": "tap-targets",
+      "locale": "ar",
+      "route": "/learn/",
+      "width": 390,
+      "detail": "1 of 273 interactive elements are smaller than 24x24px with no spacing exemption (WCAG 2.2 AA 2.5.8): a 211x20 ×1; a further 22 are below 44x44.",
+      "fix": "Give small inline links and icon buttons min-width/min-height 24px (44px preferred) with padding, not font-size tricks."
+    },
+    {
+      "level": "MINOR",
+      "id": "tap-targets",
+      "locale": "en",
+      "route": "/itemexam/",
+      "width": 390,
+      "detail": "2 of 187 interactive elements are smaller than 24x24px with no spacing exemption (WCAG 2.2 AA 2.5.8): a 59x17 ×2; a further 119 are below 44x44.",
+      "fix": "Give small inline links and icon buttons min-width/min-height 24px (44px preferred) with padding, not font-size tricks."
+    }
+  ]
+}
