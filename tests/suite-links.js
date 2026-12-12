@@ -201,3 +201,10 @@ module.exports = async function run() {
     await browser.close();
   }
 };
+
+if (require.main === module) {
+  const { summary } = require('./lib/harness');
+  module.exports()
+    .then(() => process.exit(summary()))
+    .catch(error => { console.error(error); process.exit(1); });
+}
