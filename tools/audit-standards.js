@@ -308,7 +308,7 @@ function auditLocale(loc) {
     renderedFamilies: model.families.length,
     anchors: [...anchors.keys()],
     duplicates: dupes,
-    refs: { total: refs.length, dead, hidden, wrong },
+    refs: { total: refs.length, targets: refs.map(r => r.target), dead, hidden, wrong },
     claims,
     errors,
     warns,
@@ -360,7 +360,7 @@ function checkClaims(claims, counts) {
 
 // ---------------------------------------------------------------- live DOM
 
-async function liveLocale(loc) {
+async function liveLocale(loc, refTargets) {
   let chromium;
   try {
     ({ chromium } = require('/opt/appjet/browser/node_modules/playwright'));
@@ -375,7 +375,7 @@ async function liveLocale(loc) {
     page.on('pageerror', e => consoleErrors.push(String(e)));
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
     await page.waitForSelector('[data-list] .doc-row', { timeout: 30000 });
-    const dom = await page.evaluate(() => {
+    const dom = await page.evaluate((targets) => {
       const ids = [...document.querySelectorAll('[id^="std-"]')].map(e => e.id);
       const counts = {};
       ids.forEach(id => { counts[id] = (counts[id] || 0) + 1; });
@@ -385,18 +385,17 @@ async function liveLocale(loc) {
       return {
         ids,
         duplicateIds: Object.keys(counts).filter(k => counts[k] > 1).map(k => ({ id: k, n: counts[k] })),
+        nonRowIds: ids.filter(id => !id.startsWith('std-row-')),
         rows: document.querySelectorAll('[data-list] .doc-row').length,
         familyHeads: document.querySelectorAll('[data-list] .section-head[id^="std-"]').length,
         chipText,
         statusText: status ? status.textContent.trim() : null,
-        smeAnchor: !!document.getElementById('std-sme'),
-        smeRow: !!document.getElementById('std-row-IFRS-for-SMEs'),
+        missingRefs: targets.filter(t => !document.getElementById(t)),
         lang: document.documentElement.lang,
         title: document.title,
       };
-    });
-    const http = page.url();
-    return { locale: loc, url: http, dom, consoleErrors };
+    }, refTargets);
+    return { locale: loc, url: page.url(), dom, consoleErrors };
   } finally {
     await browser.close();
   }
@@ -404,42 +403,65 @@ async function liveLocale(loc) {
 
 function compareLive(local, live) {
   const errors = [];
+  const warns = [];
   const infos = [];
   if (!live || live.error) {
     errors.push({ code: 'LIVE_UNAVAILABLE', msg: `could not render ${ORIGIN[local.locale]}/standards/: ${live && live.error}` });
-    return { errors, infos };
+    return { errors, warns, infos };
   }
   const dom = live.dom;
-  const total = dom.ids.length;
   const unique = new Set(dom.ids).size;
   infos.push({
     code: 'LIVE_ANCHORS',
-    msg: `${live.locale}: ${total} id attributes with prefix "std-", ${unique} unique; ${dom.rows} rows; ${dom.familyHeads} family heads; status "${dom.statusText}"`,
+    msg: `${live.locale}: ${dom.ids.length} id attributes (${unique} unique) = ${dom.rows} standard rows + ${dom.nonRowIds.length} section ids; status "${dom.statusText}"`,
   });
+  infos.push({ code: 'LIVE_SECTIONS', msg: `${live.locale}: non-row anchors — ${dom.nonRowIds.join(', ')}` });
   dom.duplicateIds.forEach(d => errors.push({
     code: 'LIVE_DUPLICATE_ANCHOR',
     msg: `${live.locale}: id "${d.id}" appears ${d.n}x in the live DOM`,
     entry: d.id,
   }));
-  // Row anchors must match the model exactly under the default filter.
+
+  // Internal consistency of the live page, independent of the repository snapshot.
+  const chips = {};
+  dom.chipText.forEach(c => {
+    const n = Number((c.text.match(/\((\d+)\)/) || [])[1]);
+    if (Number.isFinite(n)) chips[c.status] = n;
+  });
+  const sum = ['current', 'recent', 'future', 'withdrawn', 'reference'].reduce((n, k) => n + (chips[k] || 0), 0);
+  if (chips.all && sum !== chips.all) {
+    errors.push({ code: 'LIVE_CHIP_SUM', msg: `${live.locale}: status chips sum to ${sum} but "all" says ${chips.all}` });
+  }
+  if (Number.isFinite(chips.effective) && Number.isFinite(chips.current) && Number.isFinite(chips.recent) &&
+      chips.current + chips.recent !== chips.effective) {
+    errors.push({ code: 'LIVE_CHIP_SUM', msg: `${live.locale}: current(${chips.current}) + recent(${chips.recent}) != effective(${chips.effective})` });
+  }
+  if (Number.isFinite(chips.effective) && dom.rows !== chips.effective) {
+    errors.push({ code: 'LIVE_ROWS_VS_CHIP', msg: `${live.locale}: ${dom.rows} rendered rows but the effective chip says ${chips.effective}` });
+  }
+  const nums = (dom.statusText || '').match(/\d+/g) || [];
+  if (nums.length >= 2) {
+    if (Number(nums[0]) !== dom.rows) errors.push({ code: 'LIVE_STATUS_TEXT', msg: `${live.locale}: status text says ${nums[0]} shown, DOM has ${dom.rows} rows` });
+    if (chips.all && Number(nums[1]) !== chips.all) errors.push({ code: 'LIVE_STATUS_TEXT', msg: `${live.locale}: status text says ${nums[1]} total, "all" chip says ${chips.all}` });
+  }
+  if (dom.missingRefs.length) {
+    errors.push({ code: 'LIVE_DEAD_REF', msg: `${live.locale}: ${dom.missingRefs.length} internal ref target(s) absent from the live DOM`, entry: dom.missingRefs.slice(0, 6).join(', ') });
+  }
+
+  // Repository snapshot vs live: drift, not a live defect.
   const modelRows = local.anchors.filter(a => a.startsWith('std-row-'));
   const liveRows = dom.ids.filter(a => a.startsWith('std-row-'));
   const missing = modelRows.filter(a => !liveRows.includes(a));
   const extra = [...new Set(liveRows)].filter(a => !modelRows.includes(a));
-  if (missing.length) errors.push({ code: 'LIVE_ROWS_MISSING', msg: `${live.locale}: ${missing.length} modelled row anchor(s) absent from the live DOM`, entry: missing.slice(0, 5).join(', ') });
-  if (extra.length) errors.push({ code: 'LIVE_ROWS_EXTRA', msg: `${live.locale}: ${extra.length} live row anchor(s) not in the model (tree behind live?)`, entry: extra.slice(0, 5).join(', ') });
-  // Chip numbers must equal the catalogue counts.
-  for (const chip of dom.chipText) {
-    const n = Number((chip.text.match(/\((\d+)\)/) || [])[1]);
-    const expected = chip.status === 'all' ? local.counts.total
-      : chip.status === 'effective' ? local.counts.effective
-        : (local.counts.by[chip.status] || 0);
-    if (Number.isFinite(n) && n !== expected) {
-      errors.push({ code: 'LIVE_COUNT_MISMATCH', msg: `${live.locale}: chip "${chip.status}" shows ${n}, catalogue has ${expected}`, entry: chip.status });
-    }
-    if (Number.isFinite(n)) infos.push({ code: 'LIVE_CHIP', msg: `${live.locale}: chip ${chip.status} = ${n} (pressed=${chip.pressed})` });
+  if (missing.length) warns.push({ code: 'TREE_STALE', msg: `${live.locale}: ${missing.length} row anchor(s) in the tree are absent from live: ${missing.slice(0, 5).join(', ')}` });
+  if (extra.length) warns.push({ code: 'TREE_STALE', msg: `${live.locale}: ${extra.length} live row anchor(s) absent from the tree: ${extra.slice(0, 5).join(', ')}` });
+  for (const k of Object.keys(chips)) {
+    const expected = k === 'all' ? local.counts.total
+      : k === 'effective' ? local.counts.effective
+        : (local.counts.by[k] || 0);
+    if (chips[k] !== expected) warns.push({ code: 'TREE_STALE_COUNT', msg: `${live.locale}: live chip "${k}" = ${chips[k]}, tree catalogue has ${expected}` });
   }
-  return { errors, infos };
+  return { errors, warns, infos };
 }
 
 // ---------------------------------------------------------------- report
@@ -459,11 +481,12 @@ async function main() {
 
   if (live) {
     for (const loc of LOCALES) {
-      const l = await liveLocale(loc);
       const local = locals.find(x => x.locale === loc);
+      const l = await liveLocale(loc, [...new Set(local.refs.targets)]);
       const cmp = compareLive(local, l);
-      report.liveChecks.push({ locale: loc, ...l, errors: cmp.errors, infos: cmp.infos });
+      report.liveChecks.push({ locale: loc, ...l, errors: cmp.errors, warns: cmp.warns, infos: cmp.infos });
       local.errors.push(...cmp.errors);
+      local.warns.push(...cmp.warns);
       local.infos.push(...cmp.infos);
     }
   }
