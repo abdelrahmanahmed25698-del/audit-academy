@@ -23,6 +23,7 @@ const suites = [
   ['link integrity (browser, both locales)', './suite-links'],
   ['live-audit rules (ranking, link/control/count/localisation rules, false-positive regressions)', './suite-live-audit'],
   ['sitemap route discovery (both origins, asset and index locs, outage fallback, curated order)', './suite-sitemap-routes'],
+  ['external link targets (dead / blocked / redirected / wrong place, GET-only, both locales)', './suite-external-links'],
   ['accessibility (unlabelled controls, both locales)', './suite-a11y'],
   ['keyboard & focus (skip links, drawer and palette focus handling, SVG focus ring, both locales)', './suite-keyboard'],
   ['practice grading (browser, both locales)', './suite-progress-practice'],
