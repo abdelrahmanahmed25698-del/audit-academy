@@ -82,10 +82,18 @@ async function fixtures(page, base) {
   const termId = await page.evaluate(() => document.querySelector('[data-term]')?.getAttribute('data-term') || '');
   await page.goto(base + '/progress/', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(500);
-  const rest = await page.evaluate(() => ({
-    topics: (window.Academy && Academy.content && Array.isArray(Academy.content.topics)) ? Academy.content.topics.slice(0, 2) : [],
-    questionId: document.querySelector('[data-question-id]')?.getAttribute('data-question-id') || ''
-  }));
+  /* `Academy` is a lexical global, not a window property, so it is read by name
+     inside a try/catch; the DOM ids are the fallback if the module is slow. */
+  const rest = await page.evaluate(() => {
+    let topics = [];
+    try { topics = (Academy.content && Academy.content.topics) || []; } catch { topics = []; }
+    if (!Array.isArray(topics) || !topics.length)
+      topics = [...document.querySelectorAll('[id^="lesson-"]')].map(node => node.id.replace(/^lesson-/, ''));
+    return {
+      topics: topics.filter(topic => typeof topic === 'string' && topic).slice(0, 2),
+      questionId: document.querySelector('[data-question-id]')?.getAttribute('data-question-id') || ''
+    };
+  });
   return { termId, topicA: rest.topics[0] || '', topicB: rest.topics[1] || '', questionId: rest.questionId };
 }
 
@@ -130,8 +138,8 @@ async function run() {
       const base = hosts[locale].base;
       const source = sourcePayload(await fixtures(await (await browser.newContext()).newPage(), base));
       check(`[${locale}] fixtures resolved (question, term, two topics)`,
-        !!(source.practice && Object.keys(source.practice).length >= 1 && source.bookmarks.length && source.lessonDone.length),
-        `fixtures: ${JSON.stringify(Object.keys(source.practice))} topics=${source.bookmarks}/${source.lessonDone}`);
+        !!(Object.keys(source.practice).length === 2 && source.bookmarks.length === 1 && source.lessonDone.length === 1 && source.bookmarks[0] && source.lessonDone[0]),
+        `fixtures: ${JSON.stringify(Object.keys(source.practice))} topics=${JSON.stringify(source.bookmarks)}/${JSON.stringify(source.lessonDone)}`);
       const fx = { topicA: source.bookmarks[0], topicB: source.lessonDone[0], questionId: Object.keys(source.practice)[0], termId: Object.keys(source.practice).find(id => id.startsWith('term:'))?.slice(5) || '' };
 
       /* 1. The code is a short, typeable, self-describing string. */
@@ -216,7 +224,7 @@ async function run() {
       const retyped = await localPage.evaluate(([value]) => {
         const messy = value.toLowerCase().replace(/-/g, ' ').replace(/0/g, 'o').replace(/1/g, 'i');
         try { return JSON.stringify(Academy.code.unpack(messy)) === JSON.stringify(Academy.code.unpack(value)); }
-        catch { return false; }
+        catch (error) { return String(error && error.message); }
       }, [code]);
       check(`[${locale}] a retyped code (lower case, spaces, O/I) still decodes identically`, retyped === true, 'messy code did not decode to the same payload');
 
