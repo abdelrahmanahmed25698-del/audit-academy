@@ -990,12 +990,16 @@ const activityPages = ["learn","engagement","statements","ifrs18","calculators",
     });
     document.addEventListener("keydown", event => {
       if (event.key === "Tab" && byId("rail").classList.contains("open")) {
-        const focusables = [...byId("rail").querySelectorAll('a[href],button:not([disabled])')].filter(el => el.offsetParent !== null);
+        // The trap must cover every focusable kind the drawer actually contains
+        // (summary, select, inputs), otherwise one Tab walks straight out of the modal.
+        const rail = byId("rail");
+        const focusables = [...rail.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])')].filter(el => el.offsetParent !== null || el.getClientRects().length);
         if (focusables.length) {
           const first = focusables[0], last = focusables[focusables.length - 1];
-          if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-          else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-          else if (!byId("rail").contains(document.activeElement)) { event.preventDefault(); first.focus(); }
+          const index = focusables.indexOf(document.activeElement);
+          if (index === -1) { event.preventDefault(); first.focus(); }
+          else if (event.shiftKey && index === 0) { event.preventDefault(); last.focus(); }
+          else if (!event.shiftKey && index === focusables.length - 1) { event.preventDefault(); first.focus(); }
         }
       }
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
