@@ -179,3 +179,18 @@ mark{background:#f5d783;color:#25251b;border-radius:2px}
 .rd-totals b{font-size:1.4rem;text-align:right}.rd-totals span{color:var(--muted)}
 @media(max-width:780px){.rd-layout{grid-template-columns:minmax(0,1fr)}.rd-list{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.rd-list a{padding:.45rem;font-size:.9rem;grid-template-columns:auto 1fr}.rd-intro{align-items:start;flex-direction:column}.rd-totals div{padding:.5rem}.rd-totals b{font-size:1.1rem}.rd-totals span{font-size:.84rem}}
 @media print{.rd-list,.rd-intro a,.rd-file button,#rev-summary .actions{display:none!important}.rd-layout{display:block}.rd-file,.rd-response{break-inside:auto}}
+
+/* --- phone ergonomics (tools/audit-mobile.js) ------------------------------
+   1. The topbar is sticky and 69px tall, but every anchor target had
+      scroll-margin-block-start:0, so an in-page jump or deep link put the
+      heading underneath the bar. 69 + 12 keeps the target fully visible.
+   2. iOS Safari zooms the whole page when a focused field is smaller than
+      16px; 32 of 56 /reference/ fields were 13px. Pin phone fields to 16px.
+   3. Standalone source/reference links measured 68x19px, under the 24px
+      minimum touch target (WCAG 2.5.8). Lift them without breaking inline
+      flow. */
+[id]{scroll-margin-block-start:81px}
+@media(max-width:700px){
+  input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px}
+}
+.ref a,.refs a,.rd-docs a{display:inline-flex;align-items:center;min-height:24px}
