@@ -64,7 +64,8 @@ const flag = name => args.includes('--' + name);
 const asJson = flag('json');
 const local = flag('local');
 const locales = (opt('locale', 'ar,en')).split(',').filter(Boolean);
-const routes = (opt('route', '') ? [opt('route', '')] : DEFAULT_ROUTES);
+const routeArgs = args.filter(a => a.startsWith('--route=')).map(a => a.slice(8)).filter(Boolean);
+const routes = routeArgs.length ? routeArgs : DEFAULT_ROUTES;
 
 const findings = [];
 const add = (level, id, locale, route, detail, fix) => findings.push({ level, id, locale, route, detail, fix });
