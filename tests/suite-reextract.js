@@ -316,7 +316,7 @@ module.exports = async function run() {
       ok(changed.length >= 3, 'changed sentences reported: ' + changed.length);
       const allBaseOnly = changed.flatMap(f => f.tokenDrift.baselineOnly);
       const allLiveOnly = changed.flatMap(f => f.tokenDrift.liveOnly);
-      ok(allBaseOnly.includes('diacritic:المَعَايِير'), 'diacritic drift reported');
+      ok(allLiveOnly.includes('diacritic:المَعَايِير'), 'diacritic drift reported (baseline stripped diacritics, live kept them)');
       ok(allBaseOnly.includes('standard:IFRS 15.31') && allLiveOnly.includes('standard:IFRS 15.32'), 'code drift reported');
       ok(allBaseOnly.includes('date:31 ديسمبر 2025') && allLiveOnly.includes('date:31 ديسمبر 2026'), 'date drift reported');
       ok(allBaseOnly.includes('number:١٥٪') && allLiveOnly.includes('number:15%'), 'digit drift reported');
