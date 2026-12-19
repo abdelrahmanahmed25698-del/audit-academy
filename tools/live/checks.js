@@ -161,6 +161,14 @@ function linkFindings(snapshots, options) {
       const ids = byPath.get(targetPath);
       if (!ids || !ids.has(anchor)) {
         const key = snap.locale + '|' + targetPath + '|' + anchor;
+        /* Anchors are rendered by JS after the hash arrives, so the landing DOM
+         * without the hash is not proof a deep link is dead. The caller can
+         * (a) collect candidates through onMissingAnchor and (b) exclude the
+         * ones that resolve when opened with the hash (resolvedAnchors) or
+         * could not be verified (unverifiedAnchors). */
+        if (opts.onMissingAnchor) opts.onMissingAnchor({ locale: snap.locale, path: targetPath, anchor });
+        if (opts.resolvedAnchors && opts.resolvedAnchors.has(key)) continue;
+        if (opts.unverifiedAnchors && opts.unverifiedAnchors.has(key)) continue;
         if (!dead.has(key)) dead.set(key, { locale: snap.locale, path: targetPath, anchor, sources: [] });
         const rec = dead.get(key);
         if (rec.sources.length < 5) rec.sources.push(snap.route);
