@@ -100,6 +100,79 @@ function launchBrowser() {
   return chromium.launch({ executablePath, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
 }
 
+/* Collect every id rendered in the page and in any same-origin frame it embeds.
+ * /library/ renders its content inside an iframe, so an anchor that resolves
+ * there is not present in the main document. */
+async function collectIdsAcrossFrames(page) {
+  const ids = new Set();
+  for (const frame of page.frames()) {
+    try {
+      const list = await frame.evaluate(() => Array.from(document.querySelectorAll('[id]')).map(e => e.id));
+      for (const id of list) ids.add(id);
+    } catch (e) { /* detached or cross-origin frame: ignore */ }
+  }
+  return ids;
+}
+
+/* Prove or disprove candidate dead anchors in the rendered DOM: open each
+ * target page WITH the hash (a JS hash handler can render rows that the
+ * landing DOM does not contain) and accept the anchor when the id is rendered
+ * in the page or any frame. One representative load per target page reveals
+ * hash-driven renderers; any candidate still missing is re-tried with its own
+ * hash individually. A load that fails is recorded as unverified, never dead. */
+async function verifyAnchors(candidates, options) {
+  const opts = options || {};
+  const settled = Math.max(1500, opts.settle || 800);
+  const grouped = new Map();
+  for (const c of candidates) {
+    const k = c.locale + '|' + c.path;
+    if (!grouped.has(k)) grouped.set(k, []);
+    if (!grouped.get(k).includes(c.anchor)) grouped.get(k).push(c.anchor);
+  }
+  const resolved = new Set();
+  const unverified = new Set();
+  const pages = [];
+  if (!grouped.size) return { resolved, unverified, pages };
+  const browser = await launchBrowser();
+  try {
+    for (const [k, anchors] of grouped) {
+      const locale = k.slice(0, k.indexOf('|'));
+      const routePath = k.slice(k.indexOf('|') + 1);
+      const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+      const page = await context.newPage();
+      page.setDefaultTimeout(45000);
+      let failed = false;
+      const before = resolved.size;
+      try {
+        await page.goto(ORIGINS[locale] + routePath + '#' + anchors[0], { waitUntil: 'load', timeout: 45000 });
+        await page.waitForTimeout(settled);
+        const ids = await collectIdsAcrossFrames(page);
+        for (const anchor of anchors) {
+          if (ids.has(anchor)) resolved.add(locale + '|' + routePath + '|' + anchor);
+        }
+        for (const anchor of anchors) {
+          const key = locale + '|' + routePath + '|' + anchor;
+          if (resolved.has(key)) continue;
+          try {
+            await page.goto(ORIGINS[locale] + routePath + '#' + anchor, { waitUntil: 'load', timeout: 45000 });
+            await page.waitForTimeout(Math.max(800, opts.settle || 800));
+            const ids2 = await collectIdsAcrossFrames(page);
+            if (ids2.has(anchor)) resolved.add(key);
+          } catch (e) { failed = true; unverified.add(key); }
+        }
+      } catch (e) {
+        failed = true;
+        for (const anchor of anchors) unverified.add(locale + '|' + routePath + '|' + anchor);
+      }
+      await context.close();
+      pages.push({ locale, path: routePath, anchors: anchors.length, resolved: resolved.size - before, failed });
+    }
+  } finally {
+    await browser.close();
+  }
+  return { resolved, unverified, pages };
+}
+
 /* Parallel pages inside one browser, each with its own event listeners. The
  * listeners must be attached before goto or the first console error is lost. */
 async function collect(browser, routes, viewport, options) {
@@ -502,9 +575,27 @@ async function main() {
       }
     }
   }
-  findings.push(...checks.linkFindings(desktopSnaps.map(s => Object.assign({}, s, { viewport: undefined })), { origins: ORIGINS, knownRoutes, status }));
-  findings.push(...checks.controlFindings(desktopSnaps.map(s => Object.assign({}, s, { viewport: undefined }))));
-  findings.push(...checks.countFindings(desktopSnaps.map(s => Object.assign({}, s, { viewport: undefined }))));
+  const desktopLite = desktopSnaps.map(s => Object.assign({}, s, { viewport: undefined }));
+  /* Anchors are rendered by JS, so the landing DOM without the hash is not proof
+   * that a deep link is dead (the §14.2 false-positive lesson). Collect every
+   * candidate missing anchor, then prove or disprove it in the browser by
+   * opening the target WITH the hash and reading ids in every frame. */
+  const missingAnchors = new Map();
+  checks.linkFindings(desktopLite, {
+    origins: ORIGINS, knownRoutes, status,
+    onMissingAnchor: rec => missingAnchors.set(rec.locale + '|' + rec.path + '|' + rec.anchor, rec)
+  });
+  const anchorVerification = await verifyAnchors([...missingAnchors.values()], { settle: opts.settle });
+  log('  anchors: ' + missingAnchors.size + ' candidate(s); ' + anchorVerification.resolved.size +
+    ' resolve in the rendered DOM when opened with the hash, ' + anchorVerification.unverified.size +
+    ' unverified, ' + (missingAnchors.size - anchorVerification.resolved.size - anchorVerification.unverified.size) + ' still dead');
+  findings.push(...checks.linkFindings(desktopLite, {
+    origins: ORIGINS, knownRoutes, status,
+    resolvedAnchors: anchorVerification.resolved,
+    unverifiedAnchors: anchorVerification.unverified
+  }));
+  findings.push(...checks.controlFindings(desktopLite));
+  findings.push(...checks.countFindings(desktopLite));
 
   const ranked = model.rank(findings);
 
@@ -580,7 +671,9 @@ async function main() {
     anchors: [
       { label: 'Dead-anchor findings', value: anchorFindings.length },
       { label: 'Anchor families among reported examples', value: familyLine },
-      { label: 'Note', value: 'Anchors are judged against the rendered DOM (ids present after settle). std-row-* rows exist only after setStatus("all"), so a #std-row-* target is reported as dead-anchor in the rendered state unless the page renders it; the family is named here so a future reader can see the cause.' }
+      { label: 'Hash-navigation verification', value: missingAnchors.size + ' candidate anchor(s) in the landing DOM; ' + anchorVerification.resolved.size + ' resolve when the target is opened with the hash (ids read in the page and its frames), ' + anchorVerification.unverified.size + ' unverified (page load failed), ' + (missingAnchors.size - anchorVerification.resolved.size - anchorVerification.unverified.size) + ' still absent after hash navigation' },
+      { label: 'Verified anchor pages', value: anchorVerification.pages.map(p => p.locale + p.path + ' ' + p.resolved + '/' + p.anchors).join('; ') || 'none' },
+      { label: 'Note', value: 'Anchors are judged in the rendered DOM, including after hash navigation and inside same-origin frames. A landing-DOM miss is re-tested by opening the URL with the hash; only an anchor still absent then is reported dead. A failed load is unverified, never dead.' }
     ],
     tally: model.tally(ranked),
     areaCounts,
