@@ -127,7 +127,7 @@ async function verifyAnchors(candidates, options) {
   for (const c of candidates) {
     const k = c.locale + '|' + c.path;
     if (!grouped.has(k)) grouped.set(k, []);
-    if (!grouped.get(k).includes(c.anchor)) grouped.get(k).push(c.anchor);
+    if (!grouped.get(k).some(x => x.anchor === c.anchor)) grouped.get(k).push(c);
   }
   const resolved = new Set();
   const unverified = new Set();
@@ -144,25 +144,25 @@ async function verifyAnchors(candidates, options) {
       let failed = false;
       const before = resolved.size;
       try {
-        await page.goto(ORIGINS[locale] + routePath + '#' + anchors[0], { waitUntil: 'load', timeout: 45000 });
+        await page.goto(ORIGINS[locale] + routePath + '#' + (anchors[0].hash || anchors[0].anchor), { waitUntil: 'load', timeout: 45000 });
         await page.waitForTimeout(settled);
         const ids = await collectIdsAcrossFrames(page);
-        for (const anchor of anchors) {
-          if (ids.has(anchor)) resolved.add(locale + '|' + routePath + '|' + anchor);
+        for (const c of anchors) {
+          if (ids.has(c.anchor)) resolved.add(locale + '|' + routePath + '|' + c.anchor);
         }
-        for (const anchor of anchors) {
-          const key = locale + '|' + routePath + '|' + anchor;
+        for (const c of anchors) {
+          const key = locale + '|' + routePath + '|' + c.anchor;
           if (resolved.has(key)) continue;
           try {
-            await page.goto(ORIGINS[locale] + routePath + '#' + anchor, { waitUntil: 'load', timeout: 45000 });
+            await page.goto(ORIGINS[locale] + routePath + '#' + (c.hash || c.anchor), { waitUntil: 'load', timeout: 45000 });
             await page.waitForTimeout(Math.max(800, opts.settle || 800));
             const ids2 = await collectIdsAcrossFrames(page);
-            if (ids2.has(anchor)) resolved.add(key);
+            if (ids2.has(c.anchor)) resolved.add(key);
           } catch (e) { failed = true; unverified.add(key); }
         }
       } catch (e) {
         failed = true;
-        for (const anchor of anchors) unverified.add(locale + '|' + routePath + '|' + anchor);
+        for (const c of anchors) unverified.add(locale + '|' + routePath + '|' + c.anchor);
       }
       await context.close();
       pages.push({ locale, path: routePath, anchors: anchors.length, resolved: resolved.size - before, failed });

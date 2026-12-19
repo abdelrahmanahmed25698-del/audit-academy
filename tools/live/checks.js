@@ -165,8 +165,12 @@ function linkFindings(snapshots, options) {
          * without the hash is not proof a deep link is dead. The caller can
          * (a) collect candidates through onMissingAnchor and (b) exclude the
          * ones that resolve when opened with the hash (resolvedAnchors) or
-         * could not be verified (unverifiedAnchors). */
-        if (opts.onMissingAnchor) opts.onMissingAnchor({ locale: snap.locale, path: targetPath, anchor });
+         * could not be verified (unverifiedAnchors). `hash` is the FULL hash
+         * the learner's browser would receive — a hash route such as
+         * `#revenuedesk/rev-R03` only renders its target when the route prefix
+         * travels with the anchor. */
+        const hashTarget = href.startsWith('#') ? href.slice(1) : (anchor || '');
+        if (opts.onMissingAnchor) opts.onMissingAnchor({ locale: snap.locale, path: targetPath, anchor, hash: hashTarget });
         if (opts.resolvedAnchors && opts.resolvedAnchors.has(key)) continue;
         if (opts.unverifiedAnchors && opts.unverifiedAnchors.has(key)) continue;
         if (!dead.has(key)) dead.set(key, { locale: snap.locale, path: targetPath, anchor, sources: [] });
