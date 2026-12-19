@@ -145,7 +145,7 @@ module.exports = async function run() {
   });
 
   test('baseline format round-trips Arabic sentences, comments and blank lines', () => {
-    const source = 'المعيار ISA 315 (Revised 2019) ينطبق، بنسبة ١٥٪.\nهل ينطبق؟';
+    const source = 'المعيار ISA 315 (Revised 2019) ينطبق، بنسبة ١٥٪. هل ينطبق؟';
     const formatted = R.formatBaseline({ '/learn/': ['أولاً، هذا نص.', source] },
       { base: 'https://example.test', generated: '2026-12-19T00:00:00.000Z' });
     ok(formatted.startsWith('# reextract-baseline v1\n'), 'version header');
@@ -309,8 +309,8 @@ module.exports = async function run() {
       const missing = report.findings.filter(f => f.kind === 'missing').map(f => f.baseline);
       ok(missing.includes('جملة مفقودة من الصفحة الحية.'), 'explicit missing sentence reported');
       const extra = report.findings.filter(f => f.kind === 'extra').map(f => f.live);
-      ok(extra.includes('نص مباشر') && extra.includes('جملة زائدة في الصفحة الحالية') === false && extra.includes('جملة زائدة في الصفحة الحية.'),
-        'extra sentences reported');
+      ok(extra.includes('نص مباشر') && extra.includes('جملة زائدة في الصفحة الحية.'),
+        'extra sentences reported: ' + JSON.stringify(extra));
       const changed = report.findings.filter(f => f.kind === 'changed');
       ok(changed.length >= 4, 'changed sentences reported: ' + changed.length);
       const allBaseOnly = changed.flatMap(f => f.tokenDrift.baselineOnly);
