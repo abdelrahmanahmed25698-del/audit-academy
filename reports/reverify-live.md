@@ -1,6 +1,6 @@
 # Fresh rendered-DOM re-verification
 
-Generated 2026-12-19 00:05:10 UTC — `node tools/reverify-live.js`.
+Generated 2026-12-19 00:23:41 UTC — `node tools/reverify-live.js`.
 
 | | |
 |---|---|
@@ -17,40 +17,40 @@ Generated 2026-12-19 00:05:10 UTC — `node tools/reverify-live.js`.
 | console | 28 [en] | desktop | Failed to load resource: the server responded with a status of 404 () | /reference/m1/ |
 | console | 28 [ar] | mobile | Failed to load resource: the server responded with a status of 404 () | /reference/m1/ |
 | console | 28 [en] | mobile | Failed to load resource: the server responded with a status of 404 () | /reference/m1/ |
-| http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m1/media/sans-ar.woff | /reference/m1/ |
 | http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m1/media/kufi-bold.woff | /reference/m1/ |
+| http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m1/media/sans-ar.woff | /reference/m1/ |
 | http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m10/media/sans-ar.woff | /reference/m10/ |
 | http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m10/media/kufi-bold.woff | /reference/m10/ |
 | http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m11/media/sans-ar.woff | /reference/m11/ |
 | http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m11/media/kufi-bold.woff | /reference/m11/ |
 | http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m12/media/sans-ar.woff | /reference/m12/ |
 | http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m12/media/kufi-bold.woff | /reference/m12/ |
-| http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m13/media/sans-ar.woff | /reference/m13/ |
-| http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m13/media/kufi-bold.woff | /reference/m13/ |
 | http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m14/media/sans-ar.woff | /reference/m14/ |
 | http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m14/media/kufi-bold.woff | /reference/m14/ |
-| http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m2/media/kufi-bold.woff | /reference/m2/ |
+| http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m13/media/sans-ar.woff | /reference/m13/ |
+| http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m13/media/kufi-bold.woff | /reference/m13/ |
 | http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m2/media/sans-ar.woff | /reference/m2/ |
-| http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m3/media/kufi-bold.woff | /reference/m3/ |
+| http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m2/media/kufi-bold.woff | /reference/m2/ |
 | http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m3/media/sans-ar.woff | /reference/m3/ |
-| http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m4/media/kufi-bold.woff | /reference/m4/ |
-| http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m4/media/sans-ar.woff | /reference/m4/ |
-| http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m6/media/sans-ar.woff | /reference/m6/ |
-| http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m6/media/kufi-bold.woff | /reference/m6/ |
+| http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m3/media/kufi-bold.woff | /reference/m3/ |
 | http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m5/media/sans-ar.woff | /reference/m5/ |
 | http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m5/media/kufi-bold.woff | /reference/m5/ |
+| http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m6/media/sans-ar.woff | /reference/m6/ |
+| http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m6/media/kufi-bold.woff | /reference/m6/ |
+| http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m4/media/sans-ar.woff | /reference/m4/ |
+| http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m4/media/kufi-bold.woff | /reference/m4/ |
 | http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m7/media/sans-ar.woff | /reference/m7/ |
 | http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m7/media/kufi-bold.woff | /reference/m7/ |
 | http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m8/media/sans-ar.woff | /reference/m8/ |
 | http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m8/media/kufi-bold.woff | /reference/m8/ |
 | http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m9/media/sans-ar.woff | /reference/m9/ |
 | http-error | 1 [ar] | desktop | 404 https://auditdose.pages.dev/reference/m9/media/kufi-bold.woff | /reference/m9/ |
-| http-error | 1 [en] | desktop | 404 https://auditdose-en.pages.dev/reference/m1/media/kufi-bold.woff | /reference/m1/ |
 | http-error | 1 [en] | desktop | 404 https://auditdose-en.pages.dev/reference/m1/media/sans-ar.woff | /reference/m1/ |
+| http-error | 1 [en] | desktop | 404 https://auditdose-en.pages.dev/reference/m1/media/kufi-bold.woff | /reference/m1/ |
 | http-error | 1 [en] | desktop | 404 https://auditdose-en.pages.dev/reference/m10/media/sans-ar.woff | /reference/m10/ |
 | http-error | 1 [en] | desktop | 404 https://auditdose-en.pages.dev/reference/m10/media/kufi-bold.woff | /reference/m10/ |
-| http-error | 1 [en] | desktop | 404 https://auditdose-en.pages.dev/reference/m11/media/kufi-bold.woff | /reference/m11/ |
 | http-error | 1 [en] | desktop | 404 https://auditdose-en.pages.dev/reference/m11/media/sans-ar.woff | /reference/m11/ |
+| http-error | 1 [en] | desktop | 404 https://auditdose-en.pages.dev/reference/m11/media/kufi-bold.woff | /reference/m11/ |
 | http-error | 1 [en] | desktop | 404 https://auditdose-en.pages.dev/reference/m12/media/sans-ar.woff | /reference/m12/ |
 | http-error | 1 [en] | desktop | 404 https://auditdose-en.pages.dev/reference/m12/media/kufi-bold.woff | /reference/m12/ |
 | http-error | 1 [en] | desktop | 404 https://auditdose-en.pages.dev/reference/m13/media/sans-ar.woff | /reference/m13/ |
@@ -63,8 +63,8 @@ Generated 2026-12-19 00:05:10 UTC — `node tools/reverify-live.js`.
 | http-error | 1 [en] | desktop | 404 https://auditdose-en.pages.dev/reference/m3/media/sans-ar.woff | /reference/m3/ |
 | http-error | 1 [en] | desktop | 404 https://auditdose-en.pages.dev/reference/m4/media/sans-ar.woff | /reference/m4/ |
 | http-error | 1 [en] | desktop | 404 https://auditdose-en.pages.dev/reference/m4/media/kufi-bold.woff | /reference/m4/ |
-| http-error | 1 [en] | desktop | 404 https://auditdose-en.pages.dev/reference/m6/media/kufi-bold.woff | /reference/m6/ |
 | http-error | 1 [en] | desktop | 404 https://auditdose-en.pages.dev/reference/m6/media/sans-ar.woff | /reference/m6/ |
+| http-error | 1 [en] | desktop | 404 https://auditdose-en.pages.dev/reference/m6/media/kufi-bold.woff | /reference/m6/ |
 | http-error | 1 [en] | desktop | 404 https://auditdose-en.pages.dev/reference/m5/media/sans-ar.woff | /reference/m5/ |
 | http-error | 1 [en] | desktop | 404 https://auditdose-en.pages.dev/reference/m5/media/kufi-bold.woff | /reference/m5/ |
 | http-error | 1 [en] | desktop | 404 https://auditdose-en.pages.dev/reference/m7/media/sans-ar.woff | /reference/m7/ |
@@ -87,64 +87,56 @@ Generated 2026-12-19 00:05:10 UTC — `node tools/reverify-live.js`.
 
 ## Rendered anchors
 
-- Dead-anchor findings: 14
-- Anchor families among reported examples: other 12; library frame ids (m<N>..) 4; library intro/toc ids 2; library cross-reference ids 6; std-row-* 12; map-* 8; rev-R* 12
-- Note: Anchors are judged against the rendered DOM (ids present after settle). std-row-* rows exist only after setStatus("all"), so a #std-row-* target is reported as dead-anchor in the rendered state unless the page renders it; the family is named here so a future reader can see the cause.
+- Dead-anchor findings: 4
+- Anchor families among reported examples: other 4
+- Hash-navigation verification: 714 candidate anchor(s) in the landing DOM; 710 resolve when the target is opened with the hash (ids read in the page and its frames), 0 unverified (page load failed), 4 still absent after hash navigation
+- Verified anchor pages: ar/learn/ 1/1; ar/library/ 330/330; ar/standards/ 13/13; ar/map/ 4/4; ar/assertions/ 0/1; ar/isa315/ 0/1; ar/revenuedesk/ 7/7; en/learn/ 1/1; en/library/ 330/330; en/standards/ 13/13; en/map/ 4/4; en/assertions/ 0/1; en/isa315/ 0/1; en/revenuedesk/ 7/7
+- Note: Anchors are judged in the rendered DOM, including after hash navigation and inside same-origin frames. A landing-DOM miss is re-tested by opening the URL with the hash; only an anchor still absent then is reported dead. A failed load is unverified, never dead.
 
 ## Findings summary
 
 | Area | Findings |
 |---|---|
-| links | 15 |
+| links | 5 |
 | counts | 7 |
 | parity | 97 |
 | controls | 1 |
 
 | Severity | Area | Title | Evidence |
 |---|---|---|---|
-| major | links | 1 deep link(s) target anchors that /learn/ does not render [ar] | examples: #journey3d — linked from /, /map/ |
-| major | links | 330 deep link(s) target anchors that /library/ does not render [ar] | examples: #m8, #intro, #m1, #ux-ref-m1-0, #ux-ref-m1-1, #ux-ref-m1-2, … — linked from /map/, /glossary/ |
-| major | links | 13 deep link(s) target anchors that /standards/ does not render [ar] | examples: #std-row-IFRS-4, #std-row-IFRS-18, #std-row-IFRS-19, #std-row-IFRS-20, #std-row-ISAE-3410, #std-row-IAPN-1000, … — linked from /map/, /statements/ |
-| major | links | 4 deep link(s) target anchors that /map/ does not render [ar] | examples: #map-it-sales, #map-payables, #map-property, #map-ffr-pressure — linked from /glossary/ |
 | major | links | 1 deep link(s) target anchors that /assertions/ does not render [ar] | examples: #standards — linked from /assertions/ |
 | major | links | 1 deep link(s) target anchors that /isa315/ does not render [ar] | examples: #i315-overview — linked from /itgclab/ |
-| major | links | 7 deep link(s) target anchors that /revenuedesk/ does not render [ar] | examples: #rev-R02, #rev-R03, #rev-R04, #rev-R05, #rev-R06, #rev-R07, … — linked from /revenuedesk/ |
-| major | links | 1 deep link(s) target anchors that /learn/ does not render [en] | examples: #journey3d — linked from /, /map/ |
-| major | links | 330 deep link(s) target anchors that /library/ does not render [en] | examples: #m8, #intro, #m1, #ux-ref-m1-0, #ux-ref-m1-1, #ux-ref-m1-2, … — linked from /map/, /glossary/ |
-| major | links | 13 deep link(s) target anchors that /standards/ does not render [en] | examples: #std-row-IFRS-4, #std-row-IFRS-18, #std-row-IFRS-19, #std-row-IFRS-20, #std-row-ISAE-3410, #std-row-IAPN-1000, … — linked from /map/, /statements/ |
-| major | links | 4 deep link(s) target anchors that /map/ does not render [en] | examples: #map-it-sales, #map-payables, #map-property, #map-ffr-pressure — linked from /glossary/ |
 | major | links | 1 deep link(s) target anchors that /assertions/ does not render [en] | examples: #standards — linked from /assertions/ |
 | major | links | 1 deep link(s) target anchors that /isa315/ does not render [en] | examples: #i315-overview — linked from /itgclab/ |
-| major | links | 7 deep link(s) target anchors that /revenuedesk/ does not render [en] | examples: #rev-R02, #rev-R03, #rev-R04, #rev-R05, #rev-R06, #rev-R07, … — linked from /revenuedesk/ |
 | major | counts | Page claims 132 standards but renders 119 (ar) | "س المعايير — ملخصات 132 معيار" on /standards/ — the DOM contains 119 countable standards |
-| major | parity | 28 route(s) [ar/desktop] console: Failed to load resource: the server responded with a status of 404 () | routes: /reference/m1/, /reference/m10/, /reference/m11/, /reference/m12/, /reference/m13/, /reference/m14/ (+22 more) |
+| major | parity | 28 route(s) [ar/desktop] console: Failed to load resource: the server responded with a status of 404 () | routes: /reference/m1/, /reference/m10/, /reference/m11/, /reference/m12/, /reference/m14/, /reference/m13/ (+22 more) |
 | major | parity | 28 route(s) [en/desktop] console: Failed to load resource: the server responded with a status of 404 () | routes: /reference/m1/, /reference/m10/, /reference/m11/, /reference/m12/, /reference/m13/, /reference/m14/ (+22 more) |
 | minor | controls | 1 <textarea> control(s) have no accessible name (ar) | pattern textarea\|\| — example: #acq-text — on 1 route(s): /acquisition/ |
 | minor | parity | horizontal overflow of 31px on /learn/report/ [ar/mobile] | 3 element(s) outside the viewport; widest: div.ad-reader-progress +31px; div.ad-reader-tools +21px; button +16px |
-| minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m1/media/sans-ar.woff | routes: /reference/m1/ |
+| minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m1/media/kufi-bold.woff | routes: /reference/m1/ |
 | minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m10/media/sans-ar.woff | routes: /reference/m10/ |
 | minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m11/media/sans-ar.woff | routes: /reference/m11/ |
 | minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m12/media/sans-ar.woff | routes: /reference/m12/ |
-| minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m13/media/sans-ar.woff | routes: /reference/m13/ |
 | minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m14/media/sans-ar.woff | routes: /reference/m14/ |
-| minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m2/media/kufi-bold.woff | routes: /reference/m2/ |
-| minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m3/media/kufi-bold.woff | routes: /reference/m3/ |
-| minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m4/media/kufi-bold.woff | routes: /reference/m4/ |
-| minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m6/media/sans-ar.woff | routes: /reference/m6/ |
+| minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m13/media/sans-ar.woff | routes: /reference/m13/ |
+| minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m2/media/sans-ar.woff | routes: /reference/m2/ |
+| minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m3/media/sans-ar.woff | routes: /reference/m3/ |
 | minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m5/media/sans-ar.woff | routes: /reference/m5/ |
+| minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m6/media/sans-ar.woff | routes: /reference/m6/ |
+| minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m4/media/sans-ar.woff | routes: /reference/m4/ |
 | minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m7/media/sans-ar.woff | routes: /reference/m7/ |
 | minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m8/media/sans-ar.woff | routes: /reference/m8/ |
 | minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m9/media/sans-ar.woff | routes: /reference/m9/ |
-| minor | parity | 1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m1/media/kufi-bold.woff | routes: /reference/m1/ |
+| minor | parity | 1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m1/media/sans-ar.woff | routes: /reference/m1/ |
 | minor | parity | 1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m10/media/sans-ar.woff | routes: /reference/m10/ |
-| minor | parity | 1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m11/media/kufi-bold.woff | routes: /reference/m11/ |
+| minor | parity | 1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m11/media/sans-ar.woff | routes: /reference/m11/ |
 | minor | parity | 1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m12/media/sans-ar.woff | routes: /reference/m12/ |
 | minor | parity | 1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m13/media/sans-ar.woff | routes: /reference/m13/ |
 | minor | parity | 1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m14/media/kufi-bold.woff | routes: /reference/m14/ |
 | minor | parity | 1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m2/media/sans-ar.woff | routes: /reference/m2/ |
 | minor | parity | 1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m3/media/kufi-bold.woff | routes: /reference/m3/ |
 | minor | parity | 1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m4/media/sans-ar.woff | routes: /reference/m4/ |
-| minor | parity | 1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m6/media/kufi-bold.woff | routes: /reference/m6/ |
+| minor | parity | 1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m6/media/sans-ar.woff | routes: /reference/m6/ |
 | minor | parity | 1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m5/media/sans-ar.woff | routes: /reference/m5/ |
 | minor | parity | 1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m7/media/sans-ar.woff | routes: /reference/m7/ |
 | minor | parity | 1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m8/media/kufi-bold.woff | routes: /reference/m8/ |
@@ -160,9 +152,9 @@ Generated 2026-12-19 00:05:10 UTC — `node tools/reverify-live.js`.
 | minor | parity | /learn/sustainability-assurance/ [desktop]: controls count differs ar 21 vs en 9 | ar https://auditdose.pages.dev/learn/sustainability-assurance/ vs en https://auditdose-en.pages.dev/learn/sustainability-assurance/ |
 | minor | parity | /standards/ [desktop]: details count differs ar 62 vs en 70 | ar https://auditdose.pages.dev/standards/ vs en https://auditdose-en.pages.dev/standards/ |
 | minor | parity | /learn/accounts/ [desktop]: details count differs ar 1 vs en 0 | ar https://auditdose.pages.dev/learn/accounts/ vs en https://auditdose-en.pages.dev/learn/accounts/ |
-| minor | parity | /learn/acceptance/ [desktop]: details count differs ar 1 vs en 0 | ar https://auditdose.pages.dev/learn/acceptance/ vs en https://auditdose-en.pages.dev/learn/acceptance/ |
 | minor | parity | /learn/analytics/ [desktop]: details count differs ar 1 vs en 0 | ar https://auditdose.pages.dev/learn/analytics/ vs en https://auditdose-en.pages.dev/learn/analytics/ |
 | minor | parity | /learn/assurance/ [desktop]: details count differs ar 1 vs en 0 | ar https://auditdose.pages.dev/learn/assurance/ vs en https://auditdose-en.pages.dev/learn/assurance/ |
+| minor | parity | /learn/acceptance/ [desktop]: details count differs ar 1 vs en 0 | ar https://auditdose.pages.dev/learn/acceptance/ vs en https://auditdose-en.pages.dev/learn/acceptance/ |
 | minor | parity | /learn/aup-engagement/ [desktop]: details count differs ar 1 vs en 0 | ar https://auditdose.pages.dev/learn/aup-engagement/ vs en https://auditdose-en.pages.dev/learn/aup-engagement/ |
 | minor | parity | /learn/briefing-note/ [desktop]: details count differs ar 1 vs en 0 | ar https://auditdose.pages.dev/learn/briefing-note/ vs en https://auditdose-en.pages.dev/learn/briefing-note/ |
 | minor | parity | /learn/component-concerns/ [desktop]: details count differs ar 1 vs en 0 | ar https://auditdose.pages.dev/learn/component-concerns/ vs en https://auditdose-en.pages.dev/learn/component-concerns/ |
@@ -196,8 +188,8 @@ Generated 2026-12-19 00:05:10 UTC — `node tools/reverify-live.js`.
 | minor | parity | /itemexam/ix-cl-07/ [desktop]: Arabic carries 70% of the English text volume | ar 4802 chars vs en 6889 chars |
 | minor | parity | /itemexam/ix-cl-08/ [desktop]: Arabic carries 67% of the English text volume | ar 4099 chars vs en 6080 chars |
 | minor | parity | /itemexam/ix-cl-10/ [desktop]: Arabic carries 68% of the English text volume | ar 3739 chars vs en 5463 chars |
-| minor | parity | /itemexam/ix-eq-01/ [desktop]: Arabic carries 69% of the English text volume | ar 4109 chars vs en 5917 chars |
 | minor | parity | /itemexam/ix-eq-02/ [desktop]: Arabic carries 65% of the English text volume | ar 4207 chars vs en 6438 chars |
+| minor | parity | /itemexam/ix-eq-01/ [desktop]: Arabic carries 69% of the English text volume | ar 4109 chars vs en 5917 chars |
 | minor | parity | /itemexam/ix-eq-03/ [desktop]: Arabic carries 67% of the English text volume | ar 4220 chars vs en 6263 chars |
 | minor | parity | /itemexam/ix-eq-04/ [desktop]: Arabic carries 68% of the English text volume | ar 3942 chars vs en 5840 chars |
 | minor | parity | /itemexam/ix-eq-05/ [desktop]: Arabic carries 67% of the English text volume | ar 3687 chars vs en 5529 chars |
@@ -218,7 +210,7 @@ Generated 2026-12-19 00:05:10 UTC — `node tools/reverify-live.js`.
 | info | links | 2464 external link(s) were not fetched | 2464 links point outside the audited origins; 17445 internal links were resolved |
 | info | counts | Claim about lessons could not be verified from the rendered DOM (ar) | 9 claim(s), e.g. "اجعة مسارات التعلم — 59 درس", on /learn/, /, /library/ — no countable element for lessons |
 | info | counts | Claim about questions could not be verified from the rendered DOM (ar) | 29 claim(s), e.g. "حة 36 حاسبة تفاعلية 516 سؤال", on /, /reference/, /progress/ — no countable element for questions |
-| info | counts | Claim about standards could not be verified from the rendered DOM (ar) | 5 claim(s), e.g. "أعدنا صياغة ملخصات 11 معيار", on /, /catalog/, /issalab/ — no countable element for standards |
+| info | counts | Claim about standards could not be verified from the rendered DOM (ar) | 6 claim(s), e.g. "أعدنا صياغة ملخصات 11 معيار", on /, /catalog/, /issalab/ — no countable element for standards |
 | info | counts | Claim about terms could not be verified from the rendered DOM (ar) | 2 claim(s), e.g. "مصطلحات عرض 148 من 148 مصطلح", on /glossary/, /daily/ — no countable element for terms |
 | info | counts | Claim about videos could not be verified from the rendered DOM (ar) | 4 claim(s), e.g. "n — عبدالرحمن أحمد 208 فيديو", on /, /videos/, /catalog/ — no countable element for videos |
 | info | counts | Claim about videos could not be verified from the rendered DOM (en) | 3 claim(s), e.g. ". Teaching videos 104 videos", on /videos/, /map/, /catalog/ — no countable element for videos |
@@ -229,26 +221,26 @@ Baseline findings: 149 (one entry per baseline finding + new findings)
 
 | Verdict | Count |
 |---|---|
-| still open | 19 |
-| closed | 29 |
+| closed | 39 |
+| still open | 9 |
 | new | 101 |
 
 | # | Severity | Area | Baseline title | Verdict | Fresh evidence |
 |---|---|---|---|---|---|
-| 1 | major | links | 1 deep link(s) target anchors that /learn/ does not render [ar] | still open | 1 deep link(s) target anchors that /learn/ does not render [ar] — https://auditdose.pages.dev/learn/ |
-| 2 | major | links | 330 deep link(s) target anchors that /library/ does not render [ar] | still open | 330 deep link(s) target anchors that /library/ does not render [ar] — https://auditdose.pages.dev/library/ |
-| 3 | major | links | 13 deep link(s) target anchors that /standards/ does not render [ar] | still open | 13 deep link(s) target anchors that /standards/ does not render [ar] — https://auditdose.pages.dev/standards/ |
-| 4 | major | links | 4 deep link(s) target anchors that /map/ does not render [ar] | still open | 4 deep link(s) target anchors that /map/ does not render [ar] — https://auditdose.pages.dev/map/ |
+| 1 | major | links | 1 deep link(s) target anchors that /learn/ does not render [ar] | closed |  |
+| 2 | major | links | 330 deep link(s) target anchors that /library/ does not render [ar] | closed |  |
+| 3 | major | links | 13 deep link(s) target anchors that /standards/ does not render [ar] | closed |  |
+| 4 | major | links | 4 deep link(s) target anchors that /map/ does not render [ar] | closed |  |
 | 5 | major | links | 1 deep link(s) target anchors that /assertions/ does not render [ar] | still open | 1 deep link(s) target anchors that /assertions/ does not render [ar] — https://auditdose.pages.dev/assertions/ |
 | 6 | major | links | 1 deep link(s) target anchors that /isa315/ does not render [ar] | still open | 1 deep link(s) target anchors that /isa315/ does not render [ar] — https://auditdose.pages.dev/isa315/ |
-| 7 | major | links | 7 deep link(s) target anchors that /revenuedesk/ does not render [ar] | still open | 7 deep link(s) target anchors that /revenuedesk/ does not render [ar] — https://auditdose.pages.dev/revenuedesk/ |
-| 8 | major | links | 1 deep link(s) target anchors that /learn/ does not render [en] | still open | 1 deep link(s) target anchors that /learn/ does not render [en] — https://auditdose-en.pages.dev/learn/ |
-| 9 | major | links | 330 deep link(s) target anchors that /library/ does not render [en] | still open | 330 deep link(s) target anchors that /library/ does not render [en] — https://auditdose-en.pages.dev/library/ |
-| 10 | major | links | 13 deep link(s) target anchors that /standards/ does not render [en] | still open | 13 deep link(s) target anchors that /standards/ does not render [en] — https://auditdose-en.pages.dev/standards/ |
-| 11 | major | links | 4 deep link(s) target anchors that /map/ does not render [en] | still open | 4 deep link(s) target anchors that /map/ does not render [en] — https://auditdose-en.pages.dev/map/ |
+| 7 | major | links | 7 deep link(s) target anchors that /revenuedesk/ does not render [ar] | closed |  |
+| 8 | major | links | 1 deep link(s) target anchors that /learn/ does not render [en] | closed |  |
+| 9 | major | links | 330 deep link(s) target anchors that /library/ does not render [en] | closed |  |
+| 10 | major | links | 13 deep link(s) target anchors that /standards/ does not render [en] | closed |  |
+| 11 | major | links | 4 deep link(s) target anchors that /map/ does not render [en] | closed |  |
 | 12 | major | links | 1 deep link(s) target anchors that /assertions/ does not render [en] | still open | 1 deep link(s) target anchors that /assertions/ does not render [en] — https://auditdose-en.pages.dev/assertions/ |
 | 13 | major | links | 1 deep link(s) target anchors that /isa315/ does not render [en] | still open | 1 deep link(s) target anchors that /isa315/ does not render [en] — https://auditdose-en.pages.dev/isa315/ |
-| 14 | major | links | 7 deep link(s) target anchors that /revenuedesk/ does not render [en] | still open | 7 deep link(s) target anchors that /revenuedesk/ does not render [en] — https://auditdose-en.pages.dev/revenuedesk/ |
+| 14 | major | links | 7 deep link(s) target anchors that /revenuedesk/ does not render [en] | closed |  |
 | 15 | major | controls | 246 <textarea> control(s) have no accessible name (ar) | closed |  |
 | 16 | major | l10n | Arabic page formats with the English locale "en-US" | closed |  |
 | 17 | major | l10n | Arabic page formats with the English locale "en-CA" | closed |  |
@@ -284,33 +276,33 @@ Baseline findings: 149 (one entry per baseline finding + new findings)
 | 47 | info | counts | Claim about videos could not be verified from the rendered DOM (ar) | still open | Claim about videos could not be verified from the rendered DOM (ar) — / |
 | 48 | info | videos | both languages publish the same 104 video ids | closed |  |
 | 49 | major | counts | Page claims 132 standards but renders 119 (ar) | new | "س المعايير — ملخصات 132 معيار" on /standards/ — the DOM contains 119 countable standards |
-| 50 | major | parity | 28 route(s) [ar/desktop] console: Failed to load resource: the server responded with a status of 404 () | new | routes: /reference/m1/, /reference/m10/, /reference/m11/, /reference/m12/, /reference/m13/, /reference/m14/ (+22 more) |
+| 50 | major | parity | 28 route(s) [ar/desktop] console: Failed to load resource: the server responded with a status of 404 () | new | routes: /reference/m1/, /reference/m10/, /reference/m11/, /reference/m12/, /reference/m14/, /reference/m13/ (+22 more) |
 | 51 | major | parity | 28 route(s) [en/desktop] console: Failed to load resource: the server responded with a status of 404 () | new | routes: /reference/m1/, /reference/m10/, /reference/m11/, /reference/m12/, /reference/m13/, /reference/m14/ (+22 more) |
 | 52 | minor | parity | horizontal overflow of 31px on /learn/report/ [ar/mobile] | new | 3 element(s) outside the viewport; widest: div.ad-reader-progress +31px; div.ad-reader-tools +21px; button +16px |
-| 53 | minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m1/media/sans-ar.woff | new | routes: /reference/m1/ |
+| 53 | minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m1/media/kufi-bold.woff | new | routes: /reference/m1/ |
 | 54 | minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m10/media/sans-ar.woff | new | routes: /reference/m10/ |
 | 55 | minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m11/media/sans-ar.woff | new | routes: /reference/m11/ |
 | 56 | minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m12/media/sans-ar.woff | new | routes: /reference/m12/ |
-| 57 | minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m13/media/sans-ar.woff | new | routes: /reference/m13/ |
-| 58 | minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m14/media/sans-ar.woff | new | routes: /reference/m14/ |
-| 59 | minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m2/media/kufi-bold.woff | new | routes: /reference/m2/ |
-| 60 | minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m3/media/kufi-bold.woff | new | routes: /reference/m3/ |
-| 61 | minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m4/media/kufi-bold.woff | new | routes: /reference/m4/ |
+| 57 | minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m14/media/sans-ar.woff | new | routes: /reference/m14/ |
+| 58 | minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m13/media/sans-ar.woff | new | routes: /reference/m13/ |
+| 59 | minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m2/media/sans-ar.woff | new | routes: /reference/m2/ |
+| 60 | minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m3/media/sans-ar.woff | new | routes: /reference/m3/ |
+| 61 | minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m5/media/sans-ar.woff | new | routes: /reference/m5/ |
 | 62 | minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m6/media/sans-ar.woff | new | routes: /reference/m6/ |
-| 63 | minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m5/media/sans-ar.woff | new | routes: /reference/m5/ |
+| 63 | minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m4/media/sans-ar.woff | new | routes: /reference/m4/ |
 | 64 | minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m7/media/sans-ar.woff | new | routes: /reference/m7/ |
 | 65 | minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m8/media/sans-ar.woff | new | routes: /reference/m8/ |
 | 66 | minor | parity | 1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m9/media/sans-ar.woff | new | routes: /reference/m9/ |
-| 67 | minor | parity | 1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m1/media/kufi-bold.woff | new | routes: /reference/m1/ |
+| 67 | minor | parity | 1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m1/media/sans-ar.woff | new | routes: /reference/m1/ |
 | 68 | minor | parity | 1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m10/media/sans-ar.woff | new | routes: /reference/m10/ |
-| 69 | minor | parity | 1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m11/media/kufi-bold.woff | new | routes: /reference/m11/ |
+| 69 | minor | parity | 1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m11/media/sans-ar.woff | new | routes: /reference/m11/ |
 | 70 | minor | parity | 1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m12/media/sans-ar.woff | new | routes: /reference/m12/ |
 | 71 | minor | parity | 1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m13/media/sans-ar.woff | new | routes: /reference/m13/ |
 | 72 | minor | parity | 1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m14/media/kufi-bold.woff | new | routes: /reference/m14/ |
 | 73 | minor | parity | 1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m2/media/sans-ar.woff | new | routes: /reference/m2/ |
 | 74 | minor | parity | 1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m3/media/kufi-bold.woff | new | routes: /reference/m3/ |
 | 75 | minor | parity | 1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m4/media/sans-ar.woff | new | routes: /reference/m4/ |
-| 76 | minor | parity | 1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m6/media/kufi-bold.woff | new | routes: /reference/m6/ |
+| 76 | minor | parity | 1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m6/media/sans-ar.woff | new | routes: /reference/m6/ |
 | 77 | minor | parity | 1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m5/media/sans-ar.woff | new | routes: /reference/m5/ |
 | 78 | minor | parity | 1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m7/media/sans-ar.woff | new | routes: /reference/m7/ |
 | 79 | minor | parity | 1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m8/media/kufi-bold.woff | new | routes: /reference/m8/ |
@@ -326,9 +318,9 @@ Baseline findings: 149 (one entry per baseline finding + new findings)
 | 89 | minor | parity | /learn/sustainability-assurance/ [desktop]: controls count differs ar 21 vs en 9 | new | ar https://auditdose.pages.dev/learn/sustainability-assurance/ vs en https://auditdose-en.pages.dev/learn/sustainability-assurance/ |
 | 90 | minor | parity | /standards/ [desktop]: details count differs ar 62 vs en 70 | new | ar https://auditdose.pages.dev/standards/ vs en https://auditdose-en.pages.dev/standards/ |
 | 91 | minor | parity | /learn/accounts/ [desktop]: details count differs ar 1 vs en 0 | new | ar https://auditdose.pages.dev/learn/accounts/ vs en https://auditdose-en.pages.dev/learn/accounts/ |
-| 92 | minor | parity | /learn/acceptance/ [desktop]: details count differs ar 1 vs en 0 | new | ar https://auditdose.pages.dev/learn/acceptance/ vs en https://auditdose-en.pages.dev/learn/acceptance/ |
-| 93 | minor | parity | /learn/analytics/ [desktop]: details count differs ar 1 vs en 0 | new | ar https://auditdose.pages.dev/learn/analytics/ vs en https://auditdose-en.pages.dev/learn/analytics/ |
-| 94 | minor | parity | /learn/assurance/ [desktop]: details count differs ar 1 vs en 0 | new | ar https://auditdose.pages.dev/learn/assurance/ vs en https://auditdose-en.pages.dev/learn/assurance/ |
+| 92 | minor | parity | /learn/analytics/ [desktop]: details count differs ar 1 vs en 0 | new | ar https://auditdose.pages.dev/learn/analytics/ vs en https://auditdose-en.pages.dev/learn/analytics/ |
+| 93 | minor | parity | /learn/assurance/ [desktop]: details count differs ar 1 vs en 0 | new | ar https://auditdose.pages.dev/learn/assurance/ vs en https://auditdose-en.pages.dev/learn/assurance/ |
+| 94 | minor | parity | /learn/acceptance/ [desktop]: details count differs ar 1 vs en 0 | new | ar https://auditdose.pages.dev/learn/acceptance/ vs en https://auditdose-en.pages.dev/learn/acceptance/ |
 | 95 | minor | parity | /learn/aup-engagement/ [desktop]: details count differs ar 1 vs en 0 | new | ar https://auditdose.pages.dev/learn/aup-engagement/ vs en https://auditdose-en.pages.dev/learn/aup-engagement/ |
 | 96 | minor | parity | /learn/briefing-note/ [desktop]: details count differs ar 1 vs en 0 | new | ar https://auditdose.pages.dev/learn/briefing-note/ vs en https://auditdose-en.pages.dev/learn/briefing-note/ |
 | 97 | minor | parity | /learn/component-concerns/ [desktop]: details count differs ar 1 vs en 0 | new | ar https://auditdose.pages.dev/learn/component-concerns/ vs en https://auditdose-en.pages.dev/learn/component-concerns/ |
@@ -362,8 +354,8 @@ Baseline findings: 149 (one entry per baseline finding + new findings)
 | 125 | minor | parity | /itemexam/ix-cl-07/ [desktop]: Arabic carries 70% of the English text volume | new | ar 4802 chars vs en 6889 chars |
 | 126 | minor | parity | /itemexam/ix-cl-08/ [desktop]: Arabic carries 67% of the English text volume | new | ar 4099 chars vs en 6080 chars |
 | 127 | minor | parity | /itemexam/ix-cl-10/ [desktop]: Arabic carries 68% of the English text volume | new | ar 3739 chars vs en 5463 chars |
-| 128 | minor | parity | /itemexam/ix-eq-01/ [desktop]: Arabic carries 69% of the English text volume | new | ar 4109 chars vs en 5917 chars |
-| 129 | minor | parity | /itemexam/ix-eq-02/ [desktop]: Arabic carries 65% of the English text volume | new | ar 4207 chars vs en 6438 chars |
+| 128 | minor | parity | /itemexam/ix-eq-02/ [desktop]: Arabic carries 65% of the English text volume | new | ar 4207 chars vs en 6438 chars |
+| 129 | minor | parity | /itemexam/ix-eq-01/ [desktop]: Arabic carries 69% of the English text volume | new | ar 4109 chars vs en 5917 chars |
 | 130 | minor | parity | /itemexam/ix-eq-03/ [desktop]: Arabic carries 67% of the English text volume | new | ar 4220 chars vs en 6263 chars |
 | 131 | minor | parity | /itemexam/ix-eq-04/ [desktop]: Arabic carries 68% of the English text volume | new | ar 3942 chars vs en 5840 chars |
 | 132 | minor | parity | /itemexam/ix-eq-05/ [desktop]: Arabic carries 67% of the English text volume | new | ar 3687 chars vs en 5529 chars |
@@ -382,6 +374,6 @@ Baseline findings: 149 (one entry per baseline finding + new findings)
 | 145 | minor | parity | /reference/m9/ [desktop]: Arabic carries 69% of the English text volume | new | ar 19280 chars vs en 27828 chars |
 | 146 | minor | parity | /reportdoc/ [desktop]: Arabic carries 69% of the English text volume | new | ar 33747 chars vs en 49172 chars |
 | 147 | info | counts | Claim about lessons could not be verified from the rendered DOM (ar) | new | 9 claim(s), e.g. "اجعة مسارات التعلم — 59 درس", on /learn/, /, /library/ — no countable element for lessons |
-| 148 | info | counts | Claim about standards could not be verified from the rendered DOM (ar) | new | 5 claim(s), e.g. "أعدنا صياغة ملخصات 11 معيار", on /, /catalog/, /issalab/ — no countable element for standards |
+| 148 | info | counts | Claim about standards could not be verified from the rendered DOM (ar) | new | 6 claim(s), e.g. "أعدنا صياغة ملخصات 11 معيار", on /, /catalog/, /issalab/ — no countable element for standards |
 | 149 | info | counts | Claim about videos could not be verified from the rendered DOM (en) | new | 3 claim(s), e.g. ". Teaching videos 104 videos", on /videos/, /map/, /catalog/ — no countable element for videos |
 

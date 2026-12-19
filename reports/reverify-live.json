@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-19 00:05:10 UTC",
+  "generated": "2026-12-19 00:23:41 UTC",
   "origins": {
     "ar": "https://auditdose.pages.dev",
     "en": "https://auditdose-en.pages.dev"
@@ -322,7 +322,7 @@
         "locale": "ar",
         "route": "/reference/m1/",
         "viewport": "desktop",
-        "message": "404 https://auditdose.pages.dev/reference/m1/media/sans-ar.woff",
+        "message": "404 https://auditdose.pages.dev/reference/m1/media/kufi-bold.woff",
         "count": 1
       },
       {
@@ -330,7 +330,7 @@
         "locale": "ar",
         "route": "/reference/m1/",
         "viewport": "desktop",
-        "message": "404 https://auditdose.pages.dev/reference/m1/media/kufi-bold.woff",
+        "message": "404 https://auditdose.pages.dev/reference/m1/media/sans-ar.woff",
         "count": 1
       },
       {
@@ -384,22 +384,6 @@
       {
         "kind": "http-error",
         "locale": "ar",
-        "route": "/reference/m13/",
-        "viewport": "desktop",
-        "message": "404 https://auditdose.pages.dev/reference/m13/media/sans-ar.woff",
-        "count": 1
-      },
-      {
-        "kind": "http-error",
-        "locale": "ar",
-        "route": "/reference/m13/",
-        "viewport": "desktop",
-        "message": "404 https://auditdose.pages.dev/reference/m13/media/kufi-bold.woff",
-        "count": 1
-      },
-      {
-        "kind": "http-error",
-        "locale": "ar",
         "route": "/reference/m14/",
         "viewport": "desktop",
         "message": "404 https://auditdose.pages.dev/reference/m14/media/sans-ar.woff",
@@ -416,9 +400,17 @@
       {
         "kind": "http-error",
         "locale": "ar",
-        "route": "/reference/m2/",
+        "route": "/reference/m13/",
         "viewport": "desktop",
-        "message": "404 https://auditdose.pages.dev/reference/m2/media/kufi-bold.woff",
+        "message": "404 https://auditdose.pages.dev/reference/m13/media/sans-ar.woff",
+        "count": 1
+      },
+      {
+        "kind": "http-error",
+        "locale": "ar",
+        "route": "/reference/m13/",
+        "viewport": "desktop",
+        "message": "404 https://auditdose.pages.dev/reference/m13/media/kufi-bold.woff",
         "count": 1
       },
       {
@@ -432,9 +424,9 @@
       {
         "kind": "http-error",
         "locale": "ar",
-        "route": "/reference/m3/",
+        "route": "/reference/m2/",
         "viewport": "desktop",
-        "message": "404 https://auditdose.pages.dev/reference/m3/media/kufi-bold.woff",
+        "message": "404 https://auditdose.pages.dev/reference/m2/media/kufi-bold.woff",
         "count": 1
       },
       {
@@ -448,17 +440,25 @@
       {
         "kind": "http-error",
         "locale": "ar",
-        "route": "/reference/m4/",
+        "route": "/reference/m3/",
         "viewport": "desktop",
-        "message": "404 https://auditdose.pages.dev/reference/m4/media/kufi-bold.woff",
+        "message": "404 https://auditdose.pages.dev/reference/m3/media/kufi-bold.woff",
         "count": 1
       },
       {
         "kind": "http-error",
         "locale": "ar",
-        "route": "/reference/m4/",
+        "route": "/reference/m5/",
         "viewport": "desktop",
-        "message": "404 https://auditdose.pages.dev/reference/m4/media/sans-ar.woff",
+        "message": "404 https://auditdose.pages.dev/reference/m5/media/sans-ar.woff",
+        "count": 1
+      },
+      {
+        "kind": "http-error",
+        "locale": "ar",
+        "route": "/reference/m5/",
+        "viewport": "desktop",
+        "message": "404 https://auditdose.pages.dev/reference/m5/media/kufi-bold.woff",
         "count": 1
       },
       {
@@ -480,17 +480,17 @@
       {
         "kind": "http-error",
         "locale": "ar",
-        "route": "/reference/m5/",
+        "route": "/reference/m4/",
         "viewport": "desktop",
-        "message": "404 https://auditdose.pages.dev/reference/m5/media/sans-ar.woff",
+        "message": "404 https://auditdose.pages.dev/reference/m4/media/sans-ar.woff",
         "count": 1
       },
       {
         "kind": "http-error",
         "locale": "ar",
-        "route": "/reference/m5/",
+        "route": "/reference/m4/",
         "viewport": "desktop",
-        "message": "404 https://auditdose.pages.dev/reference/m5/media/kufi-bold.woff",
+        "message": "404 https://auditdose.pages.dev/reference/m4/media/kufi-bold.woff",
         "count": 1
       },
       {
@@ -546,7 +546,7 @@
         "locale": "en",
         "route": "/reference/m1/",
         "viewport": "desktop",
-        "message": "404 https://auditdose-en.pages.dev/reference/m1/media/kufi-bold.woff",
+        "message": "404 https://auditdose-en.pages.dev/reference/m1/media/sans-ar.woff",
         "count": 1
       },
       {
@@ -554,7 +554,7 @@
         "locale": "en",
         "route": "/reference/m1/",
         "viewport": "desktop",
-        "message": "404 https://auditdose-en.pages.dev/reference/m1/media/sans-ar.woff",
+        "message": "404 https://auditdose-en.pages.dev/reference/m1/media/kufi-bold.woff",
         "count": 1
       },
       {
@@ -578,7 +578,7 @@
         "locale": "en",
         "route": "/reference/m11/",
         "viewport": "desktop",
-        "message": "404 https://auditdose-en.pages.dev/reference/m11/media/kufi-bold.woff",
+        "message": "404 https://auditdose-en.pages.dev/reference/m11/media/sans-ar.woff",
         "count": 1
       },
       {
@@ -586,7 +586,7 @@
         "locale": "en",
         "route": "/reference/m11/",
         "viewport": "desktop",
-        "message": "404 https://auditdose-en.pages.dev/reference/m11/media/sans-ar.woff",
+        "message": "404 https://auditdose-en.pages.dev/reference/m11/media/kufi-bold.woff",
         "count": 1
       },
       {
@@ -690,7 +690,7 @@
         "locale": "en",
         "route": "/reference/m6/",
         "viewport": "desktop",
-        "message": "404 https://auditdose-en.pages.dev/reference/m6/media/kufi-bold.woff",
+        "message": "404 https://auditdose-en.pages.dev/reference/m6/media/sans-ar.woff",
         "count": 1
       },
       {
@@ -698,7 +698,7 @@
         "locale": "en",
         "route": "/reference/m6/",
         "viewport": "desktop",
-        "message": "404 https://auditdose-en.pages.dev/reference/m6/media/sans-ar.woff",
+        "message": "404 https://auditdose-en.pages.dev/reference/m6/media/kufi-bold.woff",
         "count": 1
       },
       {
@@ -798,71 +798,39 @@
   "anchors": [
     {
       "label": "Dead-anchor findings",
-      "value": 14
+      "value": 4
     },
     {
       "label": "Anchor families among reported examples",
-      "value": "other 12; library frame ids (m<N>..) 4; library intro/toc ids 2; library cross-reference ids 6; std-row-* 12; map-* 8; rev-R* 12"
+      "value": "other 4"
+    },
+    {
+      "label": "Hash-navigation verification",
+      "value": "714 candidate anchor(s) in the landing DOM; 710 resolve when the target is opened with the hash (ids read in the page and its frames), 0 unverified (page load failed), 4 still absent after hash navigation"
+    },
+    {
+      "label": "Verified anchor pages",
+      "value": "ar/learn/ 1/1; ar/library/ 330/330; ar/standards/ 13/13; ar/map/ 4/4; ar/assertions/ 0/1; ar/isa315/ 0/1; ar/revenuedesk/ 7/7; en/learn/ 1/1; en/library/ 330/330; en/standards/ 13/13; en/map/ 4/4; en/assertions/ 0/1; en/isa315/ 0/1; en/revenuedesk/ 7/7"
     },
     {
       "label": "Note",
-      "value": "Anchors are judged against the rendered DOM (ids present after settle). std-row-* rows exist only after setStatus(\"all\"), so a #std-row-* target is reported as dead-anchor in the rendered state unless the page renders it; the family is named here so a future reader can see the cause."
+      "value": "Anchors are judged in the rendered DOM, including after hash navigation and inside same-origin frames. A landing-DOM miss is re-tested by opening the URL with the hash; only an anchor still absent then is reported dead. A failed load is unverified, never dead."
     }
   ],
   "tally": {
     "critical": 0,
-    "major": 17,
+    "major": 7,
     "minor": 96,
     "info": 7,
-    "total": 120
+    "total": 110
   },
   "areaCounts": {
-    "links": 15,
+    "links": 5,
     "counts": 7,
     "parity": 97,
     "controls": 1
   },
   "findings": [
-    {
-      "area": "links",
-      "id": "links/dead-anchor",
-      "severity": "major",
-      "title": "1 deep link(s) target anchors that /learn/ does not render [ar]",
-      "evidence": "examples: #journey3d — linked from /, /map/",
-      "where": "https://auditdose.pages.dev/learn/",
-      "impact": "A learner following these lands on the page but not at the section, so a cross-reference or search result appears broken.",
-      "fix": "Point the links at ids the page actually renders, or render the rows so the anchors exist."
-    },
-    {
-      "area": "links",
-      "id": "links/dead-anchor",
-      "severity": "major",
-      "title": "330 deep link(s) target anchors that /library/ does not render [ar]",
-      "evidence": "examples: #m8, #intro, #m1, #ux-ref-m1-0, #ux-ref-m1-1, #ux-ref-m1-2, … — linked from /map/, /glossary/",
-      "where": "https://auditdose.pages.dev/library/",
-      "impact": "A learner following these lands on the page but not at the section, so a cross-reference or search result appears broken.",
-      "fix": "Point the links at ids the page actually renders, or render the rows so the anchors exist."
-    },
-    {
-      "area": "links",
-      "id": "links/dead-anchor",
-      "severity": "major",
-      "title": "13 deep link(s) target anchors that /standards/ does not render [ar]",
-      "evidence": "examples: #std-row-IFRS-4, #std-row-IFRS-18, #std-row-IFRS-19, #std-row-IFRS-20, #std-row-ISAE-3410, #std-row-IAPN-1000, … — linked from /map/, /statements/",
-      "where": "https://auditdose.pages.dev/standards/",
-      "impact": "A learner following these lands on the page but not at the section, so a cross-reference or search result appears broken.",
-      "fix": "Point the links at ids the page actually renders, or render the rows so the anchors exist."
-    },
-    {
-      "area": "links",
-      "id": "links/dead-anchor",
-      "severity": "major",
-      "title": "4 deep link(s) target anchors that /map/ does not render [ar]",
-      "evidence": "examples: #map-it-sales, #map-payables, #map-property, #map-ffr-pressure — linked from /glossary/",
-      "where": "https://auditdose.pages.dev/map/",
-      "impact": "A learner following these lands on the page but not at the section, so a cross-reference or search result appears broken.",
-      "fix": "Point the links at ids the page actually renders, or render the rows so the anchors exist."
-    },
     {
       "area": "links",
       "id": "links/dead-anchor",
@@ -887,56 +855,6 @@
       "area": "links",
       "id": "links/dead-anchor",
       "severity": "major",
-      "title": "7 deep link(s) target anchors that /revenuedesk/ does not render [ar]",
-      "evidence": "examples: #rev-R02, #rev-R03, #rev-R04, #rev-R05, #rev-R06, #rev-R07, … — linked from /revenuedesk/",
-      "where": "https://auditdose.pages.dev/revenuedesk/",
-      "impact": "A learner following these lands on the page but not at the section, so a cross-reference or search result appears broken.",
-      "fix": "Point the links at ids the page actually renders, or render the rows so the anchors exist."
-    },
-    {
-      "area": "links",
-      "id": "links/dead-anchor",
-      "severity": "major",
-      "title": "1 deep link(s) target anchors that /learn/ does not render [en]",
-      "evidence": "examples: #journey3d — linked from /, /map/",
-      "where": "https://auditdose-en.pages.dev/learn/",
-      "impact": "A learner following these lands on the page but not at the section, so a cross-reference or search result appears broken.",
-      "fix": "Point the links at ids the page actually renders, or render the rows so the anchors exist."
-    },
-    {
-      "area": "links",
-      "id": "links/dead-anchor",
-      "severity": "major",
-      "title": "330 deep link(s) target anchors that /library/ does not render [en]",
-      "evidence": "examples: #m8, #intro, #m1, #ux-ref-m1-0, #ux-ref-m1-1, #ux-ref-m1-2, … — linked from /map/, /glossary/",
-      "where": "https://auditdose-en.pages.dev/library/",
-      "impact": "A learner following these lands on the page but not at the section, so a cross-reference or search result appears broken.",
-      "fix": "Point the links at ids the page actually renders, or render the rows so the anchors exist."
-    },
-    {
-      "area": "links",
-      "id": "links/dead-anchor",
-      "severity": "major",
-      "title": "13 deep link(s) target anchors that /standards/ does not render [en]",
-      "evidence": "examples: #std-row-IFRS-4, #std-row-IFRS-18, #std-row-IFRS-19, #std-row-IFRS-20, #std-row-ISAE-3410, #std-row-IAPN-1000, … — linked from /map/, /statements/",
-      "where": "https://auditdose-en.pages.dev/standards/",
-      "impact": "A learner following these lands on the page but not at the section, so a cross-reference or search result appears broken.",
-      "fix": "Point the links at ids the page actually renders, or render the rows so the anchors exist."
-    },
-    {
-      "area": "links",
-      "id": "links/dead-anchor",
-      "severity": "major",
-      "title": "4 deep link(s) target anchors that /map/ does not render [en]",
-      "evidence": "examples: #map-it-sales, #map-payables, #map-property, #map-ffr-pressure — linked from /glossary/",
-      "where": "https://auditdose-en.pages.dev/map/",
-      "impact": "A learner following these lands on the page but not at the section, so a cross-reference or search result appears broken.",
-      "fix": "Point the links at ids the page actually renders, or render the rows so the anchors exist."
-    },
-    {
-      "area": "links",
-      "id": "links/dead-anchor",
-      "severity": "major",
       "title": "1 deep link(s) target anchors that /assertions/ does not render [en]",
       "evidence": "examples: #standards — linked from /assertions/",
       "where": "https://auditdose-en.pages.dev/assertions/",
@@ -950,16 +868,6 @@
       "title": "1 deep link(s) target anchors that /isa315/ does not render [en]",
       "evidence": "examples: #i315-overview — linked from /itgclab/",
       "where": "https://auditdose-en.pages.dev/isa315/",
-      "impact": "A learner following these lands on the page but not at the section, so a cross-reference or search result appears broken.",
-      "fix": "Point the links at ids the page actually renders, or render the rows so the anchors exist."
-    },
-    {
-      "area": "links",
-      "id": "links/dead-anchor",
-      "severity": "major",
-      "title": "7 deep link(s) target anchors that /revenuedesk/ does not render [en]",
-      "evidence": "examples: #rev-R02, #rev-R03, #rev-R04, #rev-R05, #rev-R06, #rev-R07, … — linked from /revenuedesk/",
-      "where": "https://auditdose-en.pages.dev/revenuedesk/",
       "impact": "A learner following these lands on the page but not at the section, so a cross-reference or search result appears broken.",
       "fix": "Point the links at ids the page actually renders, or render the rows so the anchors exist."
     },
@@ -978,7 +886,7 @@
       "id": "runtime/console",
       "severity": "major",
       "title": "28 route(s) [ar/desktop] console: Failed to load resource: the server responded with a status of 404 ()",
-      "evidence": "routes: /reference/m1/, /reference/m10/, /reference/m11/, /reference/m12/, /reference/m13/, /reference/m14/ (+22 more)",
+      "evidence": "routes: /reference/m1/, /reference/m10/, /reference/m11/, /reference/m12/, /reference/m14/, /reference/m13/ (+22 more)",
       "where": "https://auditdose.pages.dev/reference/m1/",
       "impact": "A script error or a failed asset leaves interactive parts of the page broken.",
       "fix": "Fix the throwing script or the failing asset in the live tree."
@@ -1017,7 +925,7 @@
       "area": "parity",
       "id": "runtime/http-error",
       "severity": "minor",
-      "title": "1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m1/media/sans-ar.woff",
+      "title": "1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m1/media/kufi-bold.woff",
       "evidence": "routes: /reference/m1/",
       "where": "https://auditdose.pages.dev/reference/m1/",
       "impact": "A script error or a failed asset leaves interactive parts of the page broken.",
@@ -1057,16 +965,6 @@
       "area": "parity",
       "id": "runtime/http-error",
       "severity": "minor",
-      "title": "1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m13/media/sans-ar.woff",
-      "evidence": "routes: /reference/m13/",
-      "where": "https://auditdose.pages.dev/reference/m13/",
-      "impact": "A script error or a failed asset leaves interactive parts of the page broken.",
-      "fix": "Fix the throwing script or the failing asset in the live tree."
-    },
-    {
-      "area": "parity",
-      "id": "runtime/http-error",
-      "severity": "minor",
       "title": "1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m14/media/sans-ar.woff",
       "evidence": "routes: /reference/m14/",
       "where": "https://auditdose.pages.dev/reference/m14/",
@@ -1077,7 +975,17 @@
       "area": "parity",
       "id": "runtime/http-error",
       "severity": "minor",
-      "title": "1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m2/media/kufi-bold.woff",
+      "title": "1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m13/media/sans-ar.woff",
+      "evidence": "routes: /reference/m13/",
+      "where": "https://auditdose.pages.dev/reference/m13/",
+      "impact": "A script error or a failed asset leaves interactive parts of the page broken.",
+      "fix": "Fix the throwing script or the failing asset in the live tree."
+    },
+    {
+      "area": "parity",
+      "id": "runtime/http-error",
+      "severity": "minor",
+      "title": "1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m2/media/sans-ar.woff",
       "evidence": "routes: /reference/m2/",
       "where": "https://auditdose.pages.dev/reference/m2/",
       "impact": "A script error or a failed asset leaves interactive parts of the page broken.",
@@ -1087,7 +995,7 @@
       "area": "parity",
       "id": "runtime/http-error",
       "severity": "minor",
-      "title": "1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m3/media/kufi-bold.woff",
+      "title": "1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m3/media/sans-ar.woff",
       "evidence": "routes: /reference/m3/",
       "where": "https://auditdose.pages.dev/reference/m3/",
       "impact": "A script error or a failed asset leaves interactive parts of the page broken.",
@@ -1097,9 +1005,9 @@
       "area": "parity",
       "id": "runtime/http-error",
       "severity": "minor",
-      "title": "1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m4/media/kufi-bold.woff",
-      "evidence": "routes: /reference/m4/",
-      "where": "https://auditdose.pages.dev/reference/m4/",
+      "title": "1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m5/media/sans-ar.woff",
+      "evidence": "routes: /reference/m5/",
+      "where": "https://auditdose.pages.dev/reference/m5/",
       "impact": "A script error or a failed asset leaves interactive parts of the page broken.",
       "fix": "Fix the throwing script or the failing asset in the live tree."
     },
@@ -1117,9 +1025,9 @@
       "area": "parity",
       "id": "runtime/http-error",
       "severity": "minor",
-      "title": "1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m5/media/sans-ar.woff",
-      "evidence": "routes: /reference/m5/",
-      "where": "https://auditdose.pages.dev/reference/m5/",
+      "title": "1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m4/media/sans-ar.woff",
+      "evidence": "routes: /reference/m4/",
+      "where": "https://auditdose.pages.dev/reference/m4/",
       "impact": "A script error or a failed asset leaves interactive parts of the page broken.",
       "fix": "Fix the throwing script or the failing asset in the live tree."
     },
@@ -1157,7 +1065,7 @@
       "area": "parity",
       "id": "runtime/http-error",
       "severity": "minor",
-      "title": "1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m1/media/kufi-bold.woff",
+      "title": "1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m1/media/sans-ar.woff",
       "evidence": "routes: /reference/m1/",
       "where": "https://auditdose-en.pages.dev/reference/m1/",
       "impact": "A script error or a failed asset leaves interactive parts of the page broken.",
@@ -1177,7 +1085,7 @@
       "area": "parity",
       "id": "runtime/http-error",
       "severity": "minor",
-      "title": "1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m11/media/kufi-bold.woff",
+      "title": "1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m11/media/sans-ar.woff",
       "evidence": "routes: /reference/m11/",
       "where": "https://auditdose-en.pages.dev/reference/m11/",
       "impact": "A script error or a failed asset leaves interactive parts of the page broken.",
@@ -1247,7 +1155,7 @@
       "area": "parity",
       "id": "runtime/http-error",
       "severity": "minor",
-      "title": "1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m6/media/kufi-bold.woff",
+      "title": "1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m6/media/sans-ar.woff",
       "evidence": "routes: /reference/m6/",
       "where": "https://auditdose-en.pages.dev/reference/m6/",
       "impact": "A script error or a failed asset leaves interactive parts of the page broken.",
@@ -1407,16 +1315,6 @@
       "area": "parity",
       "id": "structure/details",
       "severity": "minor",
-      "title": "/learn/acceptance/ [desktop]: details count differs ar 1 vs en 0",
-      "evidence": "ar https://auditdose.pages.dev/learn/acceptance/ vs en https://auditdose-en.pages.dev/learn/acceptance/",
-      "where": "https://auditdose.pages.dev/learn/acceptance/",
-      "impact": "The two languages do not present the same structure, so one locale is missing or has extra content.",
-      "fix": "Bring the thinner locale page to the same structure."
-    },
-    {
-      "area": "parity",
-      "id": "structure/details",
-      "severity": "minor",
       "title": "/learn/analytics/ [desktop]: details count differs ar 1 vs en 0",
       "evidence": "ar https://auditdose.pages.dev/learn/analytics/ vs en https://auditdose-en.pages.dev/learn/analytics/",
       "where": "https://auditdose.pages.dev/learn/analytics/",
@@ -1430,6 +1328,16 @@
       "title": "/learn/assurance/ [desktop]: details count differs ar 1 vs en 0",
       "evidence": "ar https://auditdose.pages.dev/learn/assurance/ vs en https://auditdose-en.pages.dev/learn/assurance/",
       "where": "https://auditdose.pages.dev/learn/assurance/",
+      "impact": "The two languages do not present the same structure, so one locale is missing or has extra content.",
+      "fix": "Bring the thinner locale page to the same structure."
+    },
+    {
+      "area": "parity",
+      "id": "structure/details",
+      "severity": "minor",
+      "title": "/learn/acceptance/ [desktop]: details count differs ar 1 vs en 0",
+      "evidence": "ar https://auditdose.pages.dev/learn/acceptance/ vs en https://auditdose-en.pages.dev/learn/acceptance/",
+      "where": "https://auditdose.pages.dev/learn/acceptance/",
       "impact": "The two languages do not present the same structure, so one locale is missing or has extra content.",
       "fix": "Bring the thinner locale page to the same structure."
     },
@@ -1767,9 +1675,9 @@
       "area": "parity",
       "id": "structure/text-ratio",
       "severity": "minor",
-      "title": "/itemexam/ix-eq-01/ [desktop]: Arabic carries 69% of the English text volume",
-      "evidence": "ar 4109 chars vs en 5917 chars",
-      "where": "https://auditdose.pages.dev/itemexam/ix-eq-01/",
+      "title": "/itemexam/ix-eq-02/ [desktop]: Arabic carries 65% of the English text volume",
+      "evidence": "ar 4207 chars vs en 6438 chars",
+      "where": "https://auditdose.pages.dev/itemexam/ix-eq-02/",
       "impact": "Learners reading Arabic get materially less of the lesson on this route.",
       "fix": "Restore the missing Arabic sections from the verified live base rather than retranslating."
     },
@@ -1777,9 +1685,9 @@
       "area": "parity",
       "id": "structure/text-ratio",
       "severity": "minor",
-      "title": "/itemexam/ix-eq-02/ [desktop]: Arabic carries 65% of the English text volume",
-      "evidence": "ar 4207 chars vs en 6438 chars",
-      "where": "https://auditdose.pages.dev/itemexam/ix-eq-02/",
+      "title": "/itemexam/ix-eq-01/ [desktop]: Arabic carries 69% of the English text volume",
+      "evidence": "ar 4109 chars vs en 5917 chars",
+      "where": "https://auditdose.pages.dev/itemexam/ix-eq-01/",
       "impact": "Learners reading Arabic get materially less of the lesson on this route.",
       "fix": "Restore the missing Arabic sections from the verified live base rather than retranslating."
     },
@@ -1988,7 +1896,7 @@
       "id": "counts/unverifiable-standards",
       "severity": "info",
       "title": "Claim about standards could not be verified from the rendered DOM (ar)",
-      "evidence": "5 claim(s), e.g. \"أعدنا صياغة ملخصات 11 معيار\", on /, /catalog/, /issalab/ — no countable element for standards",
+      "evidence": "6 claim(s), e.g. \"أعدنا صياغة ملخصات 11 معيار\", on /, /catalog/, /issalab/ — no countable element for standards",
       "where": "/",
       "impact": "None proven; this is a gap in the check, not evidence that the number is wrong.",
       "fix": "Expose the rendered items with a stable selector so the count can be measured."
@@ -2024,7 +1932,7 @@
       "fix": "Expose the rendered items with a stable selector so the count can be measured."
     }
   ],
-  "durationMs": 163671,
+  "durationMs": 246539,
   "baselineName": "live-gate-sitemap.json",
   "verdicts": [
     {
@@ -2033,8 +1941,8 @@
       "severity": "major",
       "title": "1 deep link(s) target anchors that /learn/ does not render [ar]",
       "where": "https://auditdose.pages.dev/learn/",
-      "verdict": "still open",
-      "freshEvidence": "1 deep link(s) target anchors that /learn/ does not render [ar] — https://auditdose.pages.dev/learn/",
+      "verdict": "closed",
+      "freshEvidence": "",
       "baselineEvidence": "examples: #journey3d — linked from /, /map/"
     },
     {
@@ -2043,8 +1951,8 @@
       "severity": "major",
       "title": "330 deep link(s) target anchors that /library/ does not render [ar]",
       "where": "https://auditdose.pages.dev/library/",
-      "verdict": "still open",
-      "freshEvidence": "330 deep link(s) target anchors that /library/ does not render [ar] — https://auditdose.pages.dev/library/",
+      "verdict": "closed",
+      "freshEvidence": "",
       "baselineEvidence": "examples: #m8, #intro, #m1, #ux-ref-m1-0, #ux-ref-m1-1, #ux-ref-m1-2, … — linked from /map/, /glossary/"
     },
     {
@@ -2053,8 +1961,8 @@
       "severity": "major",
       "title": "13 deep link(s) target anchors that /standards/ does not render [ar]",
       "where": "https://auditdose.pages.dev/standards/",
-      "verdict": "still open",
-      "freshEvidence": "13 deep link(s) target anchors that /standards/ does not render [ar] — https://auditdose.pages.dev/standards/",
+      "verdict": "closed",
+      "freshEvidence": "",
       "baselineEvidence": "examples: #std-row-IFRS-4, #std-row-IFRS-18, #std-row-IFRS-19, #std-row-IFRS-20, #std-row-IAPN-1000, #std-row-IFRIC-9, … — linked from /map/"
     },
     {
@@ -2063,8 +1971,8 @@
       "severity": "major",
       "title": "4 deep link(s) target anchors that /map/ does not render [ar]",
       "where": "https://auditdose.pages.dev/map/",
-      "verdict": "still open",
-      "freshEvidence": "4 deep link(s) target anchors that /map/ does not render [ar] — https://auditdose.pages.dev/map/",
+      "verdict": "closed",
+      "freshEvidence": "",
       "baselineEvidence": "examples: #map-it-sales, #map-payables, #map-property, #map-ffr-pressure — linked from /glossary/"
     },
     {
@@ -2093,8 +2001,8 @@
       "severity": "major",
       "title": "7 deep link(s) target anchors that /revenuedesk/ does not render [ar]",
       "where": "https://auditdose.pages.dev/revenuedesk/",
-      "verdict": "still open",
-      "freshEvidence": "7 deep link(s) target anchors that /revenuedesk/ does not render [ar] — https://auditdose.pages.dev/revenuedesk/",
+      "verdict": "closed",
+      "freshEvidence": "",
       "baselineEvidence": "examples: #rev-R02, #rev-R03, #rev-R04, #rev-R05, #rev-R06, #rev-R07, … — linked from /revenuedesk/"
     },
     {
@@ -2103,8 +2011,8 @@
       "severity": "major",
       "title": "1 deep link(s) target anchors that /learn/ does not render [en]",
       "where": "https://auditdose-en.pages.dev/learn/",
-      "verdict": "still open",
-      "freshEvidence": "1 deep link(s) target anchors that /learn/ does not render [en] — https://auditdose-en.pages.dev/learn/",
+      "verdict": "closed",
+      "freshEvidence": "",
       "baselineEvidence": "examples: #journey3d — linked from /, /map/"
     },
     {
@@ -2113,8 +2021,8 @@
       "severity": "major",
       "title": "330 deep link(s) target anchors that /library/ does not render [en]",
       "where": "https://auditdose-en.pages.dev/library/",
-      "verdict": "still open",
-      "freshEvidence": "330 deep link(s) target anchors that /library/ does not render [en] — https://auditdose-en.pages.dev/library/",
+      "verdict": "closed",
+      "freshEvidence": "",
       "baselineEvidence": "examples: #m8, #intro, #m1, #ux-ref-m1-0, #ux-ref-m1-1, #ux-ref-m1-2, … — linked from /map/, /glossary/"
     },
     {
@@ -2123,8 +2031,8 @@
       "severity": "major",
       "title": "13 deep link(s) target anchors that /standards/ does not render [en]",
       "where": "https://auditdose-en.pages.dev/standards/",
-      "verdict": "still open",
-      "freshEvidence": "13 deep link(s) target anchors that /standards/ does not render [en] — https://auditdose-en.pages.dev/standards/",
+      "verdict": "closed",
+      "freshEvidence": "",
       "baselineEvidence": "examples: #std-row-IFRS-4, #std-row-IFRS-18, #std-row-IFRS-19, #std-row-IFRS-20, #std-row-IAPN-1000, #std-row-IFRIC-9, … — linked from /map/"
     },
     {
@@ -2133,8 +2041,8 @@
       "severity": "major",
       "title": "4 deep link(s) target anchors that /map/ does not render [en]",
       "where": "https://auditdose-en.pages.dev/map/",
-      "verdict": "still open",
-      "freshEvidence": "4 deep link(s) target anchors that /map/ does not render [en] — https://auditdose-en.pages.dev/map/",
+      "verdict": "closed",
+      "freshEvidence": "",
       "baselineEvidence": "examples: #map-it-sales, #map-payables, #map-property, #map-ffr-pressure — linked from /glossary/"
     },
     {
@@ -2163,8 +2071,8 @@
       "severity": "major",
       "title": "7 deep link(s) target anchors that /revenuedesk/ does not render [en]",
       "where": "https://auditdose-en.pages.dev/revenuedesk/",
-      "verdict": "still open",
-      "freshEvidence": "7 deep link(s) target anchors that /revenuedesk/ does not render [en] — https://auditdose-en.pages.dev/revenuedesk/",
+      "verdict": "closed",
+      "freshEvidence": "",
       "baselineEvidence": "examples: #rev-R02, #rev-R03, #rev-R04, #rev-R05, #rev-R06, #rev-R07, … — linked from /revenuedesk/"
     },
     {
@@ -2524,7 +2432,7 @@
       "title": "28 route(s) [ar/desktop] console: Failed to load resource: the server responded with a status of 404 ()",
       "where": "https://auditdose.pages.dev/reference/m1/",
       "verdict": "new",
-      "freshEvidence": "routes: /reference/m1/, /reference/m10/, /reference/m11/, /reference/m12/, /reference/m13/, /reference/m14/ (+22 more)",
+      "freshEvidence": "routes: /reference/m1/, /reference/m10/, /reference/m11/, /reference/m12/, /reference/m14/, /reference/m13/ (+22 more)",
       "baselineEvidence": ""
     },
     {
@@ -2551,7 +2459,7 @@
       "area": "parity",
       "id": "runtime/http-error",
       "severity": "minor",
-      "title": "1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m1/media/sans-ar.woff",
+      "title": "1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m1/media/kufi-bold.woff",
       "where": "https://auditdose.pages.dev/reference/m1/",
       "verdict": "new",
       "freshEvidence": "routes: /reference/m1/",
@@ -2591,16 +2499,6 @@
       "area": "parity",
       "id": "runtime/http-error",
       "severity": "minor",
-      "title": "1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m13/media/sans-ar.woff",
-      "where": "https://auditdose.pages.dev/reference/m13/",
-      "verdict": "new",
-      "freshEvidence": "routes: /reference/m13/",
-      "baselineEvidence": ""
-    },
-    {
-      "area": "parity",
-      "id": "runtime/http-error",
-      "severity": "minor",
       "title": "1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m14/media/sans-ar.woff",
       "where": "https://auditdose.pages.dev/reference/m14/",
       "verdict": "new",
@@ -2611,7 +2509,17 @@
       "area": "parity",
       "id": "runtime/http-error",
       "severity": "minor",
-      "title": "1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m2/media/kufi-bold.woff",
+      "title": "1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m13/media/sans-ar.woff",
+      "where": "https://auditdose.pages.dev/reference/m13/",
+      "verdict": "new",
+      "freshEvidence": "routes: /reference/m13/",
+      "baselineEvidence": ""
+    },
+    {
+      "area": "parity",
+      "id": "runtime/http-error",
+      "severity": "minor",
+      "title": "1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m2/media/sans-ar.woff",
       "where": "https://auditdose.pages.dev/reference/m2/",
       "verdict": "new",
       "freshEvidence": "routes: /reference/m2/",
@@ -2621,7 +2529,7 @@
       "area": "parity",
       "id": "runtime/http-error",
       "severity": "minor",
-      "title": "1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m3/media/kufi-bold.woff",
+      "title": "1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m3/media/sans-ar.woff",
       "where": "https://auditdose.pages.dev/reference/m3/",
       "verdict": "new",
       "freshEvidence": "routes: /reference/m3/",
@@ -2631,10 +2539,10 @@
       "area": "parity",
       "id": "runtime/http-error",
       "severity": "minor",
-      "title": "1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m4/media/kufi-bold.woff",
-      "where": "https://auditdose.pages.dev/reference/m4/",
+      "title": "1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m5/media/sans-ar.woff",
+      "where": "https://auditdose.pages.dev/reference/m5/",
       "verdict": "new",
-      "freshEvidence": "routes: /reference/m4/",
+      "freshEvidence": "routes: /reference/m5/",
       "baselineEvidence": ""
     },
     {
@@ -2651,10 +2559,10 @@
       "area": "parity",
       "id": "runtime/http-error",
       "severity": "minor",
-      "title": "1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m5/media/sans-ar.woff",
-      "where": "https://auditdose.pages.dev/reference/m5/",
+      "title": "1 route(s) [ar/desktop] http-error: 404 https://auditdose.pages.dev/reference/m4/media/sans-ar.woff",
+      "where": "https://auditdose.pages.dev/reference/m4/",
       "verdict": "new",
-      "freshEvidence": "routes: /reference/m5/",
+      "freshEvidence": "routes: /reference/m4/",
       "baselineEvidence": ""
     },
     {
@@ -2691,7 +2599,7 @@
       "area": "parity",
       "id": "runtime/http-error",
       "severity": "minor",
-      "title": "1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m1/media/kufi-bold.woff",
+      "title": "1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m1/media/sans-ar.woff",
       "where": "https://auditdose-en.pages.dev/reference/m1/",
       "verdict": "new",
       "freshEvidence": "routes: /reference/m1/",
@@ -2711,7 +2619,7 @@
       "area": "parity",
       "id": "runtime/http-error",
       "severity": "minor",
-      "title": "1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m11/media/kufi-bold.woff",
+      "title": "1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m11/media/sans-ar.woff",
       "where": "https://auditdose-en.pages.dev/reference/m11/",
       "verdict": "new",
       "freshEvidence": "routes: /reference/m11/",
@@ -2781,7 +2689,7 @@
       "area": "parity",
       "id": "runtime/http-error",
       "severity": "minor",
-      "title": "1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m6/media/kufi-bold.woff",
+      "title": "1 route(s) [en/desktop] http-error: 404 https://auditdose-en.pages.dev/reference/m6/media/sans-ar.woff",
       "where": "https://auditdose-en.pages.dev/reference/m6/",
       "verdict": "new",
       "freshEvidence": "routes: /reference/m6/",
@@ -2941,16 +2849,6 @@
       "area": "parity",
       "id": "structure/details",
       "severity": "minor",
-      "title": "/learn/acceptance/ [desktop]: details count differs ar 1 vs en 0",
-      "where": "https://auditdose.pages.dev/learn/acceptance/",
-      "verdict": "new",
-      "freshEvidence": "ar https://auditdose.pages.dev/learn/acceptance/ vs en https://auditdose-en.pages.dev/learn/acceptance/",
-      "baselineEvidence": ""
-    },
-    {
-      "area": "parity",
-      "id": "structure/details",
-      "severity": "minor",
       "title": "/learn/analytics/ [desktop]: details count differs ar 1 vs en 0",
       "where": "https://auditdose.pages.dev/learn/analytics/",
       "verdict": "new",
@@ -2965,6 +2863,16 @@
       "where": "https://auditdose.pages.dev/learn/assurance/",
       "verdict": "new",
       "freshEvidence": "ar https://auditdose.pages.dev/learn/assurance/ vs en https://auditdose-en.pages.dev/learn/assurance/",
+      "baselineEvidence": ""
+    },
+    {
+      "area": "parity",
+      "id": "structure/details",
+      "severity": "minor",
+      "title": "/learn/acceptance/ [desktop]: details count differs ar 1 vs en 0",
+      "where": "https://auditdose.pages.dev/learn/acceptance/",
+      "verdict": "new",
+      "freshEvidence": "ar https://auditdose.pages.dev/learn/acceptance/ vs en https://auditdose-en.pages.dev/learn/acceptance/",
       "baselineEvidence": ""
     },
     {
@@ -3301,20 +3209,20 @@
       "area": "parity",
       "id": "structure/text-ratio",
       "severity": "minor",
-      "title": "/itemexam/ix-eq-01/ [desktop]: Arabic carries 69% of the English text volume",
-      "where": "https://auditdose.pages.dev/itemexam/ix-eq-01/",
+      "title": "/itemexam/ix-eq-02/ [desktop]: Arabic carries 65% of the English text volume",
+      "where": "https://auditdose.pages.dev/itemexam/ix-eq-02/",
       "verdict": "new",
-      "freshEvidence": "ar 4109 chars vs en 5917 chars",
+      "freshEvidence": "ar 4207 chars vs en 6438 chars",
       "baselineEvidence": ""
     },
     {
       "area": "parity",
       "id": "structure/text-ratio",
       "severity": "minor",
-      "title": "/itemexam/ix-eq-02/ [desktop]: Arabic carries 65% of the English text volume",
-      "where": "https://auditdose.pages.dev/itemexam/ix-eq-02/",
+      "title": "/itemexam/ix-eq-01/ [desktop]: Arabic carries 69% of the English text volume",
+      "where": "https://auditdose.pages.dev/itemexam/ix-eq-01/",
       "verdict": "new",
-      "freshEvidence": "ar 4207 chars vs en 6438 chars",
+      "freshEvidence": "ar 4109 chars vs en 5917 chars",
       "baselineEvidence": ""
     },
     {
@@ -3504,7 +3412,7 @@
       "title": "Claim about standards could not be verified from the rendered DOM (ar)",
       "where": "/",
       "verdict": "new",
-      "freshEvidence": "5 claim(s), e.g. \"أعدنا صياغة ملخصات 11 معيار\", on /, /catalog/, /issalab/ — no countable element for standards",
+      "freshEvidence": "6 claim(s), e.g. \"أعدنا صياغة ملخصات 11 معيار\", on /, /catalog/, /issalab/ — no countable element for standards",
       "baselineEvidence": ""
     },
     {
