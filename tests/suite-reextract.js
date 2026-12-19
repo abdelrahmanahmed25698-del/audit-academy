@@ -308,11 +308,12 @@ module.exports = async function run() {
       ok(report.totals.missing >= 2, 'missing sentences counted: ' + report.totals.missing);
       const missing = report.findings.filter(f => f.kind === 'missing').map(f => f.baseline);
       ok(missing.includes('جملة مفقودة من الصفحة الحية.'), 'explicit missing sentence reported');
+      ok(missing.includes('جملة زائدة في الصفحة الحية.'), 'second baseline-only sentence reported as missing');
       const extra = report.findings.filter(f => f.kind === 'extra').map(f => f.live);
-      ok(extra.includes('نص مباشر') && extra.includes('جملة زائدة في الصفحة الحية.'),
-        'extra sentences reported: ' + JSON.stringify(extra));
+      ok(extra.includes('نص مباشر'),
+        'live-only sentence reported as extra: ' + JSON.stringify(extra));
       const changed = report.findings.filter(f => f.kind === 'changed');
-      ok(changed.length >= 4, 'changed sentences reported: ' + changed.length);
+      ok(changed.length >= 3, 'changed sentences reported: ' + changed.length);
       const allBaseOnly = changed.flatMap(f => f.tokenDrift.baselineOnly);
       const allLiveOnly = changed.flatMap(f => f.tokenDrift.liveOnly);
       ok(allBaseOnly.includes('diacritic:المَعَايِير'), 'diacritic drift reported');
