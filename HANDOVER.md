@@ -2,9 +2,11 @@
 
 **Branch:** `abdelrahmanahmed25698-del/audit-academy@appjet`
 **Base:** 1 December 2025 snapshot · history preserved on `appjet` (nothing squashed, nothing merged)
-**Status:** **1141/1141 checks across 35 suites**, all passing, no flakes (§12 has the per-slice
-breakdown, and says exactly which part was measured in one run and which suite-by-suite). `main`
-untouched. Nothing deployed. **§14 is the complete live evidence** behind every live number here.
+**Status:** **1141/1141 checks across the original 35 suites** (§12 has the per-slice breakdown,
+and says exactly which part was measured in one run and which suite-by-suite), plus **79/79 new
+checks across 3 suites added 19 Dec** (§15) = **38 suites / 1,220 checks** registered. `main`
+untouched. Nothing deployed. **§14 is the 12 Dec complete live evidence**; **§15 is the fresh
+19 Dec rendered-DOM re-verification**.
 
 The porting order, the per-item adaptation, the verification step and the risk of getting it wrong
 are consolidated in **§8 — the porting runbook**. The wave tables above are the inventory and the
@@ -771,3 +773,107 @@ treat that as measurement variance rather than a fix.
 - Whether the six redirect destinations still show the content their link text promises.
 - Every count in §14 is a 12 December measurement of a site that keeps changing; `main` has no
   copy of the live tree to diff against, so drift is detected only by re-running the crawlers.
+
+---
+
+## 15. Final-phase verification — 19 December 2026
+
+**Account check:** plan is **Pro** (unlimited AI coding; per-task work budgets may still pause).
+**Security+ audit is a separate allowance and no Security+ audit action was available in this
+workspace; none was run.** The earlier dependency scan is `not_applicable` (static site, 0
+packages) — not a source/runtime security proof.
+
+### 15.1 Fresh rendered-DOM live re-verification (§14 replay)
+
+Command (both origins, complete sitemaps, desktop 1280×800 + mobile 390×844):
+
+```bash
+node tools/reverify-live.js --quiet --baseline reports/live-gate-sitemap.json \
+  --json reports/reverify-live.json --md reports/reverify-live.md
+```
+
+- **Coverage:** 237 routes per locale (every route in both live sitemaps), 948 page loads, **948
+  ok / 0 failed**, generated `2026-12-19 00:43:51 UTC`. Raw: `reports/reverify-live.md` +
+  `.json`. Consolidated deliverable report with all 62 §14 rows: **`reports/final-phase-report.md`**.
+- **Fresh tally:** 111 findings — **0 critical, 7 major, 97 minor, 7 info**. Areas: links 5,
+  counts 7, parity 98, controls 1. Runtime: 224 route hits in 60 grouped items.
+- **§14 on-site findings (48): 39 closed, 9 still open, 0 regressed.** 102 new findings are not in §14.
+- **Still open (9):** 4 major dead anchors — `#standards` on `/assertions/` (ar/en, linked from
+  `/assertions/`) and `#i315-overview` on `/isa315/` (ar/en, linked from `/itgclab/`); 1 minor
+  unlabelled textarea `#acq-text` on `/acquisition/` [ar]; 1 info external links not fetched
+  (now 2,464); 3 info unverifiable ar count claims (questions `/`, terms `/glossary/`, videos `/`).
+- **New majors:** Arabic `/standards/` **claims 132 standards but renders 119** (was a §14
+  closed count? No — new; fresh DOM count); every `/reference/mN/` route (m1–m14, 28 routes per
+  locale) logs console 404s for `media/kufi-bold.woff` and `media/sans-ar.woff`.
+- **Hash-anchor handling (false-positive fix):** 922 candidate anchors in landing DOM; 918
+  resolve after opening the page with the hash (id checked in page + same-origin frames), 0
+  unverified, 4 genuinely absent. The old static false-positive families (`library` frames,
+  `std-row-*`, `rev-R*`, `map-*`) now resolve via hash navigation and are not re-reported.
+- **Mobile overflow:** 1 of 474 checks — `/learn/report/` [ar/mobile] +31 px
+  (`div.ad-reader-progress`, `div.ad-reader-tools`, `button`). Desktop 0/474.
+- **Counts truthfulness:** `/videos/` verifies 104/104 anchors both locales; lessons/questions/
+  terms/videos/standards claims with no countable DOM element are reported as info
+  (unverifiable by this method), not as mismatches. Only Arabic `/standards/` mismatches (132 vs 119).
+- **AR/EN structural parity:** 98 parity findings (2 major console-404 groups, 1 minor overflow,
+  remainder minor Arabic text-volume ratios e.g. `/itemexam/*`, `/reportdoc/`, `/reference/m9/`, `/jelab/`).
+- **§14.10 external links (14 findings): not re-probed in this round.** The fresh crawl is a
+  rendered-DOM audit of the two AppJet origins; third-party targets are not rendered DOM, and the
+  sandbox blocks repeated HTTP probes. Last recorded GET-only probe (12 Dec): 262 targets — 164 ok,
+  1 dead, 0 wrong place, 6 redirect, 2 blocked, 89 unverified timeouts. The 14 rows are carried as
+  **still open / unverified against the 12 Dec probe** (major/minor = still open; info timeouts =
+  unverified), never claimed closed or regressed today. Full 14-row table in
+  `reports/final-phase-report.md`.
+
+### 15.2 Re-extraction completeness checker (`tools/reextract.js`)
+
+Given live rendered pages, extracts every visible sentence (hidden, `display:none`, `aria-hidden`,
+scripts/styles/noscript excluded; same-origin frames included) and diffs against a supplied
+byte-reviewable baseline:
+
+```text
+# reextract-baseline v1
+@@ /learn/
+Sentence one from the approved capture.
+
+@@ /standards/
+...
+```
+
+```bash
+node tools/reextract.js capture --base https://auditdose.pages.dev --sitemap /sitemap.xml --out /tmp/ar-baseline.txt
+node tools/reextract.js diff --base https://auditdose.pages.dev --baseline /tmp/ar-baseline.txt --json /tmp/ar-diff.json --md /tmp/ar-diff.md
+node tools/reextract.js diff --base https://auditdose-en.pages.dev --baseline /tmp/en-baseline.txt --strict-extra
+```
+
+Arabic/English punctuation, diacritics (harakat), hamza forms, teh marbuta, tatweel and
+Arabic-Indic digits are **never** normalised away; numbers, dates and standard codes are compared
+as exact-match tokens (e.g. `٣١٥` vs `315`, `IAS 36` vs `IAS 37`). Only invisible bidi/zero-width
+marks are stripped and whitespace runs collapsed. Exit 1 = missing/changed sentences (or extra
+with `--strict-extra`). Tests: `node tests/run-all.js --only re-extraction` — **21/21 passed**
+(`tests/suite-reextract.js`, fixtures `tests/fixtures/reextract.html` and `reextract-frame.html`).
+
+### 15.3 New regression tests (branch only)
+
+| Suite | File | Result | Proves |
+|---|---|---|---|
+| Calculator numeric edge cases | `tests/suite-calc-edge.js` | **21/21** | Zero/negative/tiny/huge inputs, min/max rates, projection threshold equality and sample > population rejection, 0%/100% lease/provision/tax/ECL/fair-value boundaries, no NaN/Infinity at defaults, identical metrics in en/ar. |
+| Search normalization | `tests/suite-search-normalize.js` | **37/37** | Byte-identical normalize block both mirrors; live palette in Chromium (en+ar) equal counts for diacriticised vs plain, hamza/teh-marbuta folding, `٥٤٠` vs `540` and Arabic code wording, std-code separators (hyphen/en dash), negative control, zero page errors. |
+| Re-extraction checker | `tests/suite-reextract.js` | **21/21** | See §15.2. |
+
+Both new suites registered in `tests/run-all.js` (38 suites total). Executed:
+`node tests/run-all.js --only "calculator numeric edge" && node tests/run-all.js --only "search normalization"`
+(58/58) and `node tests/run-all.js --only re-extraction` (21/21). The full pre-existing 35-suite /
+1,141-check baseline remains as recorded in §12; the **79** checks above were the ones run this round.
+
+### 15.4 What I would NOT do next
+
+- Do **not** port branch content/data; port only code, checks and tests onto the verified live base.
+- Do **not** re-run the full live crawler unchanged just to get a different-looking report; drift is
+  meaningful only after a content or deploy change. (A crawl run whose own report files are rewritten
+  during execution is tagged `skipped` by the gate even with exit 0 — do not loop it unchanged.)
+- Do **not** chase the 89 external timeouts with more automated retries; they need browser/manual
+  verification or a different network.
+- Do **not** turn Arabic text-volume ratios into automated wording edits; register and audit-accuracy
+  wording is an editorial question (report it, do not "fix" it).
+- Do **not** add more feature prototypes now; remaining value is in porting the existing gates and
+  closing the 4 dead anchors + missing font assets + 1 unlabelled field.
