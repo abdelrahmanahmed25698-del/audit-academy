@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>reextract fixture</title>
+  <style>
+    .gone { display: none; }
+    .invisible { visibility: hidden; }
+  </style>
+</head>
+<body>
+  <nav aria-label="التنقل"><a href="/">الرئيسية</a> <a href="/learn/">التعلّم</a></nav>
+  <main>
+    <h1>مراجعة المعايير</h1>
+    <p id="p1">تُعد المعايير الدولية للمراجعة معيار ISA 315 (Revised 2019) أساساً مهماً في المراجعة.</p>
+    <p id="p2">هل يطبق المراجع المعيار IFRS 15.31 على هذه الحالة؟ نعم، يطبقه.</p>
+    <p id="p3">بلغت النسبة ١٥٪ في 31 ديسمبر 2025، بينما سجلت ١٥٪ أخرى في 2026-01-15.</p>
+    <p id="p4">هذا نص ظاهر يحمل تشكيلاً المَعَايِير ويجب أن يبقى كما هو!</p>
+    <p id="p5" hidden>سطر مخفي بخاصية hidden.</p>
+    <p id="p6" class="gone">سطر مخفي بالتنسيق.</p>
+    <p id="p7" class="invisible">سطر مخفي بالرؤية.</p>
+    <p id="p8" aria-hidden="true">سطر مخفي عن قارئ الشاشة.</p>
+    <p id="p9">ظاهر هنا <span hidden>وهذا مخفي</span> ونهاية.</p>
+    <div id="wrapped"><span>نص داخل عنصر مضمن.</span></div>
+    <div id="mixed">نص مباشر
+      <p>فقرة داخل حاوية.</p>
+    </div>
+    <script>document.title = 'لا يجب أن يظهر هذا النص.';</script>
+    <style>/* نص داخل الستايل */</style>
+    <noscript>نص النوسكربت لا يظهر عند تفعيل الجافاسكربت.</noscript>
+    <iframe src="/reextract-frame.html" title="إطار مضمّن"></iframe>
+  </main>
+  <footer><p>حقوق النموذج محفوظة.</p></footer>
+</body>
+</html>
